@@ -8,6 +8,10 @@ Status: skeleton (milestone M0). Next.js and FastAPI run together and the API ch
 
 The design document and the architecture decision records are written in Spanish: [design](docs/diseno.md), [decisions](docs/decisiones/README.md). The code, its comments and the commit messages are in English.
 
+## How it is built
+
+I build it with [Claude Code](https://claude.com/claude-code) as an assistant. The decisions are mine: what to build, the design and every architecture decision (each one reasoned in [`docs/decisiones/`](docs/decisiones/README.md), in Spanish). I also review every change before it goes in. AI helps me write faster; tests against a real database and CI check that the code does what it claims.
+
 ## Constraints that shape everything
 
 1. **It costs nothing to run.** Free tiers only, no credit card on any provider (so no provider can bill it). If a quota runs out, the feature degrades with a clear message; it never bills.

@@ -29,6 +29,10 @@ El código, sus comentarios y los commits van en inglés; la documentación, en 
 | Email / cobros | Resend (gratuito) / Stripe en modo de prueba |
 | Alojamiento / CI | Un proyecto de Vercel Hobby / GitHub Actions |
 
+## Cómo está hecho
+
+Lo desarrollo con [Claude Code](https://claude.com/claude-code) como asistente. Las decisiones son mías: qué construir, el diseño y cada decisión de arquitectura (están razonadas en [`docs/decisiones/`](docs/decisiones/README.md)). También reviso cada cambio antes de que entre. La IA me ayuda a escribir más rápido; las pruebas contra una base de datos real y el CI comprueban que lo escrito hace lo que dice.
+
 ## En local
 
 Hace falta Node 22, [uv](https://docs.astral.sh/uv/) y un Postgres 18 con pgvector, la versión que usa Neon (por ejemplo `docker run -p 5432:5432 -e POSTGRES_PASSWORD=postgres pgvector/pgvector:pg18`).
