@@ -1,6 +1,6 @@
 # 0005. Varios negocios en un esquema, con RLS y claves compuestas
 
-Estado: Aceptada. Fecha: 29/11/2026.
+Estado: Aceptada, precisada por [0014](0014-el-token-identifica-la-base-de-datos-autoriza.md). Fecha: 29/11/2026.
 
 ## Contexto
 

@@ -17,5 +17,6 @@ Cada registro cuenta el contexto, la decisión, sus consecuencias y lo que se de
 | [0011](0011-citas-solapadas-imposibles.md) | Citas solapadas imposibles por una restricción de exclusión | Aceptada |
 | [0012](0012-demo-con-negocios-de-prueba-y-limites.md) | Un negocio de prueba por visitante y límites de uso | Aceptada |
 | [0013](0013-codigo-en-ingles-documentacion-en-espanol.md) | Código en inglés, documentación en español; pruebas con Postgres real y evaluaciones grabadas | Aceptada |
+| [0014](0014-el-token-identifica-la-base-de-datos-autoriza.md) | El token identifica; la base de datos autoriza (precisa 0004 y 0005) | Aceptada |
 
 La «Propuesta» que queda depende del spike S1 del [diseño](../diseno.md#13-spikes-antes-de-m1).

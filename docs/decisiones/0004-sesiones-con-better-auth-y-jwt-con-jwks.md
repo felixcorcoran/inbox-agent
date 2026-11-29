@@ -1,6 +1,6 @@
 # 0004. Sesiones con Better Auth y JWT cortos que FastAPI comprueba con JWKS
 
-Estado: Aceptada. Fecha: 29/11/2026.
+Estado: Aceptada, precisada por [0014](0014-el-token-identifica-la-base-de-datos-autoriza.md). Fecha: 29/11/2026.
 
 ## Contexto
 

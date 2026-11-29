@@ -9,6 +9,7 @@ dependencies = [
     "sqlalchemy>=2.0.36",
     "psycopg[binary]>=3.2",
     "alembic>=1.14",
+    "pyjwt[crypto]>=2.10",
 ]
 
 [dependency-groups]
@@ -41,3 +42,9 @@ strict = true
 mypy_path = "backend"
 explicit_package_bases = true
 files = ["backend/inbox_api", "api"]
+
+[tool.ruff.lint.per-file-ignores]
+# SQL kept as written (Better Auth's tables are pasted from its CLI output).
+"backend/migrations/versions/*" = ["E501"]
+# Table names in test SQL come from fixed lists in the tests, never from input.
+"backend/tests/*" = ["S608"]

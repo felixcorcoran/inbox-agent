@@ -6,7 +6,8 @@ from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from inbox_api.http import health
+from inbox_api.http import health, tenants
+from inbox_api.http.errors import ApiError
 from inbox_api.http.problems import problem
 
 API_PREFIX = "/api/v1"
@@ -37,6 +38,10 @@ def create_app() -> FastAPI:
         response.headers["X-Request-Id"] = request.state.request_id
         return response
 
+    @app.exception_handler(ApiError)
+    async def api_error(request: Request, exc: ApiError) -> Response:
+        return problem(request, exc.status, exc.type, exc.title, exc.detail)
+
     @app.exception_handler(StarletteHTTPException)
     async def http_error(request: Request, exc: StarletteHTTPException) -> Response:
         return problem(request, exc.status_code, f"http-{exc.status_code}", str(exc.detail))
@@ -57,6 +62,7 @@ def create_app() -> FastAPI:
         return problem(request, 500, "internal-error", "Something went wrong on our side")
 
     app.include_router(health.router, prefix=API_PREFIX)
+    app.include_router(tenants.router, prefix=API_PREFIX)
     return app
 
 

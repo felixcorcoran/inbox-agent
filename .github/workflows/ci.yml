@@ -58,3 +58,20 @@ jobs:
       - run: uv run ruff format --check
       - run: uv run mypy
       - run: uv run pytest
+      # Neon's database owner is not a superuser, and some permission bugs
+      # (role grants, RLS bypass) only show up then. Run everything again as
+      # such a role, on a fresh database.
+      - name: Tests as a non-superuser owner, like Neon's
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 <<'SQL'
+          create role neon_like login password 'neon_like' createrole createdb nosuperuser;
+          create database neondb owner neon_like;
+          SQL
+          psql -h localhost -U postgres -d neondb -v ON_ERROR_STOP=1 \
+            -c 'create extension vector; create extension btree_gist; create extension citext;' \
+            -c 'alter schema public owner to neon_like;'
+          # Dropping extensions needs their owner, so the down-and-up test is skipped here.
+          DATABASE_URL=postgresql://neon_like:neon_like@localhost:5432/neondb \
+            uv run pytest --deselect backend/tests/test_migrations.py::test_migrations_go_down_to_nothing_and_back_up
