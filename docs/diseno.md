@@ -78,9 +78,9 @@ flowchart LR
 
 ```
 /                    App de Next.js (app/, components/, lib/)
-/api/index.py        Entrada de Vercel: importa la app de FastAPI
+/api/index.py        Entrada de Vercel: importa la app de FastAPI de backend/
 /backend/            Paquete Python
-  app/
+  inbox_api/
     domain/          entidades y reglas (disponibilidad, citas), sin E/S
     agent/           bucle, herramientas, prompts, puerto del modelo + adaptador de Gemini
     adapters/        base de datos (SQLAlchemy Core), email, Stripe, embeddings

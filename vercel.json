@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "functions": {
+    "api/index.py": {
+      "includeFiles": "backend/inbox_api/**",
+      "maxDuration": 60
+    }
+  }
+}

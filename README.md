@@ -4,7 +4,7 @@
 
 Una recepción con IA para pequeños negocios. Los clientes escriben desde un chat en la web del negocio. Un agente prepara la respuesta con los datos del propio negocio (servicios, precios, horario, disponibilidad, preguntas frecuentes) y propone acciones, como una cita. **Nada llega al cliente, ni se reserva nada, hasta que una persona lo aprueba.**
 
-Estado: diseño. Aún no hay código.
+Estado: esqueleto (hito M0). Next.js y FastAPI funcionan juntos y la API comprueba la base de datos; aún no hay funciones del producto.
 
 - [Diseño](docs/diseno.md): alcance, arquitectura, flujos, modelo de datos, API, agente, seguridad, límites, pruebas e hitos
 - [Decisiones de arquitectura](docs/decisiones/README.md)
@@ -28,3 +28,26 @@ El código, sus comentarios y los commits van en inglés; la documentación, en 
 | Acceso | Better Auth en Next.js; FastAPI comprueba los JWT con JWKS |
 | Email / cobros | Resend (gratuito) / Stripe en modo de prueba |
 | Alojamiento / CI | Un proyecto de Vercel Hobby / GitHub Actions |
+
+## En local
+
+Hace falta Node 22, [uv](https://docs.astral.sh/uv/) y un Postgres 16 o 17 con pgvector (por ejemplo `docker run -p 5432:5432 -e POSTGRES_PASSWORD=postgres pgvector/pgvector:pg17`).
+
+```sh
+cp .env.example .env          # y pon tu DATABASE_URL
+npm install
+uv sync
+uv run alembic upgrade head   # crea las extensiones (y, más adelante, las tablas)
+
+uv run uvicorn api.index:app --port 8000   # API en :8000
+npm run dev                                # web en :3000; /api/v1/* va a la API
+```
+
+Comprobaciones (las mismas que CI):
+
+```sh
+npm run lint && npm run format:check && npm run typecheck && npm run build
+uv run ruff check && uv run ruff format --check && uv run mypy && uv run pytest
+```
+
+Las pruebas de la API usan una base de datos real: `DATABASE_URL` tiene que apuntar a una base de datos vacía que se pueda borrar.

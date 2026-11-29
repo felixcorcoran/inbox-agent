@@ -23,7 +23,7 @@ Las garantías importantes del producto (aislamiento entre negocios, ninguna cit
 - **Contrato**: CI vuelve a generar el OpenAPI y el cliente TypeScript y falla si hay diferencias.
 - **De principio a fin** con Playwright y el modelo falso, más accesibilidad con axe.
 - **Evaluaciones**: escenarios escritos sobre el negocio de demo, cada uno con lo que se espera de herramientas, datos y acciones, por ejemplo «no puede dar precio de un servicio que no lo tiene» o «tiene que proponer el jueves a las 10:00 para un corte de 45 minutos». En cada pull request se pasan contra respuestas del modelo **grabadas** (sin gastar cupo). Cada semana, y a mano desde GitHub Actions, contra el modelo real, y el informe se guarda como artefacto. Un escenario que pasaba y deja de pasar rompe la build.
-- Herramientas de Python: `uv`, `ruff` y `mypy --strict` en `backend/app`. TypeScript: `strict`, ESLint y Prettier.
+- Herramientas de Python: `uv`, `ruff` y `mypy --strict` en `backend/inbox_api`. TypeScript: `strict`, ESLint y Prettier.
 
 ## Consecuencias
 

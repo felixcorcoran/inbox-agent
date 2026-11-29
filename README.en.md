@@ -4,7 +4,7 @@
 
 An AI front desk for small businesses. Customers write from a chat widget on the business's website; an agent drafts the reply using the business's own facts (services, prices, opening hours, availability, FAQ) and proposes actions such as a booking. **Nothing reaches the customer, and nothing is booked, until a person approves it.**
 
-Status: design. No code yet.
+Status: skeleton (milestone M0). Next.js and FastAPI run together and the API checks the database; no product features yet. See the Spanish README for how to run it locally.
 
 The design document and the architecture decision records are written in Spanish: [design](docs/diseno.md), [decisions](docs/decisiones/README.md). The code, its comments and the commit messages are in English.
 
