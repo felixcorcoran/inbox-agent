@@ -46,23 +46,29 @@ class SigningKeys:
 
     def __init__(self) -> None:
         self._keys: dict[str, jwt.PyJWK] = {}
-        self._loaded_at = 0.0
+        # None, not 0.0: time.monotonic() counts from boot, and a freshly
+        # started machine (a cold serverless function, a CI runner) can be
+        # less than a minute old, which would block the first load.
+        self._loaded_at: float | None = None
         self._lock = threading.Lock()
 
     def get(self, kid: str) -> jwt.PyJWK | None:
         if kid not in self._keys:
             with self._lock:
-                if (
-                    kid not in self._keys
-                    and time.monotonic() - self._loaded_at >= MIN_SECONDS_BETWEEN_KEY_RELOADS
-                ):
+                if kid not in self._keys and self._may_reload():
                     self._reload()
         return self._keys.get(kid)
 
     def clear(self) -> None:
         with self._lock:
             self._keys = {}
-            self._loaded_at = 0.0
+            self._loaded_at = None
+
+    def _may_reload(self) -> bool:
+        return (
+            self._loaded_at is None
+            or time.monotonic() - self._loaded_at >= MIN_SECONDS_BETWEEN_KEY_RELOADS
+        )
 
     def _reload(self) -> None:
         with app_transaction() as connection:

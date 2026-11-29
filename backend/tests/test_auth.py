@@ -6,6 +6,7 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from fastapi.testclient import TestClient
 
+from inbox_api.auth import signing_keys
 from tests.conftest import MakeToken, SigningKey
 
 
@@ -78,3 +79,36 @@ def test_malformed_tokens_are_rejected(client: TestClient, token: str) -> None:
 
 def test_other_schemes_are_rejected(client: TestClient, make_token: MakeToken) -> None:
     assert me(client, make_token("ana"), scheme="Basic").status_code == 401
+
+
+def test_keys_load_on_a_machine_booted_seconds_ago(
+    client: TestClient, make_token: MakeToken, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # time.monotonic() counts from boot: a cold serverless function can be
+    # younger than the one-minute reload limit, and the first load must still happen.
+    monkeypatch.setattr("inbox_api.auth.time.monotonic", lambda: 5.0)
+
+    assert me(client, make_token("ana")).status_code == 200
+
+
+def test_unknown_keys_do_not_reload_more_than_once_a_minute(
+    client: TestClient, make_token: MakeToken, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    now = [1000.0]
+    monkeypatch.setattr("inbox_api.auth.time.monotonic", lambda: now[0])
+    loads = []
+    original = signing_keys._reload
+    monkeypatch.setattr(signing_keys, "_reload", lambda: (loads.append(1), original())[1])
+    forged = jwt.encode(
+        {"sub": "x", "iss": "inbox-agent", "aud": "inbox-api", "iat": 1, "exp": 2**31},
+        Ed25519PrivateKey.generate(),
+        "EdDSA",
+        headers={"kid": "unknown"},
+    )
+
+    for _ in range(5):
+        me(client, forged)
+    now[0] += 61
+    me(client, forged)
+
+    assert len(loads) == 2
