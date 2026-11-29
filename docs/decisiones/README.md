@@ -4,7 +4,7 @@ Cada registro cuenta el contexto, la decisión, sus consecuencias y lo que se de
 
 | # | Decisión | Estado |
 |---|---|---|
-| [0001](0001-nextjs-y-fastapi-en-un-proyecto-de-vercel.md) | Next.js y FastAPI en un solo proyecto de Vercel | Propuesta |
+| [0001](0001-nextjs-y-fastapi-en-un-proyecto-de-vercel.md) | Next.js y FastAPI en un solo proyecto de Vercel | Aceptada |
 | [0002](0002-coste-cero-sin-tarjeta.md) | Coste cero: planes gratuitos y ninguna tarjeta | Aceptada |
 | [0003](0003-fastapi-es-el-dueno-de-los-datos.md) | FastAPI es el dueño del dominio y de los datos; Next.js, de la interfaz y el acceso | Aceptada |
 | [0004](0004-sesiones-con-better-auth-y-jwt-con-jwks.md) | Sesiones con Better Auth y JWT cortos que FastAPI comprueba con JWKS | Aceptada |
@@ -18,4 +18,4 @@ Cada registro cuenta el contexto, la decisión, sus consecuencias y lo que se de
 | [0012](0012-demo-con-negocios-de-prueba-y-limites.md) | Un negocio de prueba por visitante y límites de uso | Aceptada |
 | [0013](0013-codigo-en-ingles-documentacion-en-espanol.md) | Código en inglés, documentación en español; pruebas con Postgres real y evaluaciones grabadas | Aceptada |
 
-Las «Propuestas» dependen de los spikes S1 y S2 del [diseño](../diseno.md#13-spikes-antes-de-m1).
+La «Propuesta» que queda depende del spike S1 del [diseño](../diseno.md#13-spikes-antes-de-m1).

@@ -472,7 +472,7 @@ Si se acaba un cupo, la ejecución se guarda con `outcome = 'quota_exhausted'`, 
 
 | | Objetivo | Terminado cuando |
 |---|---|---|
-| M0 | Esqueleto | Next.js y FastAPI desplegados en un proyecto de Vercel; Neon conectado; `/healthz` en verde; CI con lint, tipos y pruebas. Respondidos S1 a S3 |
+| M0 ✅ | Esqueleto | Next.js y FastAPI desplegados en un proyecto de Vercel; Neon conectado; `/healthz` en verde; CI con lint, tipos y pruebas. Respondidos S1 a S3 |
 | M1 | Negocios y acceso | Registrarse, crear un negocio, invitar al equipo; pruebas de aislamiento RLS en verde |
 | M2 | Datos del negocio y disponibilidad | Servicios, recursos y horario; endpoint de disponibilidad con sus pruebas unitarias |
 | M3 | Chat y bandeja sin IA | El cliente escribe, el dueño responde a mano, bandeja con SSE |
@@ -482,5 +482,5 @@ Si se acaba un cupo, la ejecución se guarda con `outcome = 'quota_exhausted'`, 
 ## 13. Spikes antes de M1
 
 - **S1**: en el runtime de Python de Vercel, ¿termina siempre el trabajo programado para después de la respuesta (`BackgroundTasks` de FastAPI)? Si no, se procesa al principio de la siguiente petición y con la tarea programada; el diseño funciona de las dos formas.
-- **S2**: Next.js en la raíz y FastAPI en `/api` en el mismo proyecto de Vercel: reescrituras, desarrollo en local (`next dev` + `uvicorn`) y arranque en frío de Python con nuestras dependencias (objetivo: menos de 1,5 s).
+- **S2** ✅ (29/11/2026): Next.js en la raíz y FastAPI en `/api` en el mismo proyecto de Vercel. La reescritura `/api/v1/*` llega a la función Python en producción, `/healthz` responde con Neon (Postgres 18, Frankfurt), en local funciona con `next dev` + `uvicorn`, y la app de Python carga en unos 280 ms (objetivo: menos de 1,5 s).
 - **S3**: plan gratuito de Gemini hoy: peticiones diarias del modelo de chat y de `gemini-embedding-001` a 768 dimensiones, y si admite salida estructurada y herramientas en la misma llamada.

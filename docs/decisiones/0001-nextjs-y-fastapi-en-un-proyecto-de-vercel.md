@@ -1,6 +1,6 @@
 # 0001. Next.js y FastAPI en un solo proyecto de Vercel
 
-Estado: Propuesta (pendiente del spike S2). Fecha: 29/11/2026.
+Estado: Aceptada (spike S2 confirmado el 29/11/2026: la reescritura a la función Python funciona en Vercel y `/api/v1/healthz` responde con la base de datos de Neon). Fecha: 29/11/2026.
 
 ## Contexto
 
