@@ -1,6 +1,6 @@
 # 0003. FastAPI es el dueño del dominio y de los datos; Next.js, de la interfaz y el acceso
 
-Estado: Aceptada. Fecha: 29/11/2026.
+Estado: Aceptada; [0014](0014-el-token-identifica-la-base-de-datos-autoriza.md) permite a FastAPI leer solo las claves públicas de `auth.jwks`. Fecha: 29/11/2026.
 
 ## Contexto
 
@@ -10,7 +10,7 @@ Con Next.js y FastAPI en el mismo proyecto, los dos podrían hablar con Postgres
 
 - **FastAPI** es el único que lee y escribe las tablas del dominio, y el único dueño de las migraciones (Alembic).
 - **Next.js** pinta la interfaz y gestiona el inicio de sesión. Better Auth guarda sus tablas en un esquema aparte, `auth`, que FastAPI no lee nunca.
-- El contrato es el documento OpenAPI de FastAPI. A partir de él se genera un cliente TypeScript (`openapi-typescript` + `openapi-fetch`) en `packages/api-client`; CI lo vuelve a generar y falla si no coincide con el que hay en el repositorio.
+- El contrato es el documento OpenAPI de FastAPI. A partir de él se genera un cliente TypeScript (`openapi-typescript` + `openapi-fetch`) en `lib/api/`; CI lo vuelve a generar y falla si no coincide con el que hay en el repositorio.
 - El panel llama a FastAPI desde el navegador con un JWT ([0004](0004-sesiones-con-better-auth-y-jwt-con-jwks.md)). Los server components que necesitan datos llaman a FastAPI con el mismo token.
 
 ## Consecuencias

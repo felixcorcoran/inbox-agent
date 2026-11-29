@@ -47,11 +47,25 @@ uv run uvicorn api.index:app --port 8000   # API en :8000
 npm run dev                                # web en :3000; /api/v1/* va a la API
 ```
 
+Sin `RESEND_API_KEY`, los emails (confirmación, contraseña olvidada) no se envían: se escriben en la consola de `npm run dev`, con su enlace. Para no tener que confirmar el email en local, pon `AUTH_REQUIRE_EMAIL_VERIFICATION=false` en `.env`.
+
 Comprobaciones (las mismas que CI):
 
 ```sh
 npm run lint && npm run format:check && npm run typecheck && npm run build
 uv run ruff check && uv run ruff format --check && uv run mypy && uv run pytest
+npx playwright test          # de punta a punta: arranca la API y la web
+npm run api:types            # tras cambiar la API: regenera lib/api y haz commit
 ```
+
+### Variables de entorno
+
+| Variable | Dónde | Para qué |
+|---|---|---|
+| `DATABASE_URL` | Vercel, local | Postgres. En Vercel, la URL *pooled* de Neon |
+| `BETTER_AUTH_SECRET` | Vercel, local | Firma las cookies de sesión. Larga y aleatoria |
+| `BETTER_AUTH_URL` | Vercel, local | URL pública de la web (`http://localhost:3000` en local) |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Vercel | Envío de emails. Sin ellas, se escriben en la consola |
+| `NEON_DATABASE_URL` | GitHub, entorno `production` | La usa el flujo *Migrate production database* para aplicar las migraciones |
 
 Las pruebas de la API usan una base de datos real: `DATABASE_URL` tiene que apuntar a una base de datos vacía que se pueda borrar.

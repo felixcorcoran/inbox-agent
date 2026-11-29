@@ -70,7 +70,7 @@ flowchart LR
 ```
 
 - **Next.js** se ocupa de la interfaz y del inicio de sesión. No toca las tablas del dominio ([decisión 0003](decisiones/0003-fastapi-es-el-dueno-de-los-datos.md)).
-- **FastAPI** se ocupa del dominio, del esquema de la base de datos y del agente. Su documento OpenAPI es el contrato: el cliente TypeScript se genera a partir de él y CI falla si no coinciden.
+- **FastAPI** se ocupa del dominio, del esquema de la base de datos y del agente. Su documento OpenAPI es el contrato: el cliente TypeScript (`lib/api/`) se genera a partir de él con `npm run api:types` y CI falla si no coinciden.
 - Los dos van en **un solo proyecto de Vercel**: Next.js en la raíz y FastAPI como funciones Python detrás de una reescritura de rutas ([decisión 0001](decisiones/0001-nextjs-y-fastapi-en-un-proyecto-de-vercel.md)).
 - **Ningún servidor encendido todo el tiempo.** El trabajo en segundo plano es una cola en Postgres que se vacía después de cada petición y con una GitHub Action programada ([decisión 0009](decisiones/0009-postgres-como-cola-de-trabajos.md)).
 
@@ -88,7 +88,7 @@ flowchart LR
     jobs/            reclamar y completar trabajos, manejadores
   migrations/        Alembic
   tests/             unitarias, de integración (Postgres real), evaluaciones
-/packages/api-client Cliente TypeScript generado (openapi-typescript)
+/lib/api            Cliente TypeScript generado del OpenAPI (openapi-typescript)
 /e2e                 Playwright
 /docs                diseño y decisiones
 ```
@@ -473,7 +473,7 @@ Si se acaba un cupo, la ejecución se guarda con `outcome = 'quota_exhausted'`, 
 | | Objetivo | Terminado cuando |
 |---|---|---|
 | M0 ✅ | Esqueleto | Next.js y FastAPI desplegados en un proyecto de Vercel; Neon conectado; `/healthz` en verde; CI con lint, tipos y pruebas. Respondido S2; S1 se resuelve al montar la cola (M3) y S3 al empezar el agente (M4) |
-| M1 | Negocios y acceso | Registrarse, crear un negocio, invitar al equipo; pruebas de aislamiento RLS en verde |
+| M1 ✅ | Negocios y acceso | Registrarse, crear un negocio, invitar al equipo (por enlace; el email de invitación llega con la cola en M3); pruebas de aislamiento RLS en verde, también con un usuario de base de datos como el de Neon; prueba de punta a punta con Playwright |
 | M2 | Datos del negocio y disponibilidad | Servicios, recursos y horario; endpoint de disponibilidad con sus pruebas unitarias |
 | M3 | Chat y bandeja sin IA | El cliente escribe, el dueño responde a mano, bandeja con SSE |
 | M4 | Agente | Conocimiento con embeddings, herramientas, borradores, aprobar con cita, panel «¿Por qué?», evaluaciones en CI |

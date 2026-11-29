@@ -1,0 +1,24 @@
+import { ApiProblem } from "./client";
+
+// The API speaks English with stable problem types; the interface explains
+// them in the user's language.
+const messages: Record<string, string> = {
+  "not-authenticated": "Tu sesión ha caducado. Vuelve a entrar.",
+  "tenant-not-found": "Este negocio no existe o no formas parte de él.",
+  "owners-only": "Solo los dueños del negocio pueden hacer esto.",
+  "last-owner":
+    "El negocio tiene que tener al menos un dueño. Nombra a otra persona dueña primero.",
+  "member-not-found": "Esta persona ya no está en el equipo.",
+  "too-many-tenants": "Puedes ser dueño de 10 negocios como mucho.",
+  "invitation-not-found": "Este enlace de invitación no es válido.",
+  "invitation-revoked": "Esta invitación se ha cancelado.",
+  "invitation-used": "Esta invitación ya se ha usado.",
+  "invitation-expired": "Esta invitación ha caducado. Pide otra.",
+  "already-a-member": "Ya formas parte de este equipo.",
+};
+
+export function explain(error: unknown): string {
+  if (error instanceof ApiProblem)
+    return messages[error.type] ?? "Algo ha fallado. Inténtalo de nuevo.";
+  return "No hemos podido conectar. Revisa tu conexión e inténtalo de nuevo.";
+}

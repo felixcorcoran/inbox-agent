@@ -76,3 +76,59 @@ jobs:
             uv run pytest --deselect backend/tests/test_migrations.py::test_migrations_go_down_to_nothing_and_back_up
       - name: Tests as a superuser
         run: uv run pytest
+
+  contract:
+    name: API contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: npm ci
+      - run: uv sync --locked
+      - run: npm run api:types
+      - name: The committed TypeScript client matches the API
+        run: |
+          git diff --exit-code -- lib/api/ || {
+            echo "::error::lib/api is out of date: run 'npm run api:types' and commit the result."
+            exit 1
+          }
+
+  e2e:
+    name: End to end (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: pgvector/pgvector:pg18
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: inbox_e2e
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/inbox_e2e
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: npm ci
+      - run: uv sync --locked
+      - run: uv run alembic upgrade head
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --trace off

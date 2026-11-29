@@ -23,6 +23,11 @@ export const auth = betterAuth({
     type: "postgres",
     schemaName: "auth",
   },
+  rateLimit: {
+    // On by default in production. End-to-end tests sign up many people from
+    // one address, so they turn it off.
+    enabled: process.env.AUTH_RATE_LIMIT !== "false",
+  },
   trustedOrigins: process.env.VERCEL_URL
     ? [`https://${process.env.VERCEL_URL}`]
     : [],

@@ -1,12 +1,13 @@
 import type { NextConfig } from "next";
 
-// The API is FastAPI (backend/), not Next.js. In development it runs on its
-// own port with uvicorn; on Vercel it is the Python function in api/index.py.
-// Either way the browser calls /api/v1/* on this same origin.
-const apiTarget =
-  process.env.NODE_ENV === "development"
-    ? "http://127.0.0.1:8000/api/v1/:path*"
-    : "/api/";
+// The API is FastAPI (backend/), not Next.js. On Vercel it is the Python
+// function in api/index.py; elsewhere (development, end-to-end tests) it runs
+// with uvicorn at INBOX_API_ORIGIN. Either way the browser calls /api/v1/* on
+// this same origin.
+const apiOrigin =
+  process.env.INBOX_API_ORIGIN ??
+  (process.env.NODE_ENV === "development" ? "http://127.0.0.1:8000" : null);
+const apiTarget = apiOrigin ? `${apiOrigin}/api/v1/:path*` : "/api/";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,

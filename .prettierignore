@@ -5,3 +5,7 @@ package-lock.json
 next-env.d.ts
 docs
 *.md
+test-results
+playwright-report
+lib/api/openapi.json
+lib/api/schema.d.ts

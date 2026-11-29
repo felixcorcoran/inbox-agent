@@ -1,0 +1,48 @@
+name: Migrate production database
+
+# Applies Alembic migrations to Neon. Runs after CI passes on main, and can be
+# started by hand. Migrations must keep working with the code already deployed
+# (add first, remove later), because Vercel deploys at the same time.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: migrate-production
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    # Only after a successful CI run for a push to this repository's main. The
+    # branch filter alone would also match a pull request from a fork's "main".
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The commit CI tested, not whatever main is now.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked --no-dev
+      - name: alembic upgrade head
+        env:
+          DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::Add the NEON_DATABASE_URL secret to the 'production' environment."
+            exit 1
+          fi
+          uv run --no-dev alembic upgrade head
+          uv run --no-dev alembic current
