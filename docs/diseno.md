@@ -472,7 +472,7 @@ Si se acaba un cupo, la ejecución se guarda con `outcome = 'quota_exhausted'`, 
 
 | | Objetivo | Terminado cuando |
 |---|---|---|
-| M0 ✅ | Esqueleto | Next.js y FastAPI desplegados en un proyecto de Vercel; Neon conectado; `/healthz` en verde; CI con lint, tipos y pruebas. Respondidos S1 a S3 |
+| M0 ✅ | Esqueleto | Next.js y FastAPI desplegados en un proyecto de Vercel; Neon conectado; `/healthz` en verde; CI con lint, tipos y pruebas. Respondido S2; S1 se resuelve al montar la cola (M3) y S3 al empezar el agente (M4) |
 | M1 | Negocios y acceso | Registrarse, crear un negocio, invitar al equipo; pruebas de aislamiento RLS en verde |
 | M2 | Datos del negocio y disponibilidad | Servicios, recursos y horario; endpoint de disponibilidad con sus pruebas unitarias |
 | M3 | Chat y bandeja sin IA | El cliente escribe, el dueño responde a mano, bandeja con SSE |
