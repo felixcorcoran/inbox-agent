@@ -31,7 +31,7 @@ El código, sus comentarios y los commits van en inglés; la documentación, en 
 
 ## En local
 
-Hace falta Node 22, [uv](https://docs.astral.sh/uv/) y un Postgres 16 o 17 con pgvector (por ejemplo `docker run -p 5432:5432 -e POSTGRES_PASSWORD=postgres pgvector/pgvector:pg17`).
+Hace falta Node 22, [uv](https://docs.astral.sh/uv/) y un Postgres 16 o posterior con pgvector (Neon usa el 18) (por ejemplo `docker run -p 5432:5432 -e POSTGRES_PASSWORD=postgres pgvector/pgvector:pg18`).
 
 ```sh
 cp .env.example .env          # y pon tu DATABASE_URL
