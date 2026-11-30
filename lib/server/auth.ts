@@ -63,9 +63,15 @@ export const auth = betterAuth({
     // one address, so they turn it off.
     enabled: process.env.AUTH_RATE_LIMIT !== "false",
   },
-  trustedOrigins: process.env.VERCEL_URL
-    ? [`https://${process.env.VERCEL_URL}`]
-    : [],
+  // BETTER_AUTH_URL is trusted already. On Vercel, also the production
+  // domain and this deployment's own address, which Vercel sets itself, so a
+  // stale BETTER_AUTH_URL cannot lock everyone out of signing up.
+  trustedOrigins: [
+    process.env.VERCEL_PROJECT_PRODUCTION_URL,
+    process.env.VERCEL_URL,
+  ]
+    .filter(Boolean)
+    .map((host) => `https://${host}`),
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 10,
