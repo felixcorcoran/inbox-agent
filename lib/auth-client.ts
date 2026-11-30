@@ -5,8 +5,10 @@ export const authClient = createAuthClient({
   plugins: [jwtClient(), anonymousClient()],
 });
 
-export const TOO_MANY_ATTEMPTS =
-  "Demasiados intentos seguidos. Espera un minuto y vuelve a probar.";
+export const TOO_MANY_ATTEMPTS = {
+  es: "Demasiados intentos seguidos. Espera un minuto y vuelve a probar.",
+  en: "Too many attempts in a row. Wait a minute and try again.",
+};
 
 /**
  * Where to go after signing in. Only same-site paths are accepted, so a link

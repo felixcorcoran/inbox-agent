@@ -77,7 +77,7 @@ flowchart LR
 ### Estructura del código
 
 ```
-/                    App de Next.js (app/, components/, lib/)
+/                    App de Next.js (app/[lang]/ en español e inglés, components/, lib/)
 /api/index.py        Entrada de Vercel: importa la app de FastAPI de backend/
 /backend/            Paquete Python
   inbox_api/

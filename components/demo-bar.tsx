@@ -4,6 +4,31 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { useWidget } from "@/lib/api/queries";
+import { useCopy, useFormat } from "@/lib/i18n/client";
+import { defineCopy } from "@/lib/i18n/locale";
+
+const copy = defineCopy({
+  es: {
+    intro:
+      "Escribe como si fueras un cliente y mira cómo el asistente prepara la respuesta.",
+    deleted: (when: string) => ` Se borra el ${when}.`,
+    writeAsCustomer: "Escribir como cliente",
+    realAccount: "Crear una cuenta de verdad",
+    customerChat: "Chat del cliente",
+    asCustomerSees: "Así lo ve tu cliente",
+    close: "Cerrar",
+  },
+  en: {
+    intro:
+      "Write as if you were a customer and watch the assistant draft the reply. The sample salon's data is in Spanish.",
+    deleted: (when: string) => ` It is deleted on ${when}.`,
+    writeAsCustomer: "Write as a customer",
+    realAccount: "Create a real account",
+    customerChat: "Customer chat",
+    asCustomerSees: "What your customer sees",
+    close: "Close",
+  },
+});
 
 /**
  * In a demo: what this is, and the customer's chat next to the inbox, so one
@@ -17,6 +42,8 @@ export function DemoBar({
   expiresAt: string | null;
 }) {
   const widget = useWidget(tenantId);
+  const t = useCopy(copy);
+  const { tag } = useFormat();
   const [open, setOpen] = useState(false);
   const closeButton = useRef<HTMLButtonElement>(null);
 
@@ -36,7 +63,7 @@ export function DemoBar({
   }, [open]);
 
   const until = expiresAt
-    ? new Intl.DateTimeFormat("es-ES", {
+    ? new Intl.DateTimeFormat(tag, {
         weekday: "long",
         hour: "2-digit",
         minute: "2-digit",
@@ -48,9 +75,8 @@ export function DemoBar({
       <div className="border-b border-line bg-surface">
         <div className="mx-auto flex w-full max-w-3xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 text-sm">
           <p className="flex-1">
-            <strong>Demo.</strong> Escribe como si fueras un cliente y mira cómo
-            el asistente prepara la respuesta.
-            {until && <> Se borra el {until}.</>}
+            <strong>Demo.</strong> {t.intro}
+            {until && t.deleted(until)}
           </p>
           <button
             type="button"
@@ -58,10 +84,10 @@ export function DemoBar({
             disabled={!widget.data}
             className="min-h-11 rounded-lg bg-foreground px-4 font-medium text-background disabled:opacity-50"
           >
-            Escribir como cliente
+            {t.writeAsCustomer}
           </button>
           <Link href="/registro" className="underline">
-            Crear una cuenta de verdad
+            {t.realAccount}
           </Link>
         </div>
       </div>
@@ -70,22 +96,22 @@ export function DemoBar({
         <div
           role="dialog"
           aria-modal="false"
-          aria-label="Chat del cliente"
+          aria-label={t.customerChat}
           className="fixed inset-0 z-50 flex flex-col bg-background lg:inset-auto lg:top-4 lg:right-4 lg:bottom-4 lg:w-[380px] lg:rounded-2xl lg:border lg:border-line lg:shadow-xl"
         >
           <div className="flex items-center justify-between border-b border-line px-4 py-2">
-            <span className="text-sm font-medium">Así lo ve tu cliente</span>
+            <span className="text-sm font-medium">{t.asCustomerSees}</span>
             <button
               ref={closeButton}
               type="button"
               onClick={() => setOpen(false)}
               className="min-h-11 text-sm underline"
             >
-              Cerrar
+              {t.close}
             </button>
           </div>
           <iframe
-            title="Chat del cliente"
+            title={t.customerChat}
             src={`/w/${widget.data.public_key}`}
             className="w-full flex-1 lg:rounded-b-2xl"
           />

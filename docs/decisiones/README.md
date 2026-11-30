@@ -21,5 +21,6 @@ Cada registro cuenta el contexto, la decisión, sus consecuencias y lo que se de
 | [0015](0015-disponibilidad-en-hora-local-cuentas-en-utc.md) | Disponibilidad: horario en hora local, cuentas en UTC | Aceptada |
 | [0016](0016-el-modelo-por-la-api-compatible-con-openai.md) | El modelo, por la API compatible con OpenAI; el borrador, como herramienta (precisa 0007) | Aceptada |
 | [0017](0017-stripe-en-modo-prueba-por-http-y-webhooks.md) | Stripe en modo de prueba, por HTTP plano; el plan lo decide el webhook | Aceptada |
+| [0018](0018-interfaz-en-dos-idiomas-sin-idioma-en-la-url.md) | Interfaz en español y en inglés, sin el idioma en la URL | Aceptada |
 
 La «Propuesta» que queda depende del spike S1 del [diseño](../diseno.md#13-spikes-antes-de-m1).

@@ -4,12 +4,47 @@ import { nextCookies } from "better-auth/next-js";
 import { anonymous, jwt } from "better-auth/plugins";
 import { PostgresDialect } from "kysely";
 
+import { LOCALE_COOKIE, defineCopy, pickLocale } from "@/lib/i18n/locale";
+
 import { pool } from "./db";
 import { sendEmail } from "./email";
 
 /** Must match JWT_ISSUER / JWT_AUDIENCE in backend/inbox_api/auth.py. */
 export const JWT_ISSUER = "inbox-agent";
 export const JWT_AUDIENCE = "inbox-api";
+
+// In the language the person was using when they asked (decisión 0018).
+const emails = defineCopy({
+  es: {
+    reset: (url: string) => ({
+      subject: "Cambia tu contraseña de inbox-agent",
+      text: `Para elegir una contraseña nueva, abre este enlace:\n\n${url}\n\nSi no lo has pedido tú, ignora este correo.`,
+    }),
+    verify: (url: string) => ({
+      subject: "Confirma tu email en inbox-agent",
+      text: `Para confirmar tu email y entrar, abre este enlace:\n\n${url}\n\nSi no te has registrado tú, ignora este correo.`,
+    }),
+  },
+  en: {
+    reset: (url: string) => ({
+      subject: "Reset your inbox-agent password",
+      text: `To choose a new password, open this link:\n\n${url}\n\nIf you did not ask for this, ignore this email.`,
+    }),
+    verify: (url: string) => ({
+      subject: "Confirm your email for inbox-agent",
+      text: `To confirm your email and sign in, open this link:\n\n${url}\n\nIf you did not sign up, ignore this email.`,
+    }),
+  },
+});
+
+function localeOf(request: Request | undefined) {
+  const cookie = request?.headers
+    .get("cookie")
+    ?.split(";")
+    .map((part) => part.trim().split("="))
+    .find(([name]) => name === LOCALE_COOKIE)?.[1];
+  return pickLocale(cookie, request?.headers.get("accept-language") ?? null);
+}
 
 const requireEmailVerification =
   process.env.AUTH_REQUIRE_EMAIL_VERIFICATION !== "false";
@@ -35,23 +70,17 @@ export const auth = betterAuth({
     enabled: true,
     minPasswordLength: 10,
     requireEmailVerification,
-    sendResetPassword: async ({ user, url }) => {
-      await sendEmail({
-        to: user.email,
-        subject: "Cambia tu contraseña de inbox-agent",
-        text: `Para elegir una contraseña nueva, abre este enlace:\n\n${url}\n\nSi no lo has pedido tú, ignora este correo.`,
-      });
+    sendResetPassword: async ({ user, url }, request) => {
+      const t = emails[localeOf(request)];
+      await sendEmail({ to: user.email, ...t.reset(url) });
     },
   },
   emailVerification: {
     sendOnSignUp: requireEmailVerification,
     autoSignInAfterVerification: true,
-    sendVerificationEmail: async ({ user, url }) => {
-      await sendEmail({
-        to: user.email,
-        subject: "Confirma tu email en inbox-agent",
-        text: `Para confirmar tu email y entrar, abre este enlace:\n\n${url}\n\nSi no te has registrado tú, ignora este correo.`,
-      });
+    sendVerificationEmail: async ({ user, url }, request) => {
+      const t = emails[localeOf(request)];
+      await sendEmail({ to: user.email, ...t.verify(url) });
     },
   },
   plugins: [

@@ -2,7 +2,7 @@
 
 Estado: Aceptada. Fecha: 29/11/2026.
 
-> Nota (30/11/2026): la interfaz se ha hecho primero solo en español; la versión en inglés queda pendiente. Las evaluaciones están en `backend/evals/` y se reproducen dentro de las pruebas de la API.
+> Nota (30/11/2026): la interfaz se hizo primero solo en español; la versión en inglés está hecha según la [decisión 0018](0018-interfaz-en-dos-idiomas-sin-idioma-en-la-url.md). Las evaluaciones están en `backend/evals/` y se reproducen dentro de las pruebas de la API.
 
 ## Contexto
 

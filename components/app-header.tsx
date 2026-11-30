@@ -7,6 +7,15 @@ import type { ReactNode } from "react";
 
 import { forgetApiToken } from "@/lib/api/client";
 import { authClient } from "@/lib/auth-client";
+import { useCopy } from "@/lib/i18n/client";
+import { defineCopy } from "@/lib/i18n/locale";
+
+import { LanguageSwitch } from "./language-switch";
+
+const copy = defineCopy({
+  es: { signOut: "Cerrar sesión", business: "Negocio" },
+  en: { signOut: "Sign out", business: "Business" },
+});
 
 export function AppHeader({
   title,
@@ -19,6 +28,7 @@ export function AppHeader({
 }) {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const t = useCopy(copy);
 
   async function signOut() {
     await authClient.signOut();
@@ -41,17 +51,18 @@ export function AppHeader({
             <span className="min-w-0 flex-1 truncate font-medium">{title}</span>
           </>
         )}
+        <LanguageSwitch className={title ? "" : "ml-auto"} />
         <button
           type="button"
           onClick={signOut}
-          className="ml-auto min-h-11 shrink-0 text-sm underline"
+          className="min-h-11 shrink-0 text-sm underline"
         >
-          Cerrar sesión
+          {t.signOut}
         </button>
       </div>
       {children && (
         <nav
-          aria-label="Negocio"
+          aria-label={t.business}
           // One row that scrolls sideways on narrow screens instead of wrapping.
           className="mx-auto flex w-full max-w-3xl gap-5 overflow-x-auto px-4 text-sm whitespace-nowrap"
         >

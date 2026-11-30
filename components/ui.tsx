@@ -6,6 +6,8 @@ import type {
 } from "react";
 import { useId } from "react";
 
+import { LanguageSwitch } from "./language-switch";
+
 export function Button({
   variant = "primary",
   className = "",
@@ -100,9 +102,12 @@ export function AuthCard({
 }) {
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 px-4 py-12">
-      <Link href="/" className="text-sm font-semibold">
-        inbox-agent
-      </Link>
+      <div className="flex items-center justify-between gap-4">
+        <Link href="/" className="text-sm font-semibold">
+          inbox-agent
+        </Link>
+        <LanguageSwitch />
+      </div>
       <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
       {children}
       {footer && <div className="text-sm text-muted">{footer}</div>}

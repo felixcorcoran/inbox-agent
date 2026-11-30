@@ -1,9 +1,49 @@
 import { getSessionCookie } from "better-auth/cookies";
 import { NextResponse, type NextRequest } from "next/server";
 
-export function proxy(request: NextRequest) {
-  if (request.nextUrl.pathname.startsWith("/w/")) return widgetFrame(request);
-  return requireSession(request);
+import { LOCALE_COOKIE, pickLocale, type Locale } from "@/lib/i18n/locale";
+
+export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  // /en/demo or /es: a link that chooses the language. Remember it and drop
+  // the prefix, so every address stays the same in both languages.
+  const prefix = /^\/(es|en)(?=\/|$)/.exec(pathname);
+  if (prefix) {
+    const url = request.nextUrl.clone();
+    url.pathname = pathname.slice(prefix[0].length) || "/";
+    const response = NextResponse.redirect(url);
+    response.cookies.set(LOCALE_COOKIE, prefix[1]!, {
+      path: "/",
+      maxAge: 60 * 60 * 24 * 365,
+      sameSite: "lax",
+    });
+    return response;
+  }
+
+  if (pathname.startsWith("/app")) {
+    const signIn = requireSession(request);
+    if (signIn) return signIn;
+  }
+  const response = inLocale(
+    request,
+    pickLocale(
+      request.cookies.get(LOCALE_COOKIE)?.value,
+      request.headers.get("accept-language"),
+    ),
+  );
+  if (pathname.startsWith("/w/")) await limitFraming(request, response);
+  return response;
+}
+
+/** Serves the page from the hidden /[lang] segment; the address does not change. */
+function inLocale(request: NextRequest, locale: Locale) {
+  const url = request.nextUrl.clone();
+  url.pathname = `/${locale}${request.nextUrl.pathname}`;
+  const response = NextResponse.rewrite(url);
+  // The same address answers in two languages.
+  response.headers.set("Vary", "Cookie, Accept-Language");
+  return response;
 }
 
 /**
@@ -13,7 +53,7 @@ export function proxy(request: NextRequest) {
  * boundary: FastAPI checks a signed token and the membership on every request.
  */
 function requireSession(request: NextRequest) {
-  if (getSessionCookie(request)) return NextResponse.next();
+  if (getSessionCookie(request)) return null;
 
   const signIn = new URL("/entrar", request.url);
   signIn.searchParams.set(
@@ -28,7 +68,7 @@ function requireSession(request: NextRequest) {
  * this app itself (for the settings preview and the demo). If the list cannot
  * be read, only this app may frame it: failing closed.
  */
-async function widgetFrame(request: NextRequest) {
+async function limitFraming(request: NextRequest, response: NextResponse) {
   const key = request.nextUrl.pathname.split("/")[2] ?? "";
   let allowed: string[] = [];
   if (/^w_[A-Za-z0-9_-]{20,100}$/.test(key)) {
@@ -49,14 +89,13 @@ async function widgetFrame(request: NextRequest) {
     }
   }
 
-  const response = NextResponse.next();
   response.headers.set(
     "Content-Security-Policy",
     `frame-ancestors 'self' ${allowed.join(" ")}`.trim(),
   );
-  return response;
 }
 
 export const config = {
-  matcher: ["/app/:path*", "/w/:key*"],
+  // Every page; not the API, Next's own files, or files such as widget.js.
+  matcher: ["/((?!api/|_next/|.*\\.).*)"],
 };

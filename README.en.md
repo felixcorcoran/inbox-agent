@@ -4,7 +4,7 @@
 
 An AI front desk for small businesses. Customers write from a chat widget on the business's website; an agent drafts the reply using the business's own facts (services, prices, opening hours, free slots, notes) and proposes a booking when asked. **Nothing reaches the customer, and nothing is booked, until a person approves it.**
 
-**[Try it without signing up →](https://inbox-agent-rust.vercel.app/demo)** It creates a sandbox salon just for you, with the customer's chat next to the inbox, deleted the next day. The interface is in Spanish.
+**[Try it without signing up →](https://inbox-agent-rust.vercel.app/en/demo)** It creates a sandbox salon just for you, with the customer's chat next to the inbox, deleted the next day. The interface is in English and Spanish; the sample salon's data is in Spanish, and the assistant replies in the customer's language.
 
 ![The demo inbox with the customer's chat beside it.](docs/capturas/demo-bandeja-y-chat.png)
 
@@ -12,7 +12,7 @@ The assistant's draft, with the booking it will make, the note it quotes and the
 
 ![The assistant's draft with a proposed booking, a quoted note and its steps.](docs/capturas/borrador.png)
 
-The design document and the 17 architecture decision records are written in Spanish: [design](docs/diseno.md), [decisions](docs/decisiones/README.md). The code, its comments and the commit messages are in English. How to run it locally is in the [Spanish README](README.md#en-local).
+The design document and the 18 architecture decision records are written in Spanish: [design](docs/diseno.md), [decisions](docs/decisiones/README.md). The code, its comments and the commit messages are in English. How to run it locally is in the [Spanish README](README.md#en-local).
 
 ## How it is built
 

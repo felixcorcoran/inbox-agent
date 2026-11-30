@@ -19,10 +19,10 @@ Al aprobarla, el cliente recibe la respuesta y la cita queda en la agenda:
 ## Qué hay dentro
 
 - [Diseño](docs/diseno.md): alcance, arquitectura, flujos, modelo de datos, API, agente, seguridad, límites, pruebas e hitos.
-- [17 decisiones de arquitectura](docs/decisiones/README.md), cada una con su contexto, sus consecuencias y lo que se descartó.
+- [18 decisiones de arquitectura](docs/decisiones/README.md), cada una con su contexto, sus consecuencias y lo que se descartó.
 - Pruebas que comprueban las garantías de verdad: aislamiento entre negocios en todas las tablas y rutas (también con un usuario de base de datos como el de Neon), citas que no pueden solaparse, aprobaciones que se pueden reintentar, pruebas de punta a punta en escritorio y móvil con comprobaciones de accesibilidad, y [evaluaciones del asistente](#evaluaciones-del-asistente) grabadas de Gemini.
 
-El código, sus comentarios y los commits van en inglés; la documentación, en español ([decisión 0013](docs/decisiones/0013-codigo-en-ingles-documentacion-en-espanol.md)). La interfaz está de momento en español.
+El código, sus comentarios y los commits van en inglés; la documentación, en español ([decisión 0013](docs/decisiones/0013-codigo-en-ingles-documentacion-en-espanol.md)). La interfaz está en español y en inglés, según el navegador, con un botón para cambiar ([decisión 0018](docs/decisiones/0018-interfaz-en-dos-idiomas-sin-idioma-en-la-url.md)).
 
 ## Tres reglas que lo condicionan todo
 
