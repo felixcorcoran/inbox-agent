@@ -338,6 +338,7 @@ def test_the_event_stream_announces_changes(
 
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/event-stream")
+    assert "no-transform" in response.headers["cache-control"]  # or proxies gzip-buffer it
     assert "event: inbox.changed" in response.text
 
 

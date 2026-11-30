@@ -4,6 +4,7 @@ import { useParams } from "next/navigation";
 
 import { useTenant } from "@/lib/api/queries";
 
+import { ChatWidget } from "./chat-widget";
 import { OpeningHours } from "./opening-hours";
 import { Resources } from "./resources";
 import { Services } from "./services";
@@ -22,6 +23,7 @@ export default function SettingsPage() {
           Solo los dueños pueden cambiar estos datos. Tú puedes consultarlos.
         </p>
       )}
+      <ChatWidget tenantId={tenantId} isOwner={isOwner} />
       <Services tenantId={tenantId} isOwner={isOwner} />
       <Resources tenantId={tenantId} isOwner={isOwner} />
       <OpeningHours tenantId={tenantId} isOwner={isOwner} />

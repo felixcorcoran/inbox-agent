@@ -21,7 +21,7 @@ export class ApiProblem extends Error {
 // It is cached until 30 seconds before it expires.
 let cached: { token: string; expiresAt: number } | null = null;
 
-async function token(): Promise<string | null> {
+export async function apiToken(): Promise<string | null> {
   if (cached && cached.expiresAt - 30_000 > Date.now()) return cached.token;
   const { data, error } = await authClient.token();
   if (error || !data?.token) {
@@ -41,7 +41,7 @@ export function forgetApiToken() {
 
 const auth: Middleware = {
   async onRequest({ request }) {
-    const value = await token();
+    const value = await apiToken();
     if (value) request.headers.set("Authorization", `Bearer ${value}`);
     return request;
   },
@@ -53,6 +53,9 @@ const auth: Middleware = {
 
 export const api = createClient<paths>({ baseUrl: "" });
 api.use(auth);
+
+/** For the public chat widget: no session, no token from Better Auth. */
+export const publicApi = createClient<paths>({ baseUrl: "" });
 
 /** Returns the data, or throws an ApiProblem that the UI can explain. */
 export async function call<T>(

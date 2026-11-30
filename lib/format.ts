@@ -36,3 +36,21 @@ export const WEEKDAYS = [
 export function hhmm(time: string): string {
   return time.slice(0, 5);
 }
+
+const relative = new Intl.RelativeTimeFormat("es-ES", { numeric: "auto" });
+const shortDate = new Intl.DateTimeFormat("es-ES", {
+  day: "numeric",
+  month: "short",
+});
+
+/** "hace 5 minutos", "ayer", or a date for anything older than a week. */
+export function relativeTime(iso: string, now = Date.now()): string {
+  const seconds = Math.round((new Date(iso).getTime() - now) / 1000);
+  const abs = Math.abs(seconds);
+  if (abs < 60) return "ahora";
+  if (abs < 3600) return relative.format(Math.round(seconds / 60), "minute");
+  if (abs < 86400) return relative.format(Math.round(seconds / 3600), "hour");
+  if (abs < 7 * 86400)
+    return relative.format(Math.round(seconds / 86400), "day");
+  return shortDate.format(new Date(iso));
+}

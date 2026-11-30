@@ -20,7 +20,13 @@ const messages: Record<string, string> = {
   "resource-not-found": "Esta persona o puesto ya no existe.",
   "invalid-opening-hours":
     "Revisa el horario: hay tramos que se solapan o que cierran antes de abrir.",
-  "validation-error": "Revisa los datos: hay alguno que no es válido.",
+  "validation-error":
+    "Revisa los datos: hay alguno que no es válido. Una web se escribe así: https://www.tunegocio.es",
+  "thread-not-found": "Esta conversación ya no existe.",
+  "thread-changed":
+    "El cliente ha escrito algo nuevo. Léelo y vuelve a enviar.",
+  "widget-not-set-up": "El chat todavía no está activado.",
+  "rate-limited": "Demasiados intentos seguidos. Espera un poco.",
 };
 
 export function explain(error: unknown): string {

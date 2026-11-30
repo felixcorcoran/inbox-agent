@@ -358,5 +358,7 @@ def events(member: CurrentMember, last_seen: str | None = None) -> Response:
     return StreamingResponse(
         stream(),
         media_type="text/event-stream",
-        headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
+        # no-transform: a proxy that compresses (Next.js's server does) would
+        # otherwise hold events back in its gzip buffer.
+        headers={"Cache-Control": "no-store, no-transform", "X-Accel-Buffering": "no"},
     )

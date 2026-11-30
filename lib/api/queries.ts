@@ -1,8 +1,13 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
-import { api, call, type Schemas } from "./client";
+import { ApiProblem, api, call, type Schemas } from "./client";
 
 export type Me = Schemas["Me"];
 export type Tenant = Schemas["TenantSummary"];
@@ -283,5 +288,138 @@ export function useUpdateTenant(id: string) {
         queryKey: ["tenant", id, "availability"],
       });
     },
+  });
+}
+
+// ------------------------------------------------------------ the inbox
+
+export type ThreadSummary = Schemas["ThreadSummary"];
+export type ThreadDetail = Schemas["ThreadDetail"];
+export type InboxFilter = "needs_reply" | "answered" | "closed" | "all";
+export type WidgetSettings = Schemas["WidgetSettings"];
+
+export const inboxKeys = {
+  all: (id: string) => ["tenant", id, "inbox"] as const,
+  list: (id: string, filter: InboxFilter) =>
+    ["tenant", id, "inbox", "list", filter] as const,
+  thread: (id: string, threadId: string) =>
+    ["tenant", id, "inbox", "thread", threadId] as const,
+  widget: (id: string) => ["tenant", id, "widget"] as const,
+};
+
+export function useThreads(id: string, filter: InboxFilter) {
+  return useInfiniteQuery({
+    queryKey: inboxKeys.list(id, filter),
+    initialPageParam: null as string | null,
+    queryFn: ({ pageParam }) =>
+      call(
+        api.GET("/api/v1/tenants/{tenant_id}/threads", {
+          params: {
+            path: { tenant_id: id },
+            query: { status: filter, before: pageParam },
+          },
+        }),
+      ),
+    getNextPageParam: (page) => page.next_before,
+    // A fallback in case the live stream is not available.
+    refetchInterval: 30_000,
+  });
+}
+
+export function useThread(id: string, threadId: string) {
+  return useQuery({
+    queryKey: inboxKeys.thread(id, threadId),
+    queryFn: () =>
+      call(
+        api.GET("/api/v1/tenants/{tenant_id}/threads/{thread_id}", {
+          params: { path: { tenant_id: id, thread_id: threadId } },
+        }),
+      ),
+    refetchInterval: 30_000,
+  });
+}
+
+export function useReply(id: string, threadId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: Schemas["Reply"]) =>
+      call(
+        api.POST("/api/v1/tenants/{tenant_id}/threads/{thread_id}/replies", {
+          params: { path: { tenant_id: id, thread_id: threadId } },
+          body,
+        }),
+      ),
+    onSuccess: (thread) => {
+      queryClient.setQueryData(inboxKeys.thread(id, threadId), thread);
+      queryClient.invalidateQueries({ queryKey: inboxKeys.all(id) });
+    },
+    onError: () =>
+      queryClient.invalidateQueries({
+        queryKey: inboxKeys.thread(id, threadId),
+      }),
+  });
+}
+
+export function useChangeThreadStatus(id: string, threadId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (status: "open" | "closed") =>
+      call(
+        api.PATCH("/api/v1/tenants/{tenant_id}/threads/{thread_id}", {
+          params: { path: { tenant_id: id, thread_id: threadId } },
+          body: { status },
+        }),
+      ),
+    onSuccess: (thread) => {
+      queryClient.setQueryData(inboxKeys.thread(id, threadId), thread);
+      queryClient.invalidateQueries({ queryKey: inboxKeys.all(id) });
+    },
+  });
+}
+
+export function useWidget(id: string) {
+  return useQuery({
+    queryKey: inboxKeys.widget(id),
+    queryFn: async () => {
+      try {
+        return await call(
+          api.GET("/api/v1/tenants/{tenant_id}/widget", tenantPath(id)),
+        );
+      } catch (error) {
+        if (error instanceof ApiProblem && error.type === "widget-not-set-up")
+          return null;
+        throw error;
+      }
+    },
+  });
+}
+
+export function usePutWidget(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: Schemas["WidgetUpdate"]) =>
+      call(
+        api.PUT("/api/v1/tenants/{tenant_id}/widget", {
+          ...tenantPath(id),
+          body,
+        }),
+      ),
+    onSuccess: (widget) =>
+      queryClient.setQueryData(inboxKeys.widget(id), widget),
+  });
+}
+
+export function useRotateWidgetKey(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () =>
+      call(
+        api.POST(
+          "/api/v1/tenants/{tenant_id}/widget:rotate-key",
+          tenantPath(id),
+        ),
+      ),
+    onSuccess: (widget) =>
+      queryClient.setQueryData(inboxKeys.widget(id), widget),
   });
 }
