@@ -1,15 +1,28 @@
-# inbox-agent (nombre provisional)
+# inbox-agent
 
 [Read in English](README.en.md)
 
-Una recepción con IA para pequeños negocios. Los clientes escriben desde un chat en la web del negocio. Un agente prepara la respuesta con los datos del propio negocio (servicios, precios, horario, disponibilidad, preguntas frecuentes) y propone acciones, como una cita. **Nada llega al cliente, ni se reserva nada, hasta que una persona lo aprueba.**
+Una recepción con IA para pequeños negocios. Los clientes escriben desde un chat en la web del negocio. Un agente prepara la respuesta con los datos del propio negocio (servicios, precios, horario, huecos libres, notas) y propone la cita si la piden. **Nada llega al cliente, ni se reserva nada, hasta que una persona lo aprueba.**
 
-Estado: hitos M0 a M4 hechos: cuentas y equipos, servicios y disponibilidad, el chat para la web con su bandeja, y el asistente que prepara respuestas y propone citas para que una persona las apruebe. La demo pública ya funciona: cualquiera puede probarlo sin registrarse desde la portada.
+**[Pruébalo sin registrarte →](https://inbox-agent-rust.vercel.app/demo)** Crea una peluquería de prueba solo para ti, con el chat del cliente al lado de la bandeja. Se borra al día siguiente.
 
-- [Diseño](docs/diseno.md): alcance, arquitectura, flujos, modelo de datos, API, agente, seguridad, límites, pruebas e hitos
-- [Decisiones de arquitectura](docs/decisiones/README.md)
+![Bandeja de la demo con el chat del cliente al lado: Lucía pregunta por un corte, hueco y aparcamiento, y en la bandeja aparece «Respuesta lista».](docs/capturas/demo-bandeja-y-chat.png)
 
-El código, sus comentarios y los commits van en inglés; la documentación, en español; la interfaz, en los dos idiomas ([decisión 0013](docs/decisiones/0013-codigo-en-ingles-documentacion-en-espanol.md)).
+La respuesta que prepara el asistente, con la cita que reservará, la nota de la que saca el dato y los pasos que siguió («¿Por qué?»). Capturada con Gemini de verdad:
+
+![Borrador del asistente: precio del corte, propuesta para el martes a las 17:00 con Javi, cita textual de la nota del aparcamiento y los cinco pasos que dio.](docs/capturas/borrador.png)
+
+Al aprobarla, el cliente recibe la respuesta y la cita queda en la agenda:
+
+![Agenda con la cita de Lucía, corte de pelo con Javi.](docs/capturas/agenda.png)
+
+## Qué hay dentro
+
+- [Diseño](docs/diseno.md): alcance, arquitectura, flujos, modelo de datos, API, agente, seguridad, límites, pruebas e hitos.
+- [16 decisiones de arquitectura](docs/decisiones/README.md), cada una con su contexto, sus consecuencias y lo que se descartó.
+- Pruebas que comprueban las garantías de verdad: aislamiento entre negocios en todas las tablas y rutas (también con un usuario de base de datos como el de Neon), citas que no pueden solaparse, aprobaciones que se pueden reintentar, pruebas de punta a punta en escritorio y móvil con comprobaciones de accesibilidad, y [evaluaciones del asistente](#evaluaciones-del-asistente) grabadas de Gemini.
+
+El código, sus comentarios y los commits van en inglés; la documentación, en español ([decisión 0013](docs/decisiones/0013-codigo-en-ingles-documentacion-en-espanol.md)). La interfaz está de momento en español.
 
 ## Tres reglas que lo condicionan todo
 

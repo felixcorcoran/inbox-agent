@@ -166,6 +166,9 @@ export function DraftPanel({
   );
 }
 
+const seconds = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 1 });
+const tokens = new Intl.NumberFormat("es-ES");
+
 function Why({ tenantId, runId }: { tenantId: string; runId: string }) {
   const run = useAgentRun(tenantId, runId);
   if (run.isPending) return <p className="text-sm text-muted">Cargando…</p>;
@@ -189,8 +192,11 @@ function Why({ tenantId, runId }: { tenantId: string; runId: string }) {
         ))}
       </ol>
       <p className="text-muted">
-        {run.data.model} · {(run.data.latency_ms ?? 0) / 1000} s ·{" "}
-        {(run.data.prompt_tokens ?? 0) + (run.data.completion_tokens ?? 0)}{" "}
+        {run.data.model} · {seconds.format((run.data.latency_ms ?? 0) / 1000)} s
+        ·{" "}
+        {tokens.format(
+          (run.data.prompt_tokens ?? 0) + (run.data.completion_tokens ?? 0),
+        )}{" "}
         tokens
       </p>
     </div>

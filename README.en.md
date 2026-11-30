@@ -1,12 +1,18 @@
-# inbox-agent (working name)
+# inbox-agent
 
 [Leer en español](README.md)
 
-An AI front desk for small businesses. Customers write from a chat widget on the business's website; an agent drafts the reply using the business's own facts (services, prices, opening hours, availability, FAQ) and proposes actions such as a booking. **Nothing reaches the customer, and nothing is booked, until a person approves it.**
+An AI front desk for small businesses. Customers write from a chat widget on the business's website; an agent drafts the reply using the business's own facts (services, prices, opening hours, free slots, notes) and proposes a booking when asked. **Nothing reaches the customer, and nothing is booked, until a person approves it.**
 
-Status: milestones M0 to M4 done: accounts and teams, services and availability, the website chat with its inbox, and the assistant that drafts replies and proposes bookings for a person to approve. The public demo works: anyone can try it from the home page without signing up. See the Spanish README for how to run it locally.
+**[Try it without signing up →](https://inbox-agent-rust.vercel.app/demo)** It creates a sandbox salon just for you, with the customer's chat next to the inbox, deleted the next day. The interface is in Spanish.
 
-The design document and the architecture decision records are written in Spanish: [design](docs/diseno.md), [decisions](docs/decisiones/README.md). The code, its comments and the commit messages are in English.
+![The demo inbox with the customer's chat beside it.](docs/capturas/demo-bandeja-y-chat.png)
+
+The assistant's draft, with the booking it will make, the note it quotes and the steps it took, captured with the real Gemini model:
+
+![The assistant's draft with a proposed booking, a quoted note and its steps.](docs/capturas/borrador.png)
+
+The design document and the 16 architecture decision records are written in Spanish: [design](docs/diseno.md), [decisions](docs/decisiones/README.md). The code, its comments and the commit messages are in English. How to run it locally is in the [Spanish README](README.md#en-local).
 
 ## How it is built
 

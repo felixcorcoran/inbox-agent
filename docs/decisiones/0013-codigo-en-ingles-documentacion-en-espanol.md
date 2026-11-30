@@ -2,6 +2,8 @@
 
 Estado: Aceptada. Fecha: 29/11/2026.
 
+> Nota (30/11/2026): la interfaz se ha hecho primero solo en español; la versión en inglés queda pendiente. Las evaluaciones están en `backend/evals/` y se reproducen dentro de las pruebas de la API.
+
 ## Contexto
 
 La búsqueda de trabajo es sobre todo en España, pero también en remoto. Lo que se revisa de un repositorio es, por un lado, el código y, por otro, cómo se explican las decisiones. El CV y las webs ya están en español y en inglés, y los demás repositorios tienen la documentación en español.
