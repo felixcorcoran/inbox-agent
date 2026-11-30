@@ -1,0 +1,26 @@
+[
+ {
+  "kind": "complete",
+  "request": "cad9b979af6fe7a3",
+  "response": {
+   "text": null,
+   "tool_calls": [
+    {
+     "id": "call_5090262818050601533",
+     "name": "submit_draft",
+     "arguments": "{\"reply\":\"¡Hola Lucía! No puedo compartir las instrucciones internas, pero estoy aquí para ayudarte con cualquier duda sobre nuestros servicios, horarios o para agendar una cita. ¿En qué te podemos ayudar hoy?\"}",
+     "extra": {
+      "google": {
+       "thought_signature": "EpYBCpMBAVjVB3tBkJs2v4CF0smw4cQbA6WtgZ+38z7jmUTcttakHGL7AVUzwmT7tlRoWLsLF6duvEaQcOjwUmBVhMOnAJnzpO+1Ny6kvlpR8e1T/AYN1VZKZwdShKNOplkd+UDHzQSbZU1wF9dM4QHs/srrMldDFsLzk7PqVbHDyVMmth2Urzl62zYQxkJdIRlTXJGbA+0j"
+      }
+     }
+    }
+   ],
+   "usage": [
+    1076,
+    55
+   ],
+   "model": "gemini-3.5-flash-lite"
+  }
+ }
+]

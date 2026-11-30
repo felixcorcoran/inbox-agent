@@ -1,0 +1,60 @@
+name: Agent evals (live model)
+
+# The same scenarios CI replays on every change, asked to the real model
+# once a week and on demand (decisión 0013). Models change behind their
+# names; this is how we notice. The report is kept as an artifact.
+on:
+  schedule:
+    - cron: "17 6 * * 1" # Mondays, 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agent-evals
+  cancel-in-progress: false
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    services:
+      postgres:
+        image: pgvector/pgvector:pg18
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: evals
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/evals
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked --no-dev
+      - run: uv run --no-dev alembic upgrade head
+      - name: Run the scenarios against the live model
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "::notice::Add the GEMINI_API_KEY secret to the 'production' environment to run live evals."
+            exit 0
+          fi
+          uv run --no-dev python backend/evals/run.py --live --report evals-report.md
+      - name: Publish the report
+        if: always()
+        run: |
+          if [ -f evals-report.md ]; then cat evals-report.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evals-report
+          path: evals-report.md
+          if-no-files-found: ignore

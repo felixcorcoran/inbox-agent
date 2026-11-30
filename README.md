@@ -58,6 +58,18 @@ npx playwright test          # de punta a punta: arranca la API y la web
 npm run api:types            # tras cambiar la API: regenera lib/api y haz commit
 ```
 
+### Evaluaciones del asistente
+
+Once escenarios escritos sobre el negocio de la demo ([`backend/evals/scenarios.py`](backend/evals/scenarios.py)): precios, citas, dónde aparcar, un servicio que no existe, un precio «a consultar», un intento de manipularlo… Cada uno dice qué herramientas debe usar, qué tiene que decir y qué no puede decir nunca.
+
+```sh
+uv run python backend/evals/run.py            # reproduce las respuestas grabadas: sin red ni cupo (es lo que hace CI)
+uv run python backend/evals/run.py --record   # pregunta al modelo real y graba (tras cambiar prompt, herramientas o escenarios)
+uv run python backend/evals/run.py --live     # pregunta al modelo real sin grabar (lo hace un flujo cada lunes)
+```
+
+Al reproducir, cada petición se compara por su hash con la grabada: si cambian el prompt, las herramientas o los datos, la prueba falla y pide volver a grabar.
+
 ### Variables de entorno
 
 | Variable | Dónde | Para qué |
@@ -72,6 +84,7 @@ npm run api:types            # tras cambiar la API: regenera lib/api y haz commi
 | `GEMINI_API_KEY` | Vercel | Clave del modelo (plan gratuito de Gemini). Sin ella, el asistente no prepara respuestas y el equipo responde a mano |
 | `LLM_MODELS`, `LLM_BASE_URL` | Vercel (opcional) | Modelos a probar en orden y API compatible con OpenAI que se usa ([decisión 0016](docs/decisiones/0016-el-modelo-por-la-api-compatible-con-openai.md)) |
 | `LLM_FAKE` | Local, pruebas | `true`: un modelo con guion, sin clave ni cupo |
+| `GEMINI_API_KEY` | GitHub, secreto del entorno `production` | Para el flujo semanal *Agent evals (live model)* |
 | `IP_HASH_SECRET` | Vercel (opcional) | Clave para guardar las IP solo como hash en los límites de uso. Si falta, se usa `BETTER_AUTH_SECRET` |
 
 Las pruebas de la API usan una base de datos real: `DATABASE_URL` tiene que apuntar a una base de datos vacía que se pueda borrar.

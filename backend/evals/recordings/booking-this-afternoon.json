@@ -1,0 +1,98 @@
+[
+ {
+  "kind": "complete",
+  "request": "4d2bcaf64f1fd8c4",
+  "response": {
+   "text": null,
+   "tool_calls": [
+    {
+     "id": "call_4722529916121814947",
+     "name": "list_services",
+     "arguments": "{}",
+     "extra": {
+      "google": {
+       "thought_signature": "EpYBCpMBAVjVB3sDadoEbB/gUpdYRlpprbqLRfC1ELmEvrN0Hw+rc2lw00PdPMfd54lomhVwKYNqlKKqCY2UdaNx2TIm3l0cido3y2HalJmFbCNvJs9I/RrrGaxJ8qGrVO6lT+luU8P2kHlKcdg1FcOeNoUP52i+qpbi0fzd57OEFUeIy7K5A9v+zzQi+RFfj71V7NQJhLwX"
+      }
+     }
+    }
+   ],
+   "usage": [
+    1069,
+    10
+   ],
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ {
+  "kind": "complete",
+  "request": "adefdc09a8b023fe",
+  "response": {
+   "text": null,
+   "tool_calls": [
+    {
+     "id": "call_8488472058896135152",
+     "name": "check_availability",
+     "arguments": "{\"day\":\"2030-01-07\",\"days\":1,\"service_id\":\"da38dc58-a7b4-5ae7-9e37-4b785c22061e\"}",
+     "extra": {
+      "google": {
+       "thought_signature": "EpYBCpMBAVjVB3uTS1S8SxfhqynjgHInAJ3qWHqLduQEDNXuQ55mbvDLrkSJPoeCjoedo0dt2y26+2hqArlkpW/Fr/hoINhs8pvJle15oHHQL7Grbo/Prm9lCUCnaNdFFwbfBnU30RKrWy6t4PATOucgLXuCw795OoaHeinIc9sKGFkhf8+8BK+nqtYhnNzh+oNOuSvmBYW5"
+      }
+     }
+    }
+   ],
+   "usage": [
+    1421,
+    69
+   ],
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ {
+  "kind": "complete",
+  "request": "b93230ebeb1ff6d7",
+  "response": {
+   "text": null,
+   "tool_calls": [
+    {
+     "id": "call_11751627311406740439",
+     "name": "propose_booking",
+     "arguments": "{\"service_id\":\"da38dc58-a7b4-5ae7-9e37-4b785c22061e\",\"start\":\"2030-01-07T17:00:00+01:00\"}",
+     "extra": {
+      "google": {
+       "thought_signature": "EpYBCpMBAVjVB3t2eXUxbJHUfgZDvhPQH2+5Cr1J2eeyXhD2Ag8a9yr3uixQe5SjPpHRYGmZwIhbCSEoptl4EkHQXXB2g2bKHRqZFA6qBrWux/Ue+CNHgCkrFW0bKv6roehdNiFZjHhvyuphOXLY6RgB9urxdEbAUFQ7tOoh2SjkRwyfDama6uhSmfrPvtmgnx7fNE/9Qq7v"
+      }
+     }
+    }
+   ],
+   "usage": [
+    2202,
+    81
+   ],
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ {
+  "kind": "complete",
+  "request": "045076805a60556a",
+  "response": {
+   "text": null,
+   "tool_calls": [
+    {
+     "id": "call_8349526588086651998",
+     "name": "submit_draft",
+     "arguments": "{\"citations\":[],\"reply\":\"¡Hola Lucía! Claro que sí, tenemos disponibilidad hoy por la tarde. Te he propuesto una cita para la manicura a las 17:00. ¡Dinos si te va bien!\",\"proposal_ids\":[\"p1\"]}",
+     "extra": {
+      "google": {
+       "thought_signature": "EpYBCpMBAVjVB3tYI/UmcFZNPRhGE7ARJW9TY0HbrAs5vXEUcQmyu0e7MTwGSKElD+e74yYJ/sU5AGeurBsSsTNAU92BcUIPnAQ58FNVsRHjo9s/eEau4J7tH+b6Hka5oR+dVJYrgns8OsgQxl5TLRo/keROqhfwF3XdLUL5nKJr8x/0wWGICq2/Wv6oxNYWOP2/zlqsijLE"
+      }
+     }
+    }
+   ],
+   "usage": [
+    2486,
+    70
+   ],
+   "model": "gemini-3.5-flash-lite"
+  }
+ }
+]
