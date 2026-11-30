@@ -324,6 +324,39 @@ def test_when_the_daily_budget_is_spent_no_draft_is_made(
         assert db.execute(text("select outcome from agent_runs")).scalar_one() == "quota_exhausted"
 
 
+def test_the_app_wide_daily_cap_stops_every_business(
+    client: TestClient,
+    ana: Api,
+    salon: dict[str, str],
+    model: ScriptedProvider,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(get_settings(), "agent_runs_per_day", 0)
+    Customer(client).open(salon["key"])
+
+    assert first_thread(ana, salon["tenant"])["draft"] is None
+    assert model.requests == []
+
+
+def test_a_business_over_its_limit_does_not_spend_the_app_wide_cap(
+    client: TestClient,
+    ana: Api,
+    salon: dict[str, str],
+    model: ScriptedProvider,
+    monkeypatch: pytest.MonkeyPatch,
+    owner_engine: Engine,
+) -> None:
+    monkeypatch.setattr(get_settings(), "agent_runs_per_tenant_per_day", 0)
+    for _ in range(3):
+        Customer(client).open(salon["key"])
+
+    with owner_engine.connect() as db:
+        spent = db.execute(
+            text("select coalesce(sum(count), 0) from usage_counters where scope = 'agent:global'")
+        ).scalar_one()
+    assert spent == 0
+
+
 def test_a_provider_quota_error_is_recorded(
     client: TestClient,
     ana: Api,

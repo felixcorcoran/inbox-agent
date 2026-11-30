@@ -20,7 +20,7 @@ I build it with [Claude Code](https://claude.com/claude-code) as an assistant. T
 
 ## Constraints that shape everything
 
-1. **It costs nothing to run.** Free tiers only, no credit card on any provider (so no provider can bill it). If a quota runs out, the feature degrades with a clear message; it never bills.
+1. **It costs almost nothing to run.** Everything runs on free tiers with no credit card. The one exception is the public demo's Gemini key: it is paid, so the demo does not depend on the free tier's per-minute limit, and the app caps it at 300 assistant replies a day in total, so the most it can spend is bounded. If a quota runs out, the feature degrades with a clear message.
 2. **Anyone can try it in 30 seconds** without signing up: `/demo` opens a sandbox business with the customer chat and the owner inbox side by side.
 3. **The agent proposes, people decide.** Tools the model can call have no side effects; approval executes them.
 

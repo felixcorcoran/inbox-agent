@@ -26,7 +26,7 @@ El código, sus comentarios y los commits van en inglés; la documentación, en 
 
 ## Tres reglas que lo condicionan todo
 
-1. **No cuesta nada tenerlo en marcha.** Solo planes gratuitos y ninguna tarjeta en ningún proveedor, así que nadie puede cobrar. Si se acaba un cupo, la función se para con un aviso claro; nunca factura. Ver [decisión 0002](docs/decisiones/0002-coste-cero-sin-tarjeta.md).
+1. **Casi no cuesta nada tenerlo en marcha.** Todo funciona con planes gratuitos y sin tarjeta. La única excepción es la clave de Gemini de la demo pública: es de pago, para no depender del límite por minuto del plan gratuito, y la app la limita a 300 respuestas del asistente al día en total, así que el gasto máximo está acotado. Si se acaba un cupo, la función se para con un aviso claro. Ver [decisión 0002](docs/decisiones/0002-coste-cero-sin-tarjeta.md).
 2. **Cualquiera lo prueba en 30 segundos** sin registrarse: `/demo` abre un negocio de prueba con el chat del cliente y la bandeja del dueño, uno al lado del otro.
 3. **La IA propone, una persona decide.** Las herramientas que puede usar el modelo no cambian nada; lo que cambia algo es la aprobación. Ver [decisión 0006](docs/decisiones/0006-la-ia-propone-una-persona-aprueba.md).
 
@@ -100,6 +100,7 @@ Al reproducir, cada petición se compara por su hash con la grabada: si cambian 
 | `GEMINI_API_KEY` | GitHub, secreto del entorno `production` | Para el flujo semanal *Agent evals (live model)* |
 | `STRIPE_SECRET_KEY` | Vercel (opcional) | Clave `sk_test_` de Stripe en modo de prueba. Sin ella no se ofrece el plan Pro |
 | `STRIPE_WEBHOOK_SECRET` | Vercel (opcional) | Secreto `whsec_` del webhook `/api/v1/stripe/webhook` ([decisión 0017](docs/decisiones/0017-stripe-en-modo-prueba-por-http-y-webhooks.md)) |
+| `AGENT_RUNS_PER_DAY` | Vercel (opcional) | Tope de respuestas del asistente al día sumando todos los negocios (300 por defecto). Acota el gasto de una clave de pago |
 | `IP_HASH_SECRET` | Vercel (opcional) | Clave para guardar las IP solo como hash en los límites de uso. Si falta, se usa `BETTER_AUTH_SECRET` |
 
 Las pruebas de la API usan una base de datos real: `DATABASE_URL` tiene que apuntar a una base de datos vacía que se pueda borrar.

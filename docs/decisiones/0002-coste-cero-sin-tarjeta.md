@@ -6,6 +6,8 @@ Estado: Aceptada. Fecha: 29/11/2026.
 
 Es un proyecto de portfolio que tiene que seguir en marcha durante meses para que cualquiera lo pruebe. Cualquier factura mensual, por pequeña que sea, es un motivo para apagarlo. Y una demo pública con una tarjeta detrás es un riesgo: un solo visitante que abuse puede generar una factura.
 
+> Nota (30/11/2026): la demo pública usa una clave de Gemini de pago. El plan gratuito permite 15 peticiones por minuto por modelo, y cada respuesta del asistente hace de 3 a 5: con pocos visitantes a la vez, el asistente puede quedarse sin tiempo. El riesgo que señala esta decisión, que un visitante que abuse genere una factura, se acota en la app: `AGENT_RUNS_PER_DAY` (300 por defecto) es un tope de respuestas del asistente al día sumando todos los negocios. Se comprueba antes que el límite de cada negocio, para que un negocio que ya lo ha superado no gaste el tope de los demás. Se recomienda además un presupuesto con alerta en Google Cloud, que avisa pero no corta el gasto. El resto de proveedores sigue en planes gratuitos y sin tarjeta.
+
 ## Decisión
 
 Solo planes gratuitos, y **ningún método de pago** en ningún proveedor. Sin tarjeta no pueden cobrar: si se acaba un cupo, el servicio se para o devuelve errores hasta el periodo siguiente.

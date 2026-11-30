@@ -166,13 +166,14 @@ def handle_draft_reply(job: Job) -> None:
         ).first()
         if exists:
             return  # already drafted: this job ran before
+        # The business's own limit first: `all` stops at the first refusal, so a
+        # business over its limit does not use up everyone's daily budget.
         within_budget = all(
             db.execute(
                 text("select hit_rate_limit(:scope, 86400, :limit)"),
                 {"scope": scope, "limit": limit},
             ).scalar_one()
             for scope, limit in (
-                ("agent:global", settings.agent_runs_per_day),
                 (
                     f"agent:tenant:{tenant_id}",
                     settings.agent_runs_per_demo_per_day
@@ -181,6 +182,7 @@ def handle_draft_reply(job: Job) -> None:
                     if head.plan == "pro"
                     else settings.agent_runs_per_tenant_per_day,
                 ),
+                ("agent:global", settings.agent_runs_per_day),
             )
         )
         if not within_budget:

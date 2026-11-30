@@ -51,7 +51,8 @@ class Settings(BaseSettings):
     widget_messages_per_thread_per_hour: int = 30
     widget_messages_per_ip_per_hour: int = 60
 
-    # Free-tier budget (decisión 0012): agent runs per day.
+    # Agent runs per day (decisiones 0002 and 0012). AGENT_RUNS_PER_DAY is the
+    # cap for the whole app: it bounds what a paid model key can spend.
     agent_runs_per_day: int = 300
     agent_runs_per_tenant_per_day: int = 100
     agent_runs_per_demo_per_day: int = 20
