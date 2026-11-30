@@ -9,6 +9,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from inbox_api import conversations  # noqa: F401  (registers job handlers)
 from inbox_api.http import (
     assistant,
+    billing,
     catalog,
     demo,
     health,
@@ -79,6 +80,7 @@ def create_app() -> FastAPI:
     app.include_router(widget.router, prefix=API_PREFIX)
     app.include_router(internal.router, prefix=API_PREFIX)
     app.include_router(demo.router, prefix=API_PREFIX)
+    app.include_router(billing.router, prefix=API_PREFIX)
     return app
 
 

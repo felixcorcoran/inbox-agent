@@ -350,6 +350,7 @@ def usage(member: CurrentMember, db: UserDb) -> Usage:
             "   and created_at >= date_trunc('day', now() at time zone 'utc') at time zone 'utc'"
             "   and outcome <> 'quota_exhausted') as runs_today,"
             " (select is_demo from tenants where id = :t) as is_demo,"
+            " coalesce((select plan from subscriptions where tenant_id = :t), 'free') as plan,"
             " count(*) filter (where status = 'approved') as approved,"
             " count(*) filter (where status = 'edited') as edited,"
             " count(*) filter (where status = 'rejected') as rejected,"
@@ -365,6 +366,8 @@ def usage(member: CurrentMember, db: UserDb) -> Usage:
         runs_today=row.runs_today,
         runs_limit=settings.agent_runs_per_demo_per_day
         if row.is_demo
+        else settings.agent_runs_per_pro_per_day
+        if row.plan == "pro"
         else settings.agent_runs_per_tenant_per_day,
         drafts_approved=row.approved,
         drafts_edited=row.edited,

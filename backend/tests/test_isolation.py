@@ -35,6 +35,7 @@ TENANT_TABLES = {
     "agent_runs": "tenant_id",
     "drafts": "tenant_id",
     "bookings": "tenant_id",
+    "subscriptions": "tenant_id",
 }
 
 

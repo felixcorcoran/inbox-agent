@@ -56,6 +56,11 @@ class Settings(BaseSettings):
     agent_runs_per_tenant_per_day: int = 100
     agent_runs_per_demo_per_day: int = 20
 
+    # Billing in Stripe's test mode. Without a key, plans are simply not offered.
+    stripe_secret_key: str | None = None
+    stripe_webhook_secret: str | None = None
+    agent_runs_per_pro_per_day: int = 500
+
     # The public demo (decisión 0012).
     demo_lifetime_hours: int = 24
     demo_max_live: int = 50

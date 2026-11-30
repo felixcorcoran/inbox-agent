@@ -588,3 +588,36 @@ export function useCancelBooking(id: string) {
     },
   });
 }
+
+// ------------------------------------------------------------------ plan
+
+export type Billing = Schemas["Billing"];
+
+export function useBilling(id: string, waitingForPayment: boolean) {
+  return useQuery({
+    queryKey: ["tenant", id, "billing"],
+    queryFn: () =>
+      call(api.GET("/api/v1/tenants/{tenant_id}/billing", tenantPath(id))),
+    // Stripe tells us by webhook, a few seconds after the customer returns.
+    refetchInterval: (query) =>
+      waitingForPayment && query.state.data?.plan !== "pro" ? 2000 : false,
+  });
+}
+
+export function useBillingRedirect(id: string, to: "checkout" | "portal") {
+  return useMutation({
+    mutationFn: () =>
+      call(
+        to === "checkout"
+          ? api.POST(
+              "/api/v1/tenants/{tenant_id}/billing:checkout",
+              tenantPath(id),
+            )
+          : api.POST(
+              "/api/v1/tenants/{tenant_id}/billing:portal",
+              tenantPath(id),
+            ),
+      ),
+    onSuccess: ({ url }) => window.location.assign(url),
+  });
+}

@@ -146,6 +146,8 @@ def handle_draft_reply(job: Job) -> None:
         head = db.execute(
             text(
                 "select th.version, t.name as business, t.assistant_enabled, t.is_demo,"
+                " coalesce((select plan from subscriptions s where s.tenant_id = t.id), 'free')"
+                "   as plan,"
                 " c.display_name as customer"
                 " from threads th join tenants t on t.id = th.tenant_id"
                 " join contacts c on c.tenant_id = th.tenant_id and c.id = th.contact_id"
@@ -175,6 +177,8 @@ def handle_draft_reply(job: Job) -> None:
                     f"agent:tenant:{tenant_id}",
                     settings.agent_runs_per_demo_per_day
                     if head.is_demo
+                    else settings.agent_runs_per_pro_per_day
+                    if head.plan == "pro"
                     else settings.agent_runs_per_tenant_per_day,
                 ),
             )

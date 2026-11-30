@@ -37,6 +37,10 @@ const messages: Record<string, string> = {
   "document-duplicate": "Ya hay una nota con este mismo texto.",
   "document-not-found": "Esta nota ya no existe.",
   "booking-not-found": "Esta cita ya no está confirmada.",
+  "billing-unavailable": "Los pagos no están disponibles en este negocio.",
+  "billing-provider-error":
+    "No hemos podido conectar con el sistema de pagos. Inténtalo en un momento.",
+  "no-subscription": "Este negocio todavía no tiene ninguna suscripción.",
   "account-required":
     "Para esto necesitas una cuenta. Créala gratis desde la portada.",
 };

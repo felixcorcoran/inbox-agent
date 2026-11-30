@@ -363,18 +363,18 @@ create table widgets (
 
 create table subscriptions (
   tenant_id               uuid primary key references tenants(id) on delete cascade,
-  plan                    text not null check (plan in ('free', 'pro')),
-  status                  text not null,
+  plan                    text not null default 'free' check (plan in ('free', 'pro')),
+  status                  text not null default 'none',
   stripe_customer_id      text unique,
   stripe_subscription_id  text unique,
-  current_period_end      timestamptz
+  current_period_end      timestamptz,
+  updated_at              timestamptz not null default now()
 );
 
 create table stripe_events (                      -- idempotencia de los webhooks
   id            text primary key,                 -- id del evento de Stripe
   type          text not null,
-  received_at   timestamptz not null default now(),
-  processed_at  timestamptz
+  received_at   timestamptz not null default now()   -- se apunta y se aplica en la misma transacción
 );
 
 create table usage_counters (                     -- límites por ventana fija
@@ -422,7 +422,8 @@ Notas:
 | `GET/POST/PATCH /services`, `/resources`, `/opening-hours` | dueño | |
 | `GET/POST/DELETE /knowledge/documents` | dueño | |
 | `POST /members:invite`, `DELETE /members/{user_id}` | dueño | No se puede quitar al último dueño |
-| `POST /billing/checkout`, `POST /billing/portal` | dueño | Stripe en modo de prueba |
+| `GET /billing` | miembro | Plan, estado y si se puede pagar |
+| `POST /billing:checkout`, `POST /billing:portal` | dueño | Stripe en modo de prueba; devuelven la URL a la que ir ([decisión 0017](decisiones/0017-stripe-en-modo-prueba-por-http-y-webhooks.md)) |
 | `POST /stripe/webhook` | Stripe | Se comprueba la firma; primero se guarda el id del evento |
 | `POST /demo/sandboxes` | público | Copia el negocio plantilla; ver [decisión 0012](decisiones/0012-demo-con-negocios-de-prueba-y-limites.md) |
 | `POST /internal/jobs:drain` | GitHub Actions | Token en un secreto del repositorio |
@@ -477,7 +478,7 @@ Si se acaba un cupo, la ejecución se guarda con `outcome = 'quota_exhausted'`, 
 | M2 ✅ | Datos del negocio y disponibilidad | Servicios, recursos y horario (con zona horaria); endpoint y página de disponibilidad, con pruebas unitarias de horarios partidos, cambios de hora y Canarias |
 | M3 ✅ | Chat y bandeja sin IA | El cliente escribe desde el chat (iframe con `frame-ancestors` según las webs permitidas), el equipo responde a mano, bandeja en directo con SSE, avisos por email en cola, límites de uso. S1 pendiente de comprobar en producción |
 | M4 ✅ | Agente | Conocimiento con embeddings, herramientas, borradores, aprobar con cita, panel «¿Por qué?», evaluaciones en CI |
-| M5 (en curso) | Demo y acabado | ✅ Negocios de prueba en `/demo` con usuario anónimo, chat del cliente junto a la bandeja, límites, página de uso, portada, evaluaciones del agente (11 escenarios grabados y reproducidos en CI; en vivo cada lunes). Pendiente: README con capturas y flujo de Stripe en prueba |
+| M5 ✅ | Demo y acabado | Negocios de prueba en `/demo` con usuario anónimo, chat del cliente junto a la bandeja, límites, página de uso, portada, evaluaciones del agente (11 escenarios grabados y reproducidos en CI; en vivo cada lunes), README con capturas y plan Pro con Stripe en modo de prueba (500 respuestas del asistente al día) |
 
 ## 13. Spikes antes de M1
 

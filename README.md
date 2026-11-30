@@ -19,7 +19,7 @@ Al aprobarla, el cliente recibe la respuesta y la cita queda en la agenda:
 ## Qué hay dentro
 
 - [Diseño](docs/diseno.md): alcance, arquitectura, flujos, modelo de datos, API, agente, seguridad, límites, pruebas e hitos.
-- [16 decisiones de arquitectura](docs/decisiones/README.md), cada una con su contexto, sus consecuencias y lo que se descartó.
+- [17 decisiones de arquitectura](docs/decisiones/README.md), cada una con su contexto, sus consecuencias y lo que se descartó.
 - Pruebas que comprueban las garantías de verdad: aislamiento entre negocios en todas las tablas y rutas (también con un usuario de base de datos como el de Neon), citas que no pueden solaparse, aprobaciones que se pueden reintentar, pruebas de punta a punta en escritorio y móvil con comprobaciones de accesibilidad, y [evaluaciones del asistente](#evaluaciones-del-asistente) grabadas de Gemini.
 
 El código, sus comentarios y los commits van en inglés; la documentación, en español ([decisión 0013](docs/decisiones/0013-codigo-en-ingles-documentacion-en-espanol.md)). La interfaz está de momento en español.
@@ -98,6 +98,8 @@ Al reproducir, cada petición se compara por su hash con la grabada: si cambian 
 | `LLM_MODELS`, `LLM_BASE_URL` | Vercel (opcional) | Modelos a probar en orden y API compatible con OpenAI que se usa ([decisión 0016](docs/decisiones/0016-el-modelo-por-la-api-compatible-con-openai.md)) |
 | `LLM_FAKE` | Local, pruebas | `true`: un modelo con guion, sin clave ni cupo |
 | `GEMINI_API_KEY` | GitHub, secreto del entorno `production` | Para el flujo semanal *Agent evals (live model)* |
+| `STRIPE_SECRET_KEY` | Vercel (opcional) | Clave `sk_test_` de Stripe en modo de prueba. Sin ella no se ofrece el plan Pro |
+| `STRIPE_WEBHOOK_SECRET` | Vercel (opcional) | Secreto `whsec_` del webhook `/api/v1/stripe/webhook` ([decisión 0017](docs/decisiones/0017-stripe-en-modo-prueba-por-http-y-webhooks.md)) |
 | `IP_HASH_SECRET` | Vercel (opcional) | Clave para guardar las IP solo como hash en los límites de uso. Si falta, se usa `BETTER_AUTH_SECRET` |
 
 Las pruebas de la API usan una base de datos real: `DATABASE_URL` tiene que apuntar a una base de datos vacía que se pueda borrar.

@@ -12,7 +12,7 @@ The assistant's draft, with the booking it will make, the note it quotes and the
 
 ![The assistant's draft with a proposed booking, a quoted note and its steps.](docs/capturas/borrador.png)
 
-The design document and the 16 architecture decision records are written in Spanish: [design](docs/diseno.md), [decisions](docs/decisiones/README.md). The code, its comments and the commit messages are in English. How to run it locally is in the [Spanish README](README.md#en-local).
+The design document and the 17 architecture decision records are written in Spanish: [design](docs/diseno.md), [decisions](docs/decisiones/README.md). The code, its comments and the commit messages are in English. How to run it locally is in the [Spanish README](README.md#en-local).
 
 ## How it is built
 
