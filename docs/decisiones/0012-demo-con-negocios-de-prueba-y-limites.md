@@ -2,7 +2,7 @@
 
 Estado: Aceptada. Fecha: 29/11/2026.
 
-> Nota de implementación (30/11/2026): la plantilla vive en el código (`backend/inbox_api/demo.py`), no en la base de datos, y las dos notas de cada demo se procesan al crearla: una sola llamada de embeddings por visitante. Es más sencillo que mantener una plantilla con embeddings guardados, y el coste es mínimo. Las demos tienen su propio límite de 20 respuestas al día, y el visitante entra con un usuario anónimo de Better Auth que no puede crear negocios reales ni unirse a equipos.
+> Nota de implementación (30/11/2026): la plantilla vive en el código (`backend/inbox_api/demo.py`), no en la base de datos, y las dos notas de cada demo se procesan al crearla: una sola llamada de embeddings por visitante. Es más sencillo que mantener una plantilla con embeddings guardados, y el coste es mínimo. Las demos tienen su propio límite de 20 respuestas al día, y el visitante entra con un usuario anónimo de Better Auth que no puede crear negocios reales ni unirse a equipos. No hay conversaciones de ejemplo: la demo invita a escribir la primera desde el chat del cliente, que enseña mejor lo que hace el asistente.
 
 ## Contexto
 
