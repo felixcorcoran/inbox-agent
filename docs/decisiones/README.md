@@ -19,5 +19,6 @@ Cada registro cuenta el contexto, la decisión, sus consecuencias y lo que se de
 | [0013](0013-codigo-en-ingles-documentacion-en-espanol.md) | Código en inglés, documentación en español; pruebas con Postgres real y evaluaciones grabadas | Aceptada |
 | [0014](0014-el-token-identifica-la-base-de-datos-autoriza.md) | El token identifica; la base de datos autoriza (precisa 0004 y 0005) | Aceptada |
 | [0015](0015-disponibilidad-en-hora-local-cuentas-en-utc.md) | Disponibilidad: horario en hora local, cuentas en UTC | Aceptada |
+| [0016](0016-el-modelo-por-la-api-compatible-con-openai.md) | El modelo, por la API compatible con OpenAI; el borrador, como herramienta (precisa 0007) | Aceptada |
 
 La «Propuesta» que queda depende del spike S1 del [diseño](../diseno.md#13-spikes-antes-de-m1).

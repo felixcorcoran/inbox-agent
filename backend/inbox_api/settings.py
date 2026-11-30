@@ -43,13 +43,23 @@ class Settings(BaseSettings):
     llm_models: list[str] = ["gemini-flash-lite-latest", "gemini-3.5-flash-lite"]
     embedding_model: str = "gemini-embedding-001"
 
+    # Chat limits (decisión 0012). Configurable so they can follow abuse or quotas.
+    widget_threads_per_ip_per_hour: int = 10
+    widget_threads_per_tenant_per_day: int = 200
+    widget_messages_per_thread_per_hour: int = 30
+    widget_messages_per_ip_per_hour: int = 60
+
     # Free-tier budget (decisión 0012): agent runs per day.
     agent_runs_per_day: int = 300
     agent_runs_per_tenant_per_day: int = 100
 
+    # A scripted model instead of a real one: end-to-end tests and local
+    # development without a key. Never in production.
+    llm_fake: bool = False
+
     @property
     def agent_configured(self) -> bool:
-        return bool(self.llm_api_key)
+        return bool(self.llm_api_key) or self.llm_fake
 
     @field_validator("database_url")
     @classmethod

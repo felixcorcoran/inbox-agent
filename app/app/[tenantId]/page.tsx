@@ -78,8 +78,15 @@ export default function InboxPage() {
                   className="flex flex-col gap-1 px-4 py-3 hover:bg-surface"
                 >
                   <span className="flex items-baseline justify-between gap-3">
-                    <span className="truncate font-medium">
-                      {thread.contact_name}
+                    <span className="flex min-w-0 items-center gap-2">
+                      <span className="truncate font-medium">
+                        {thread.contact_name}
+                      </span>
+                      {thread.status === "awaiting_approval" && (
+                        <span className="shrink-0 rounded-full bg-foreground px-2 py-0.5 text-xs text-background">
+                          Respuesta lista
+                        </span>
+                      )}
                     </span>
                     <time
                       dateTime={thread.last_message_at}

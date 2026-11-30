@@ -81,7 +81,9 @@ test("a customer writes from the chat, the owner sees it live and replies", asyn
   });
   await expectNoAccessibilityViolations(ana);
   await ana.getByRole("link", { name: /Lucía/ }).click();
-  await ana.getByLabel("Tu respuesta").fill("Sí, a las 17:00. ¿Te va bien?");
+  await ana
+    .getByLabel("O escribe tú la respuesta")
+    .fill("Sí, a las 17:00. ¿Te va bien?");
   await ana.getByRole("button", { name: "Enviar respuesta" }).click();
   await expect(ana.getByText("Respondida", { exact: true })).toBeVisible();
   await expectNoAccessibilityViolations(ana);

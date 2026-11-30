@@ -1,6 +1,6 @@
 # 0007. Herramientas sin framework de agentes, detrás de un puerto
 
-Estado: Aceptada. Fecha: 29/11/2026.
+Estado: Aceptada, precisada por [0016](0016-el-modelo-por-la-api-compatible-con-openai.md). Fecha: 29/11/2026.
 
 ## Contexto
 
@@ -8,7 +8,7 @@ El agente es un bucle corto: llamar al modelo con cuatro herramientas, ejecutar 
 
 ## Decisión
 
-- El bucle es código propio (unas 200 líneas) en `backend/app/agent/`.
+- El bucle es código propio (unas 200 líneas) en `backend/inbox_api/agent/`.
 - Un **puerto del modelo**: `generate(messages, tools, response_schema) -> ModelTurn` y `embed(texts) -> list[vector]`. La versión 1 tiene un **adaptador de Gemini** (SDK oficial `google-genai`) y un **adaptador falso** para las pruebas, que reproduce turnos escritos de antemano.
 - Las herramientas son funciones Python normales con modelos Pydantic para sus argumentos; sus esquemas JSON salen de esos modelos. El negocio sale del contexto de la ejecución, nunca de los argumentos del modelo.
 - Paradas fijas: 4 rondas de herramientas, 30 s y un presupuesto de tokens por ejecución. Al pararse, la ejecución acaba en `needs_human` con el motivo.

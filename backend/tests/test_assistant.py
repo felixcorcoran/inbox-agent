@@ -474,3 +474,20 @@ def test_overlapping_bookings_are_impossible_in_the_database(
                 " 'test' from bookings"
             )
         )
+
+
+def test_the_built_in_receptionist_drafts_from_real_tool_results(
+    client: TestClient, ana: Api, salon: dict[str, str]
+) -> None:
+    from inbox_api.agent.fake import ScriptedProvider, receptionist
+
+    drafts.use_provider(ScriptedProvider(receptionist))
+    try:
+        Customer(client).open(salon["key"])
+        draft = first_thread(ana, salon["tenant"])["draft"]
+    finally:
+        drafts.use_provider(None)
+
+    assert draft["body"].startswith("¡Hola! Corte cuesta 18 €.")
+    assert draft["needs_human_reason"] is None  # every fact came from a tool
+    assert len(draft["proposed_actions"]) == 1

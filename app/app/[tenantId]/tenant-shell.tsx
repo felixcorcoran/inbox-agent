@@ -16,6 +16,7 @@ export function TenantShell({ children }: { children: ReactNode }) {
 
   const links = [
     { href: `/app/${tenantId}`, label: "Bandeja" },
+    { href: `/app/${tenantId}/agenda`, label: "Agenda" },
     { href: `/app/${tenantId}/disponibilidad`, label: "Disponibilidad" },
     { href: `/app/${tenantId}/ajustes`, label: "Ajustes" },
     { href: `/app/${tenantId}/equipo`, label: "Equipo" },

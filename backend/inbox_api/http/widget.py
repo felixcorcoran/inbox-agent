@@ -20,6 +20,7 @@ from inbox_api.db import app_transaction, set_tenant
 from inbox_api.http.errors import ApiError
 from inbox_api.http.ratelimit import ip_scope, limit
 from inbox_api.jobs.queue import drain
+from inbox_api.settings import get_settings
 
 router = APIRouter(prefix="/widget")
 
@@ -105,8 +106,19 @@ def send_message(
     token: ThreadToken = None,
 ) -> WidgetMessage:
     tenant_id, thread_id = resolve_thread(db, token)
-    limit(db, f"thread:{thread_id}", per_seconds=3600, max_hits=30)
-    limit(db, ip_scope(request) + ":messages", per_seconds=3600, max_hits=60)
+    settings = get_settings()
+    limit(
+        db,
+        f"thread:{thread_id}",
+        per_seconds=3600,
+        max_hits=settings.widget_messages_per_thread_per_hour,
+    )
+    limit(
+        db,
+        ip_scope(request) + ":messages",
+        per_seconds=3600,
+        max_hits=settings.widget_messages_per_ip_per_hour,
+    )
     message_id, version = conversations.add_customer_message(db, tenant_id, thread_id, body.body)
     drafts.request_draft(db, tenant_id, thread_id, version)
     drain_soon(tasks)
@@ -165,8 +177,19 @@ def open_thread(
     db: PublicDb,
 ) -> Opened:
     tenant_id, _, _ = resolve_widget(db, public_key)
-    limit(db, ip_scope(request) + ":threads", per_seconds=3600, max_hits=10)
-    limit(db, f"tenant:{tenant_id}:threads", per_seconds=86400, max_hits=200)
+    settings = get_settings()
+    limit(
+        db,
+        ip_scope(request) + ":threads",
+        per_seconds=3600,
+        max_hits=settings.widget_threads_per_ip_per_hour,
+    )
+    limit(
+        db,
+        f"tenant:{tenant_id}:threads",
+        per_seconds=86400,
+        max_hits=settings.widget_threads_per_tenant_per_day,
+    )
     set_tenant(db, str(tenant_id))
     new = conversations.start_thread(
         db, tenant_id, name=body.name, email=body.email, body=body.body

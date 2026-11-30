@@ -476,7 +476,7 @@ Si se acaba un cupo, la ejecución se guarda con `outcome = 'quota_exhausted'`, 
 | M1 ✅ | Negocios y acceso | Registrarse, crear un negocio, invitar al equipo (por enlace; el email de invitación llega con la cola en M3); pruebas de aislamiento RLS en verde, también con un usuario de base de datos como el de Neon; prueba de punta a punta con Playwright |
 | M2 ✅ | Datos del negocio y disponibilidad | Servicios, recursos y horario (con zona horaria); endpoint y página de disponibilidad, con pruebas unitarias de horarios partidos, cambios de hora y Canarias |
 | M3 ✅ | Chat y bandeja sin IA | El cliente escribe desde el chat (iframe con `frame-ancestors` según las webs permitidas), el equipo responde a mano, bandeja en directo con SSE, avisos por email en cola, límites de uso. S1 pendiente de comprobar en producción |
-| M4 | Agente | Conocimiento con embeddings, herramientas, borradores, aprobar con cita, panel «¿Por qué?», evaluaciones en CI |
+| M4 ✅ | Agente | Conocimiento con embeddings, herramientas, borradores, aprobar con cita, panel «¿Por qué?», evaluaciones en CI |
 | M5 | Demo y acabado | Negocios de prueba en `/demo`, límites, página de uso, flujo de Stripe en prueba, README con vídeo |
 
 ## 13. Spikes antes de M1

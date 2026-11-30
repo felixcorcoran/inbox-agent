@@ -335,7 +335,10 @@ export function useThread(id: string, threadId: string) {
           params: { path: { tenant_id: id, thread_id: threadId } },
         }),
       ),
-    refetchInterval: 30_000,
+    // Every 2 s while the assistant is writing; otherwise the live stream
+    // and a slow fallback keep it fresh.
+    refetchInterval: (query) =>
+      query.state.data?.assistant_working ? 2000 : 30_000,
   });
 }
 
@@ -421,5 +424,167 @@ export function useRotateWidgetKey(id: string) {
       ),
     onSuccess: (widget) =>
       queryClient.setQueryData(inboxKeys.widget(id), widget),
+  });
+}
+
+// ------------------------------------------------------------ the assistant
+
+export type Draft = Schemas["DraftOut"];
+export type AgentRun = Schemas["RunOut"];
+export type KnowledgeDocument = Schemas["DocumentOut"];
+export type Booking = Schemas["BookingOut"];
+
+export const assistantKeys = {
+  run: (id: string, runId: string) => ["tenant", id, "run", runId] as const,
+  documents: (id: string) => ["tenant", id, "knowledge"] as const,
+  bookings: (id: string, from: string, days: number) =>
+    ["tenant", id, "bookings", from, days] as const,
+};
+
+function useThreadMutation<T>(
+  id: string,
+  threadId: string,
+  run: (body: T) => Promise<ThreadDetail>,
+) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: run,
+    onSuccess: (thread) => {
+      queryClient.setQueryData(inboxKeys.thread(id, threadId), thread);
+      queryClient.invalidateQueries({ queryKey: inboxKeys.all(id) });
+      queryClient.invalidateQueries({ queryKey: ["tenant", id, "bookings"] });
+      queryClient.invalidateQueries({
+        queryKey: ["tenant", id, "availability"],
+      });
+    },
+    onError: () =>
+      queryClient.invalidateQueries({
+        queryKey: inboxKeys.thread(id, threadId),
+      }),
+  });
+}
+
+export function useApproveDraft(id: string, threadId: string) {
+  return useThreadMutation(
+    id,
+    threadId,
+    ({ draftId, ...body }: Schemas["Approval"] & { draftId: string }) =>
+      call(
+        api.POST("/api/v1/tenants/{tenant_id}/drafts/{draft_id}:approve", {
+          params: { path: { tenant_id: id, draft_id: draftId } },
+          body,
+        }),
+      ),
+  );
+}
+
+export function useRejectDraft(id: string, threadId: string) {
+  return useThreadMutation(id, threadId, (draftId: string) =>
+    call(
+      api.POST("/api/v1/tenants/{tenant_id}/drafts/{draft_id}:reject", {
+        params: { path: { tenant_id: id, draft_id: draftId } },
+      }),
+    ),
+  );
+}
+
+export function useRegenerateDraft(id: string, threadId: string) {
+  return useThreadMutation(id, threadId, () =>
+    call(
+      api.POST(
+        "/api/v1/tenants/{tenant_id}/threads/{thread_id}/drafts:regenerate",
+        { params: { path: { tenant_id: id, thread_id: threadId } } },
+      ),
+    ),
+  );
+}
+
+export function useAgentRun(id: string, runId: string | null) {
+  return useQuery({
+    queryKey: assistantKeys.run(id, runId ?? ""),
+    enabled: Boolean(runId),
+    staleTime: Infinity, // a run never changes
+    queryFn: () =>
+      call(
+        api.GET("/api/v1/tenants/{tenant_id}/agent-runs/{run_id}", {
+          params: { path: { tenant_id: id, run_id: runId! } },
+        }),
+      ),
+  });
+}
+
+export function useDocuments(id: string) {
+  return useQuery({
+    queryKey: assistantKeys.documents(id),
+    queryFn: () =>
+      call(
+        api.GET(
+          "/api/v1/tenants/{tenant_id}/knowledge/documents",
+          tenantPath(id),
+        ),
+      ),
+    // While a note is being prepared, look again every few seconds.
+    refetchInterval: (query) =>
+      query.state.data?.some((d) => d.status === "pending") ? 3000 : false,
+  });
+}
+
+export function useAddDocument(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: Schemas["DocumentIn"]) =>
+      call(
+        api.POST("/api/v1/tenants/{tenant_id}/knowledge/documents", {
+          ...tenantPath(id),
+          body,
+        }),
+      ),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: assistantKeys.documents(id) }),
+  });
+}
+
+export function useDeleteDocument(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (document_id: string) =>
+      call(
+        api.DELETE(
+          "/api/v1/tenants/{tenant_id}/knowledge/documents/{document_id}",
+          { params: { path: { tenant_id: id, document_id } } },
+        ),
+      ),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: assistantKeys.documents(id) }),
+  });
+}
+
+export function useBookings(id: string, from: string, days: number) {
+  return useQuery({
+    queryKey: assistantKeys.bookings(id, from, days),
+    queryFn: () =>
+      call(
+        api.GET("/api/v1/tenants/{tenant_id}/bookings", {
+          params: { path: { tenant_id: id }, query: { from, days } },
+        }),
+      ),
+  });
+}
+
+export function useCancelBooking(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (booking_id: string) =>
+      call(
+        api.POST("/api/v1/tenants/{tenant_id}/bookings/{booking_id}:cancel", {
+          params: { path: { tenant_id: id, booking_id } },
+        }),
+      ),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["tenant", id, "bookings"] });
+      queryClient.invalidateQueries({
+        queryKey: ["tenant", id, "availability"],
+      });
+    },
   });
 }

@@ -53,3 +53,64 @@ def bag_of_words(text: str) -> list[float]:
         vector[slot] += 1.0
     norm = math.sqrt(sum(v * v for v in vector)) or 1.0
     return [v / norm for v in vector]
+
+
+def _tool_results(messages: list[Message]) -> dict[str, Any]:
+    names = {
+        c["id"]: c["function"]["name"]
+        for m in messages
+        if m["role"] == "assistant"
+        for c in m.get("tool_calls") or []
+    }
+    return {
+        names[m["tool_call_id"]]: json.loads(m["content"])
+        for m in messages
+        if m["role"] == "tool" and m["tool_call_id"] in names
+    }
+
+
+def receptionist(messages: list[Message]) -> AssistantTurn:
+    """A predictable stand-in for a real model (LLM_FAKE=true).
+
+    It lists the services, checks the next week for the first one, proposes
+    the first free start and writes a short reply from those results only.
+    Used by the end-to-end tests and for local development without a key.
+    """
+    from datetime import datetime, timedelta
+
+    seen = _tool_results(messages)
+    if "list_services" not in seen:
+        return turn(call("list_services"))
+    services = seen["list_services"]
+    if not services or isinstance(services, dict):
+        return turn(call("submit_draft", reply="Gracias por escribirnos. Te respondemos enseguida.",
+                         needs_human_reason="No hay servicios dados de alta."))  # fmt: skip
+    service = services[0]
+    if "check_availability" not in seen:
+        tomorrow = (datetime.now() + timedelta(days=1)).date().isoformat()
+        return turn(
+            call("check_availability", service_id=service["service_id"], day=tomorrow, days=7)
+        )
+    starts = seen["check_availability"].get("free_starts") or []
+    if not starts:
+        return turn(call("submit_draft", reply="Ahora mismo no tenemos huecos libres esta semana.",
+                         needs_human_reason="No hay huecos en los próximos 7 días."))  # fmt: skip
+    if "propose_booking" not in seen:
+        return turn(
+            call("propose_booking", service_id=service["service_id"], start=starts[0]["start"])
+        )
+    proposal = seen["propose_booking"]
+    if "error" in proposal:
+        return turn(call("submit_draft", reply="Lo revisamos y te decimos una hora.",
+                         needs_human_reason=proposal["error"]))  # fmt: skip
+    at = datetime.fromisoformat(proposal["start"])
+    return turn(
+        call(
+            "submit_draft",
+            reply=(
+                f"¡Hola! {service['name']} cuesta {service['price']}. "
+                f"Te proponemos el día {at:%d/%m} a las {at:%H:%M}. ¿Te va bien?"
+            ),
+            proposal_ids=[proposal["proposal_id"]],
+        )
+    )

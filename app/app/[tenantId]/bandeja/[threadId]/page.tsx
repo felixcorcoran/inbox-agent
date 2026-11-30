@@ -8,11 +8,18 @@ import { Button, Notice } from "@/components/ui";
 import { ApiProblem } from "@/lib/api/client";
 import { useInboxEvents } from "@/lib/api/live";
 import { explain } from "@/lib/api/messages";
-import { useChangeThreadStatus, useReply, useThread } from "@/lib/api/queries";
+import {
+  useChangeThreadStatus,
+  useReply,
+  useTenant,
+  useThread,
+} from "@/lib/api/queries";
+
+import { DraftPanel } from "./draft-panel";
 
 const STATUS_LABEL = {
   open: "Por responder",
-  awaiting_approval: "Borrador por aprobar",
+  awaiting_approval: "Respuesta lista para aprobar",
   answered: "Respondida",
   closed: "Cerrada",
 } as const;
@@ -23,6 +30,7 @@ export default function ThreadPage() {
     threadId: string;
   }>();
   const thread = useThread(tenantId, threadId);
+  const tenant = useTenant(tenantId);
   const reply = useReply(tenantId, threadId);
   const changeStatus = useChangeThreadStatus(tenantId, threadId);
   useInboxEvents(tenantId);
@@ -119,6 +127,23 @@ export default function ThreadPage() {
       </ol>
       <div ref={end} />
 
+      {t.assistant_working && !t.draft && (
+        <p role="status" className="text-muted">
+          El asistente está preparando una respuesta…
+        </p>
+      )}
+      {t.draft && (
+        <DraftPanel
+          // A new draft starts with its own text, not the previous one's edits.
+          key={t.draft.id}
+          tenantId={tenantId}
+          threadId={threadId}
+          draft={t.draft}
+          version={t.version}
+          timeZone={tenant.data?.timezone ?? "Europe/Madrid"}
+        />
+      )}
+
       {notice && <Notice>{notice}</Notice>}
       {reply.isError &&
         !(
@@ -128,7 +153,7 @@ export default function ThreadPage() {
 
       <form onSubmit={submit} className="flex flex-col gap-3">
         <label htmlFor="reply" className="text-sm font-medium">
-          Tu respuesta
+          {t.draft ? "O escribe tú la respuesta" : "Tu respuesta"}
         </label>
         <textarea
           id="reply"

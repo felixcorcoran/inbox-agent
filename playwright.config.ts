@@ -10,6 +10,10 @@ const env = {
   BETTER_AUTH_SECRET: "e2e-only-secret-that-is-long-enough-to-pass",
   AUTH_REQUIRE_EMAIL_VERIFICATION: "false",
   AUTH_RATE_LIMIT: "false",
+  // Every test writes from the same address; the limits have their own tests.
+  WIDGET_THREADS_PER_IP_PER_HOUR: "10000",
+  // A scripted model (backend/inbox_api/agent/fake.py), not Gemini.
+  LLM_FAKE: "true",
   INBOX_API_ORIGIN: "http://127.0.0.1:8000",
 };
 

@@ -27,6 +27,16 @@ const messages: Record<string, string> = {
     "El cliente ha escrito algo nuevo. Léelo y vuelve a enviar.",
   "widget-not-set-up": "El chat todavía no está activado.",
   "rate-limited": "Demasiados intentos seguidos. Espera un poco.",
+  "draft-not-found": "Esta respuesta ya no existe.",
+  "draft-not-pending": "Esta respuesta ya se envió o se descartó.",
+  "draft-superseded":
+    "El cliente ha escrito algo nuevo: el asistente prepara otra respuesta.",
+  "slot-taken": "Esa hora ya no está libre.",
+  "assistant-not-configured": "El asistente no está disponible ahora mismo.",
+  "knowledge-full": "No caben más notas. Borra alguna antes.",
+  "document-duplicate": "Ya hay una nota con este mismo texto.",
+  "document-not-found": "Esta nota ya no existe.",
+  "booking-not-found": "Esta cita ya no está confirmada.",
 };
 
 export function explain(error: unknown): string {

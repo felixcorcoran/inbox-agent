@@ -42,6 +42,10 @@ def use_provider(provider: ModelProvider | None) -> None:
 @lru_cache
 def _configured_provider() -> ModelProvider:
     settings = get_settings()
+    if settings.llm_fake:
+        from inbox_api.agent.fake import ScriptedProvider, receptionist
+
+        return ScriptedProvider(receptionist)
     assert settings.llm_api_key
     return OpenAICompatible(
         base_url=settings.llm_base_url,
