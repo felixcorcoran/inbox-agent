@@ -1,9 +1,8 @@
 """What a business offers, who provides it, when it is open, and when it is free."""
 
 import uuid
-from datetime import UTC, date, datetime, time, timedelta
+from datetime import date, datetime, time
 from typing import Annotated
-from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Query, status
 from psycopg import errors as pg
@@ -11,12 +10,12 @@ from pydantic import BaseModel, Field, StringConstraints
 from sqlalchemy import Connection, text
 from sqlalchemy.exc import IntegrityError
 
+from inbox_api import scheduling
 from inbox_api.domain.availability import (
     MAX_DAYS,
     InvalidOpeningHours,
     OpeningInterval,
     check_week,
-    free_slots,
 )
 from inbox_api.http.deps import CurrentMember, UserDb
 from inbox_api.http.errors import ApiError
@@ -294,36 +293,13 @@ def availability(
     ],
     days: Annotated[int, Query(ge=1, le=MAX_DAYS)] = 7,
 ) -> Availability:
-    """Free start times for a service. Bookings are subtracted once they exist (M4)."""
-    service = db.execute(
-        text("select duration_minutes from services where tenant_id = :t and id = :id and active"),
-        {"t": member.tenant_id, "id": service_id},
-    ).one_or_none()
+    """Free start times for a service: opening hours minus confirmed bookings."""
+    service = scheduling.active_service(db, member.tenant_id, service_id)
     if service is None:
         raise ApiError(404, "service-not-found", "Service not found")
-
-    tz_name = db.execute(
-        text("select timezone from tenants where id = :t"), {"t": member.tenant_id}
-    ).scalar_one()
-    tz = ZoneInfo(tz_name)
-    resource_ids = list(
-        db.execute(
-            text("select id from resources where tenant_id = :t and active order by name"),
-            {"t": member.tenant_id},
-        ).scalars()
-    )
-
-    slots = free_slots(
-        opening_hours=read_week(db, member.tenant_id),
-        resource_ids=resource_ids,
-        duration=timedelta(minutes=service.duration_minutes),
-        first_day=from_,
-        days=days,
-        tz=tz,
-        now=datetime.now(UTC),
-    )
+    tz, slots = scheduling.slots(db, member.tenant_id, service, from_, days)
     return Availability(
-        timezone=tz_name,
+        timezone=tz.key,
         service_id=service_id,
         slots=[
             SlotOut(

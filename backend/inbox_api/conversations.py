@@ -54,16 +54,27 @@ def start_thread(
 
 def add_customer_message(
     db: Connection, tenant_id: uuid.UUID, thread_id: uuid.UUID, body: str
-) -> uuid.UUID:
-    """Another message from the customer: the thread needs an answer again."""
-    db.execute(
+) -> tuple[uuid.UUID, int]:
+    """Another message from the customer: the thread needs an answer again.
+
+    Returns the message and the thread's new version. A pending draft answered
+    the previous version, so it is set aside.
+    """
+    version: int = db.execute(
         text(
             "update threads set version = version + 1, status = 'open', last_message_at = now()"
-            " where tenant_id = :t and id = :id"
+            " where tenant_id = :t and id = :id returning version"
+        ),
+        {"t": tenant_id, "id": thread_id},
+    ).scalar_one()
+    db.execute(
+        text(
+            "update drafts set status = 'superseded'"
+            " where tenant_id = :t and thread_id = :id and status = 'pending'"
         ),
         {"t": tenant_id, "id": thread_id},
     )
-    return _insert_inbound(db, tenant_id, thread_id, body)
+    return _insert_inbound(db, tenant_id, thread_id, body), version
 
 
 def _insert_inbound(
@@ -129,6 +140,7 @@ def reply(
     body: str,
     author_user_id: str,
     author_name: str,
+    draft_id: uuid.UUID | None = None,
 ) -> bool:
     """A reply written by someone in the team. False if this message id was already saved.
 
@@ -137,8 +149,8 @@ def reply(
     inserted = db.execute(
         text(
             "insert into messages (id, tenant_id, thread_id, direction, body,"
-            " author_user_id, author_name)"
-            " values (:id, :t, :th, 'outbound', :body, :uid, :uname)"
+            " author_user_id, author_name, draft_id)"
+            " values (:id, :t, :th, 'outbound', :body, :uid, :uname, :draft)"
             " on conflict (tenant_id, id) do nothing returning id"
         ),
         {
@@ -148,6 +160,7 @@ def reply(
             "body": body,
             "uid": author_user_id,
             "uname": author_name,
+            "draft": draft_id,
         },
     ).scalar_one_or_none()
     if inserted is None:
@@ -192,7 +205,7 @@ def _email_customer(
 
 
 @handler("send_email")
-def handle_send_email(job: Job, db: Connection) -> None:
+def handle_send_email(job: Job) -> None:
     payload = job.payload
     try:
         send_email(

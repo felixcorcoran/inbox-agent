@@ -5,7 +5,7 @@ from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
-from sqlalchemy import Connection, Engine, text
+from sqlalchemy import Engine, text
 
 from inbox_api.db import app_transaction
 from inbox_api.jobs import queue
@@ -24,7 +24,7 @@ def outcomes(monkeypatch: pytest.MonkeyPatch) -> Iterator[list[str]]:
     """A test handler whose behaviour each job's payload chooses."""
     seen: list[str] = []
 
-    def handle(job: Job, db: Connection) -> None:
+    def handle(job: Job) -> None:
         seen.append(job.idempotency_key)
         behaviour = job.payload["do"]
         if behaviour == "retry":

@@ -34,6 +34,23 @@ class Settings(BaseSettings):
         validation_alias=AliasChoices("IP_HASH_SECRET", "BETTER_AUTH_SECRET"),
     )
 
+    # The agent's model (decisión 0007). Any OpenAI-compatible API works; the
+    # default is Gemini's. Models are tried in order: a 503 moves on to the next.
+    llm_api_key: str | None = Field(
+        default=None, validation_alias=AliasChoices("LLM_API_KEY", "GEMINI_API_KEY")
+    )
+    llm_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai"
+    llm_models: list[str] = ["gemini-flash-lite-latest", "gemini-3.5-flash-lite"]
+    embedding_model: str = "gemini-embedding-001"
+
+    # Free-tier budget (decisión 0012): agent runs per day.
+    agent_runs_per_day: int = 300
+    agent_runs_per_tenant_per_day: int = 100
+
+    @property
+    def agent_configured(self) -> bool:
+        return bool(self.llm_api_key)
+
     @field_validator("database_url")
     @classmethod
     def use_psycopg_driver(cls, value: str) -> str:

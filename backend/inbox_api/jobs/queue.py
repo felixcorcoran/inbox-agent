@@ -43,7 +43,9 @@ class Job:
     attempts: int
 
 
-Handler = Callable[[Job, Connection], None]
+# Handlers open their own short transactions (app_transaction with the job's
+# tenant): a handler that calls a model must not hold a transaction meanwhile.
+Handler = Callable[[Job], None]
 HANDLERS: dict[str, Handler] = {}
 
 
@@ -112,8 +114,7 @@ def run(job: Job) -> None:
     try:
         if handle is None:
             raise GiveUp(f"no handler for {job.kind}")
-        with app_transaction(tenant_id=str(job.tenant_id)) as db:
-            handle(job, db)
+        handle(job)
     except RetryLater as exc:
         log.warning("job %s (%s) will be retried: %s", job.id, job.kind, exc)
         _finish(job, error=str(exc) or "retry", retry_in=backoff_seconds(job.attempts))

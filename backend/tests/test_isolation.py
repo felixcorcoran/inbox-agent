@@ -30,6 +30,11 @@ TENANT_TABLES = {
     "messages": "tenant_id",
     "widgets": "tenant_id",
     "jobs": "tenant_id",
+    "knowledge_documents": "tenant_id",
+    "knowledge_chunks": "tenant_id",
+    "agent_runs": "tenant_id",
+    "drafts": "tenant_id",
+    "bookings": "tenant_id",
 }
 
 

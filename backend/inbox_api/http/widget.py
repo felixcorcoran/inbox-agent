@@ -15,7 +15,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, Header, Path, Query, Re
 from pydantic import BaseModel, EmailStr, Field, StringConstraints
 from sqlalchemy import Connection, text
 
-from inbox_api import conversations
+from inbox_api import conversations, drafts
 from inbox_api.db import app_transaction, set_tenant
 from inbox_api.http.errors import ApiError
 from inbox_api.http.ratelimit import ip_scope, limit
@@ -98,12 +98,18 @@ ThreadToken = Annotated[str | None, Header(alias="X-Thread-Token")]
 
 @router.post("/thread/messages", status_code=status.HTTP_201_CREATED)
 def send_message(
-    body: NewMessage, request: Request, db: PublicDb, token: ThreadToken = None
+    body: NewMessage,
+    request: Request,
+    tasks: BackgroundTasks,
+    db: PublicDb,
+    token: ThreadToken = None,
 ) -> WidgetMessage:
     tenant_id, thread_id = resolve_thread(db, token)
     limit(db, f"thread:{thread_id}", per_seconds=3600, max_hits=30)
     limit(db, ip_scope(request) + ":messages", per_seconds=3600, max_hits=60)
-    message_id = conversations.add_customer_message(db, tenant_id, thread_id, body.body)
+    message_id, version = conversations.add_customer_message(db, tenant_id, thread_id, body.body)
+    drafts.request_draft(db, tenant_id, thread_id, version)
+    drain_soon(tasks)
     row = db.execute(
         text(
             "select id, direction, body, created_at from messages where tenant_id = :t and id = :id"
@@ -165,5 +171,6 @@ def open_thread(
     new = conversations.start_thread(
         db, tenant_id, name=body.name, email=body.email, body=body.body
     )
+    drafts.request_draft(db, tenant_id, new.thread_id, version=1)
     drain_soon(tasks)
     return Opened(thread_id=new.thread_id, token=new.token)

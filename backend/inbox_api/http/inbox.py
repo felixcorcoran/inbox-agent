@@ -54,6 +54,32 @@ class MessageOut(BaseModel):
     created_at: datetime
 
 
+class CitationOut(BaseModel):
+    chunk_id: str
+    quote: str
+
+
+class ProposedBooking(BaseModel):
+    type: Literal["create_booking"]
+    service_id: uuid.UUID
+    resource_id: uuid.UUID
+    start: datetime
+    end: datetime
+    service: str
+    resource: str
+
+
+class DraftOut(BaseModel):
+    id: uuid.UUID
+    thread_version: int
+    run_id: uuid.UUID
+    body: str
+    citations: list[CitationOut]
+    proposed_actions: list[ProposedBooking]
+    needs_human_reason: str | None
+    created_at: datetime
+
+
 class ThreadDetail(BaseModel):
     id: uuid.UUID
     status: ThreadStatus
@@ -62,6 +88,8 @@ class ThreadDetail(BaseModel):
     contact_email: str | None
     created_at: datetime
     messages: list[MessageOut]
+    draft: DraftOut | None = Field(description="The assistant's pending draft, if any")
+    assistant_working: bool = Field(description="A draft is being prepared right now")
 
 
 class Reply(BaseModel):
@@ -158,7 +186,34 @@ def thread_detail(db: Connection, tenant_id: uuid.UUID, thread_id: uuid.UUID) ->
         {"t": tenant_id, "id": thread_id},
     ).all()
     return ThreadDetail(
-        **head._asdict(), messages=[MessageOut.model_validate(m._asdict()) for m in messages]
+        **head._asdict(),
+        messages=[MessageOut.model_validate(m._asdict()) for m in messages],
+        draft=_pending_draft(db, tenant_id, thread_id),
+        assistant_working=_assistant_working(db, tenant_id, thread_id),
+    )
+
+
+def _pending_draft(db: Connection, tenant_id: uuid.UUID, thread_id: uuid.UUID) -> DraftOut | None:
+    row = db.execute(
+        text(
+            "select id, thread_version, run_id, body, citations, proposed_actions,"
+            " needs_human_reason, created_at from drafts"
+            " where tenant_id = :t and thread_id = :th and status = 'pending'"
+        ),
+        {"t": tenant_id, "th": thread_id},
+    ).one_or_none()
+    return DraftOut.model_validate(row._asdict()) if row else None
+
+
+def _assistant_working(db: Connection, tenant_id: uuid.UUID, thread_id: uuid.UUID) -> bool:
+    return bool(
+        db.execute(
+            text(
+                "select exists (select 1 from jobs where tenant_id = :t and kind = 'draft_reply'"
+                " and payload->>'thread_id' = :th and status in ('queued', 'running'))"
+            ),
+            {"t": tenant_id, "th": str(thread_id)},
+        ).scalar_one()
     )
 
 

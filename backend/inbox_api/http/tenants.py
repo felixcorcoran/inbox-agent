@@ -32,6 +32,7 @@ class TenantSummary(BaseModel):
     name: str
     slug: str
     timezone: str
+    assistant_enabled: bool
     role: Role
 
 
@@ -59,6 +60,7 @@ class TenantUpdate(BaseModel):
     timezone: Annotated[str, AfterValidator(known_timezone)] | None = Field(
         default=None, description="IANA name, e.g. Europe/Madrid or Atlantic/Canary"
     )
+    assistant_enabled: bool | None = None
 
 
 class MemberOut(BaseModel):
@@ -126,7 +128,7 @@ def raised_by_database(exc: DBAPIError) -> str | None:
 def tenant_summary(db: Connection, tenant_id: uuid.UUID, user_id: str) -> TenantSummary:
     row = db.execute(
         text(
-            "select t.id, t.name, t.slug, t.timezone, m.role from tenants t"
+            "select t.id, t.name, t.slug, t.timezone, t.assistant_enabled, m.role from tenants t"
             " join memberships m on m.tenant_id = t.id and m.user_id = :u"
             " where t.id = :t"
         ),
@@ -142,7 +144,8 @@ def tenant_summary(db: Connection, tenant_id: uuid.UUID, user_id: str) -> Tenant
 def me(user: CurrentUser, db: UserDb) -> Me:
     rows = db.execute(
         text(
-            "select t.id, t.name, t.slug, t.timezone, m.role from memberships m"
+            "select t.id, t.name, t.slug, t.timezone, t.assistant_enabled, m.role"
+            " from memberships m"
             " join tenants t on t.id = m.tenant_id"
             " where m.user_id = app_user_id() order by t.name, t.id"
         )
@@ -200,9 +203,15 @@ def update_tenant(body: TenantUpdate, member: CurrentMember, db: UserDb) -> Tena
     db.execute(
         text(
             "update tenants set name = coalesce(:name, name),"
-            " timezone = coalesce(:tz, timezone) where id = :t"
+            " timezone = coalesce(:tz, timezone),"
+            " assistant_enabled = coalesce(:assistant, assistant_enabled) where id = :t"
         ),
-        {"name": body.name, "tz": body.timezone, "t": member.tenant_id},
+        {
+            "name": body.name,
+            "tz": body.timezone,
+            "assistant": body.assistant_enabled,
+            "t": member.tenant_id,
+        },
     )
     return tenant_summary(db, member.tenant_id, member.user.id)
 
