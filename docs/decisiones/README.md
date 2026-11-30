@@ -12,7 +12,7 @@ Cada registro cuenta el contexto, la decisión, sus consecuencias y lo que se de
 | [0006](0006-la-ia-propone-una-persona-aprueba.md) | La IA propone, una persona aprueba | Aceptada |
 | [0007](0007-herramientas-sin-framework-de-agentes.md) | Herramientas sin framework de agentes, detrás de un puerto | Aceptada |
 | [0008](0008-busqueda-con-pgvector-y-citas-comprobadas.md) | Búsqueda con pgvector y citas comprobadas en el servidor | Aceptada |
-| [0009](0009-postgres-como-cola-de-trabajos.md) | Postgres como cola de trabajos, sin proceso siempre encendido | Propuesta |
+| [0009](0009-postgres-como-cola-de-trabajos.md) | Postgres como cola de trabajos, sin proceso siempre encendido | Aceptada |
 | [0010](0010-tiempo-real-con-sse-y-sondeo.md) | Tiempo real con SSE y sondeo corto, sin WebSockets | Aceptada |
 | [0011](0011-citas-solapadas-imposibles.md) | Citas solapadas imposibles por una restricción de exclusión | Aceptada |
 | [0012](0012-demo-con-negocios-de-prueba-y-limites.md) | Un negocio de prueba por visitante y límites de uso | Aceptada |
@@ -23,4 +23,3 @@ Cada registro cuenta el contexto, la decisión, sus consecuencias y lo que se de
 | [0017](0017-stripe-en-modo-prueba-por-http-y-webhooks.md) | Stripe en modo de prueba, por HTTP plano; el plan lo decide el webhook | Aceptada |
 | [0018](0018-interfaz-en-dos-idiomas-sin-idioma-en-la-url.md) | Interfaz en español y en inglés, sin el idioma en la URL | Aceptada |
 
-La «Propuesta» que queda depende del spike S1 del [diseño](../diseno.md#13-spikes-antes-de-m1).

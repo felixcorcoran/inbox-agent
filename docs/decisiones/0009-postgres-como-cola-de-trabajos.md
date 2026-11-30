@@ -1,6 +1,6 @@
 # 0009. Postgres como cola de trabajos, sin proceso siempre encendido
 
-Estado: Propuesta (pendiente del spike S1). Fecha: 29/11/2026.
+Estado: Aceptada. Fecha: 29/11/2026; aceptada el 30/11/2026 tras el spike S1: en Vercel, el trabajo programado tras la respuesta termina y el aviso llega al instante.
 
 ## Contexto
 
