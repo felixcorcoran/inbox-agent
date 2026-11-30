@@ -24,10 +24,7 @@ def ctx(evidence: list[str] | None = None, retrieved: dict[str, str] | None = No
 
 
 SERVICES = '[{"name": "Corte", "price": "18,50 €"}, {"name": "Tinte", "price": "40 €"}]'
-SLOTS = (
-    '{"free_starts": [{"start": "2030-01-08T17:00:00+01:00"},'
-    ' {"start": "2030-01-08T09:30:00+01:00"}]}'
-)
+SLOTS = '{"free_starts": {"2030-01-08": ["09:30 Ana", "17:00 Javi"]}}'
 
 
 @pytest.mark.parametrize(

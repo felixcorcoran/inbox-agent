@@ -2,6 +2,8 @@
 
 Estado: Aceptada. Fecha: 30/11/2026. Precisa [0007](0007-herramientas-sin-framework-de-agentes.md).
 
+> Nota (30/11/2026), para gastar menos tokens: cada vuelta con el modelo reenvía las instrucciones, las herramientas y lo que va de conversación, así que lo que más cuesta es el número de vueltas. Los servicios ya no son una herramienta: van al final de las instrucciones (y cuentan como datos del negocio para comprobar precios). El resultado de `check_availability` es más corto (horas locales agrupadas por día), y las instrucciones piden llamar a la vez a las herramientas que no dependen entre sí. Las 11 evaluaciones, grabadas otra vez con Gemini, siguen pasando y gastan un 19 % menos en total (47.649 → 38.551 tokens): un 42 % menos en preguntas de precio y un 27 % menos al proponer cita, pero un 30 % más en las preguntas que solo usan las notas, porque llevan la lista de servicios sin necesitarla. Además, `gemini-3.5-flash` (el último de la lista) «piensa» y factura esos tokens como salida sin desglosarlos: ahora se cuentan.
+
 ## Contexto
 
 La decisión 0007 dejaba el modelo detrás de un puerto y hablaba de un adaptador de Gemini con su SDK oficial. Al construirlo (spike S3) salieron tres cosas:

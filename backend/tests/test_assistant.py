@@ -13,6 +13,7 @@ from sqlalchemy import Engine, text
 from inbox_api import drafts
 from inbox_api.agent.fake import ScriptedProvider, call, turn
 from inbox_api.agent.provider import AssistantTurn, Message, ModelUnavailable, QuotaExhausted
+from inbox_api.agent.tools import preloaded_services
 from inbox_api.settings import get_settings
 from tests.conftest import Api
 from tests.test_conversations import Customer
@@ -38,19 +39,16 @@ def tool_results(messages: list[Message]) -> dict[str, Any]:
 def receptionist(
     reply: str | None = None, **submit: Any
 ) -> Callable[[list[Message]], AssistantTurn]:
-    """A model that lists services, checks Monday, proposes the first slot and submits."""
+    """A model that takes the first service, checks Monday, proposes the first slot and submits."""
 
     def next_turn(messages: list[Message]) -> AssistantTurn:
         seen = tool_results(messages)
-        if "list_services" not in seen:
-            return turn(call("list_services"))
+        service = preloaded_services(messages)[0]["service_id"]
         if "check_availability" not in seen:
-            service = seen["list_services"][0]["service_id"]
             return turn(call("check_availability", service_id=service, day=str(MONDAY), days=1))
         if "propose_booking" not in seen:
-            first = seen["check_availability"]["free_starts"][0]["start"]
-            service = seen["list_services"][0]["service_id"]
-            return turn(call("propose_booking", service_id=service, start=first))
+            day, slots = next(iter(seen["check_availability"]["free_starts"].items()))
+            return turn(call("propose_booking", service_id=service, start=f"{day}T{slots[0][:5]}"))
         proposal = seen["propose_booking"]
         hour = datetime.fromisoformat(proposal["start"]).strftime("%H:%M")
         return turn(
@@ -299,7 +297,8 @@ def test_tools_cannot_reach_another_business(
     thread = first_thread(ana, salon["tenant"])
     run = ana.get(f"/tenants/{salon['tenant']}/agent-runs/{thread['draft']['run_id']}").json()
 
-    assert "No active service" in run["steps"][0]["result"]
+    # Step 0 is the services the run started with; step 1 is the model's attempt.
+    assert "No active service" in run["steps"][1]["result"]
     assert thread["draft"]["proposed_actions"] == []
     assert "no comprobó" in thread["draft"]["needs_human_reason"]
 

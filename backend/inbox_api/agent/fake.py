@@ -8,6 +8,7 @@ from typing import Any
 
 from inbox_api.agent.openai_compat import EMBEDDING_DIMENSIONS
 from inbox_api.agent.provider import AssistantTurn, Message, ToolCall, ToolSpec, Usage
+from inbox_api.agent.tools import preloaded_services
 
 Script = Callable[[list[Message]], AssistantTurn]
 
@@ -72,17 +73,15 @@ def _tool_results(messages: list[Message]) -> dict[str, Any]:
 def receptionist(messages: list[Message]) -> AssistantTurn:
     """A predictable stand-in for a real model (LLM_FAKE=true).
 
-    It lists the services, checks the next week for the first one, proposes
+    It takes the first service, checks the next week for it, proposes
     the first free start and writes a short reply from those results only.
     Used by the end-to-end tests and for local development without a key.
     """
     from datetime import datetime, timedelta
 
     seen = _tool_results(messages)
-    if "list_services" not in seen:
-        return turn(call("list_services"))
-    services = seen["list_services"]
-    if not services or isinstance(services, dict):
+    services = preloaded_services(messages)
+    if not services:
         return turn(call("submit_draft", reply="Gracias por escribirnos. Te respondemos enseguida.",
                          needs_human_reason="No hay servicios dados de alta."))  # fmt: skip
     service = services[0]
@@ -91,14 +90,16 @@ def receptionist(messages: list[Message]) -> AssistantTurn:
         return turn(
             call("check_availability", service_id=service["service_id"], day=tomorrow, days=7)
         )
-    starts = seen["check_availability"].get("free_starts") or []
+    starts = [
+        f"{day}T{slot[:5]}"
+        for day, slots in (seen["check_availability"].get("free_starts") or {}).items()
+        for slot in slots
+    ]
     if not starts:
         return turn(call("submit_draft", reply="Ahora mismo no tenemos huecos libres esta semana.",
                          needs_human_reason="No hay huecos en los próximos 7 días."))  # fmt: skip
     if "propose_booking" not in seen:
-        return turn(
-            call("propose_booking", service_id=service["service_id"], start=starts[0]["start"])
-        )
+        return turn(call("propose_booking", service_id=service["service_id"], start=starts[0]))
     proposal = seen["propose_booking"]
     if "error" in proposal:
         return turn(call("submit_draft", reply="Lo revisamos y te decimos una hora.",

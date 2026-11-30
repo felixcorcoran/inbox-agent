@@ -47,10 +47,6 @@ class SearchKnowledge(BaseModel):
     query: str = Field(min_length=2, max_length=300, description="What to look for, in words")
 
 
-class ListServices(BaseModel):
-    pass
-
-
 class CheckAvailability(BaseModel):
     service_id: uuid.UUID
     day: date = Field(description="First day to look at, YYYY-MM-DD, in the business's time zone")
@@ -59,7 +55,9 @@ class CheckAvailability(BaseModel):
 
 class ProposeBooking(BaseModel):
     service_id: uuid.UUID
-    start: datetime = Field(description="Start time exactly as check_availability gave it")
+    start: datetime = Field(
+        description="Day and start time as check_availability listed them: YYYY-MM-DDTHH:MM"
+    )
     resource_id: uuid.UUID | None = Field(default=None, description="Only if the customer asked")
 
 
@@ -98,7 +96,12 @@ def search_knowledge(ctx: RunContext, args: SearchKnowledge) -> list[dict[str, s
     return [{"chunk_id": r.chunk_id, "document": r.title, "text": r.content} for r in rows]
 
 
-def list_services(ctx: RunContext, args: ListServices) -> list[dict[str, Any]]:
+# The services go in the system prompt instead of being a tool: the model asked
+# for them first in most runs, and every round resends the whole conversation.
+SERVICES_HEADER = "Services offered (service_id, name, duration in minutes, price):"
+
+
+def list_services(ctx: RunContext) -> list[dict[str, Any]]:
     with app_transaction(tenant_id=str(ctx.tenant_id)) as db:
         rows = db.execute(
             text(
@@ -118,25 +121,42 @@ def list_services(ctx: RunContext, args: ListServices) -> list[dict[str, Any]]:
     ]
 
 
+def services_for_prompt(ctx: RunContext) -> tuple[str, str]:
+    """The services as a block for the system prompt, and as JSON for the run's steps.
+
+    They count as evidence, like any tool result, for the checks on prices.
+    """
+    output = json.dumps(list_services(ctx), ensure_ascii=False)
+    ctx.evidence.append(output)
+    return f"{SERVICES_HEADER}\n{output}\n", output
+
+
+def preloaded_services(messages: list[Any]) -> list[dict[str, Any]]:
+    """The services given in the system prompt. For scripted models."""
+    system = messages[0]["content"] if messages and messages[0]["role"] == "system" else ""
+    _, found, rest = system.partition(SERVICES_HEADER + "\n")
+    services: list[dict[str, Any]] = json.loads(rest.splitlines()[0]) if found else []
+    return services
+
+
 def check_availability(ctx: RunContext, args: CheckAvailability) -> dict[str, Any]:
     with app_transaction(tenant_id=str(ctx.tenant_id)) as db:
         service = scheduling.active_service(db, ctx.tenant_id, args.service_id)
         if service is None:
-            raise ToolError("No active service with that service_id. Use list_services.")
+            raise ToolError("No active service with that service_id. Use one from the list.")
         names = scheduling.active_resources(db, ctx.tenant_id)
         _, found = scheduling.slots(db, ctx.tenant_id, service, args.day, args.days, now=ctx.now)
     shown = found[:MAX_SLOTS_SHOWN]
+    # Compact on purpose: this result is resent on every later round.
+    # {"2030-01-08": ["10:00 Javi, Ana", "10:30 Javi"]}, in local time.
+    free: dict[str, list[str]] = {}
+    for s in shown:
+        local = s.start.astimezone(ctx.tz)
+        who = ", ".join(names[r] for r in s.resource_ids)
+        free.setdefault(local.date().isoformat(), []).append(f"{local:%H:%M} {who}")
     return {
         "service": service.name,
-        "duration_minutes": service.duration_minutes,
-        "time_zone": ctx.tz.key,
-        "free_starts": [
-            {
-                "start": s.start.astimezone(ctx.tz).isoformat(),
-                "with": [names[r] for r in s.resource_ids],
-            }
-            for s in shown
-        ],
+        "free_starts": free,
         "more_not_shown": len(found) - len(shown),
     }
 
@@ -146,7 +166,7 @@ def propose_booking(ctx: RunContext, args: ProposeBooking) -> dict[str, Any]:
     with app_transaction(tenant_id=str(ctx.tenant_id)) as db:
         service = scheduling.active_service(db, ctx.tenant_id, args.service_id)
         if service is None:
-            raise ToolError("No active service with that service_id. Use list_services.")
+            raise ToolError("No active service with that service_id. Use one from the list.")
         resource_id = scheduling.free_resource_at(
             db, ctx.tenant_id, service, start, args.resource_id, now=ctx.now
         )
@@ -186,11 +206,6 @@ TOOLS: dict[str, tuple[type[BaseModel], Impl, str]] = {
         search_knowledge,
         "Search the business's own notes (policies, FAQ, aftercare, location) for text "
         "relevant to the question. Cite what you use.",
-    ),
-    "list_services": (
-        ListServices,
-        list_services,
-        "The services the business offers, with duration and price.",
     ),
     "check_availability": (
         CheckAvailability,

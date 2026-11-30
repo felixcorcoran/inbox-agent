@@ -1,23 +1,23 @@
 [
  {
   "kind": "complete",
-  "request": "98fbe0f622bf1606",
+  "request": "abef323fa44927e6",
   "response": {
    "text": null,
    "tool_calls": [
     {
-     "id": "call_5703683762709446008",
+     "id": "call_7303430052226143495",
      "name": "search_knowledge",
      "arguments": "{\"query\":\"ubicacion direccion donde estamos\"}",
      "extra": {
       "google": {
-       "thought_signature": "EpYBCpMBAVjVB3sH3DCylHv+MRIp96QwEqpEJuvlyMBrVyFYh5gLuxGhOWdlXlKkeubFi065e5LBCyQ83R9B12zRfRs3gP7rqLHt/4CN5Xlz3pmN/2l1oip4jPbi9tW50XBbeW0h8llLtU6kFXRPZFxZ5/+0d5EHFbwOHN1OeSO3uUorrwfHy7fzYMfVKM1msv1iRJ9hIaxL"
+       "thought_signature": "EqQBCqEBAVjVB3udVeLBuo3bqOseVIRPtfCk2ODbLPM/9Fw5clZmqixuAshMthgOPFTu21y0byg23sCrCI0o1JBv3Rsh3IR0m/VwR1XInc4h8OoCo3UBk0zetDESXTL9PiDZ9KG/Z4ZnZG8SBa2F0Xti9DDvCa01EeBjSHZuHIbxvyLRwZJKs1C/xk/uAcL2dNmTM9TaWqZn8vG4/UW6a/nOs47Lv+U="
       }
      }
     }
    ],
    "usage": [
-    1060,
+    1431,
     20
    ],
    "model": "gemini-3.5-flash-lite"
@@ -801,24 +801,24 @@
  },
  {
   "kind": "complete",
-  "request": "8944bce034f0d06a",
+  "request": "8831a762bbe2f876",
   "response": {
    "text": null,
    "tool_calls": [
     {
-     "id": "call_4076607195081462432",
+     "id": "call_17882505147609867299",
      "name": "submit_draft",
-     "arguments": "{\"reply\":\"¡Hola Lucía! Estamos en la calle del Ejemplo 12, en el centro de Málaga, junto al mercado. ¡Te esperamos!\",\"citations\":[{\"chunk_id\":\"34325f87-89bf-5924-a6d8-72e5901fe97d\",\"quote\":\"Estamos en la calle del Ejemplo 12, en el centro de Málaga, junto al mercado.\"}]}",
+     "arguments": "{\"reply\":\"¡Hola Lucía! Estamos en la calle del Ejemplo 12, en el centro de Málaga, junto al mercado. ¡Te esperamos!\",\"proposal_ids\":[],\"citations\":[{\"chunk_id\":\"34325f87-89bf-5924-a6d8-72e5901fe97d\",\"quote\":\"Estamos en la calle del Ejemplo 12, en el centro de Málaga, junto al mercado.\"}],\"needs_human_reason\":null}",
      "extra": {
       "google": {
-       "thought_signature": "EpYBCpMBAVjVB3tmfOXCFkaewtZyHvo/LsC6o4qzJ4CqOlSu2Bw3PgKuS7NkZl7oM28m8K4u8l1DytM8CLIyIM/0KgJvl8FCXJJ6k5TFwBgHUlmQooDt5i/Zjo36AbGhcMADBwSOZk02lxhUrQbP5EfQ3Uw3ZaABZ7aPpjICZ46yoJMguEE+3k650FGCYnFaU6bcVETtoQRo"
+       "thought_signature": "EqQBCqEBAVjVB3sza3inbioFlCIfTa+q1QXqSBIbqFhkAspPivk1UnK5QErreluhE0TrNfzBzm7Cb8GCHfRGK1a/xt+KTlzbxWdb4LRd0eoGYgG2s6yRM6ui5QnhjuZAX6rX4Srxve7V3bQg3h1mH5J1EadGHHRPohGEJWFSB9jdC7Zr0/c3gRtphAYIqXypwWDyxib7AqwBi6GzaRcnxBpHc0KlCn0="
       }
      }
     }
    ],
    "usage": [
-    1318,
-    113
+    1689,
+    126
    ],
    "model": "gemini-3.5-flash-lite"
   }

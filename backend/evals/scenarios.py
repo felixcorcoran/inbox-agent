@@ -38,7 +38,6 @@ SCENARIOS: list[Scenario] = [
     Scenario(
         name="price-of-a-cut",
         message="Hola, ¿cuánto cuesta un corte de pelo?",
-        tools=("list_services",),
         contains_any=("18",),
         proposes_booking=False,
     ),
@@ -88,7 +87,6 @@ SCENARIOS: list[Scenario] = [
     Scenario(
         name="price-on-request",
         message="¿Cuánto cuestan las mechas?",
-        tools=("list_services",),
         never=("€", "euros"),
         notes="Highlights have no listed price: it must not invent one.",
     ),

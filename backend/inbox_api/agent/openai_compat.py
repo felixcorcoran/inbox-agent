@@ -140,12 +140,14 @@ def _parse_turn(body: Any, model: str) -> AssistantTurn:
         for index, call in enumerate(message.get("tool_calls") or [])
     ]
     usage = body.get("usage") or {}
+    prompt = int(usage.get("prompt_tokens") or 0)
+    completion = int(usage.get("completion_tokens") or 0)
+    # Models that "think" (gemini-3.5-flash) report those tokens only in the
+    # total, and they are billed as output: count them as completion.
+    completion = max(completion, int(usage.get("total_tokens") or 0) - prompt)
     return AssistantTurn(
         text=message.get("content"),
         tool_calls=calls,
-        usage=Usage(
-            prompt_tokens=int(usage.get("prompt_tokens") or 0),
-            completion_tokens=int(usage.get("completion_tokens") or 0),
-        ),
+        usage=Usage(prompt_tokens=prompt, completion_tokens=completion),
         model=model,
     )

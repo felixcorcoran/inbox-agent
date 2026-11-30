@@ -14,7 +14,14 @@ from pydantic import ValidationError
 
 from inbox_api.agent.checks import check_draft
 from inbox_api.agent.provider import Message, Usage
-from inbox_api.agent.tools import SUBMIT, RunContext, SubmitDraft, run_tool, specs
+from inbox_api.agent.tools import (
+    SUBMIT,
+    RunContext,
+    SubmitDraft,
+    run_tool,
+    services_for_prompt,
+    specs,
+)
 
 MAX_ROUNDS = 5
 MAX_SECONDS = 30.0
@@ -38,9 +45,11 @@ FALLBACK_REPLY = "Gracias por escribirnos. Lo revisamos y te respondemos ensegui
 
 
 def run(ctx: RunContext, system: str, conversation: list[Message]) -> RunResult:
-    messages: list[Message] = [{"role": "system", "content": system}, *conversation]
+    services, listed = services_for_prompt(ctx)
+    messages: list[Message] = [{"role": "system", "content": system + services}, *conversation]
     tools = specs()
-    steps: list[dict[str, Any]] = []
+    # Shown in the "¿Por qué?" panel like any other step.
+    steps: list[dict[str, Any]] = [{"tool": "list_services", "arguments": {}, "result": listed}]
     prompt_tokens = completion_tokens = 0
     model = ""
     started = time.monotonic()

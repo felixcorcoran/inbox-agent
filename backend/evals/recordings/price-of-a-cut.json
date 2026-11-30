@@ -1,47 +1,23 @@
 [
  {
   "kind": "complete",
-  "request": "6bdf36d406b06205",
+  "request": "981e0f54ad8b98ab",
   "response": {
    "text": null,
    "tool_calls": [
     {
-     "id": "call_13689429024330848182",
-     "name": "list_services",
-     "arguments": "{}",
-     "extra": {
-      "google": {
-       "thought_signature": "EpYBCpMBAVjVB3vT0uCHJqP8NJ1JMSuT2gV2BDBdifMgd8NfCjVa2YcykjSJXshUltzcsFXii5ztPeuvaA+LpsYS4QwclFi/Tpk6zux0xLIIeF7I2cKjZgIBE4HhLoj2lnac/ksOUl97mG9k01lejyzIcN08tZCvqvcjHb1oL9yebDRzj9api8rgESl4TsszHYxylrUKTm0F"
-      }
-     }
-    }
-   ],
-   "usage": [
-    1065,
-    10
-   ],
-   "model": "gemini-3.5-flash-lite"
-  }
- },
- {
-  "kind": "complete",
-  "request": "7e01b0346c5b7df1",
-  "response": {
-   "text": null,
-   "tool_calls": [
-    {
-     "id": "call_11608593314242793679",
+     "id": "call_16320672684182734518",
      "name": "submit_draft",
      "arguments": "{\"reply\":\"¡Hola Lucía! El corte de pelo cuesta 18 €. ¿Te gustaría que te ayudemos a reservar una cita?\"}",
      "extra": {
       "google": {
-       "thought_signature": "EpYBCpMBAVjVB3sPLMm9DF5Re3B2oh7eHtZ2ghrL8HUEsiEismD0esH9cDlu3Rs3Bp5cn2rb2dFZSNV8/xURh53I5Sujz3ihOxH27wT/y8Mia2R+5kAegHiTDC3ioUKL0VfsYu2nnltsr4SsoGn5+zKbHwUvMZgiornsGFh40c+1L+QEmzRcC1B4+9XqRRXMJI8Y7tUBl9uY"
+       "thought_signature": "EqQBCqEBAVjVB3snc7SlTGawVjAq+E4jBoSM+fsWxxmP1HH5VLSrZH0qDCtxgmzSvKIY17uR2v+UHoMg5yXkcAYWuSns8Sr2xBLU/AnwBYVyfEy/iJ5AjIuDdl7D0p82Lr4EkEkzzl6tgBYjmio+YnL2TsnxhakyWu9cY9EkUhlBhkHt+YvFIiPtn0G2RY9vmrMBe5mg8LsbfXiMmgvwqVBn7eZAEm8="
       }
      }
     }
    ],
    "usage": [
-    1417,
+    1436,
     41
    ],
    "model": "gemini-3.5-flash-lite"

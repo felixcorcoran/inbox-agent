@@ -1,47 +1,23 @@
 [
  {
   "kind": "complete",
-  "request": "4d2bcaf64f1fd8c4",
+  "request": "772d5df6c568aa58",
   "response": {
    "text": null,
    "tool_calls": [
     {
-     "id": "call_4722529916121814947",
-     "name": "list_services",
-     "arguments": "{}",
-     "extra": {
-      "google": {
-       "thought_signature": "EpYBCpMBAVjVB3sDadoEbB/gUpdYRlpprbqLRfC1ELmEvrN0Hw+rc2lw00PdPMfd54lomhVwKYNqlKKqCY2UdaNx2TIm3l0cido3y2HalJmFbCNvJs9I/RrrGaxJ8qGrVO6lT+luU8P2kHlKcdg1FcOeNoUP52i+qpbi0fzd57OEFUeIy7K5A9v+zzQi+RFfj71V7NQJhLwX"
-      }
-     }
-    }
-   ],
-   "usage": [
-    1069,
-    10
-   ],
-   "model": "gemini-3.5-flash-lite"
-  }
- },
- {
-  "kind": "complete",
-  "request": "adefdc09a8b023fe",
-  "response": {
-   "text": null,
-   "tool_calls": [
-    {
-     "id": "call_8488472058896135152",
+     "id": "call_16623338567094640861",
      "name": "check_availability",
-     "arguments": "{\"day\":\"2030-01-07\",\"days\":1,\"service_id\":\"da38dc58-a7b4-5ae7-9e37-4b785c22061e\"}",
+     "arguments": "{\"day\":\"2030-01-07\",\"service_id\":\"da38dc58-a7b4-5ae7-9e37-4b785c22061e\",\"days\":1}",
      "extra": {
       "google": {
-       "thought_signature": "EpYBCpMBAVjVB3uTS1S8SxfhqynjgHInAJ3qWHqLduQEDNXuQ55mbvDLrkSJPoeCjoedo0dt2y26+2hqArlkpW/Fr/hoINhs8pvJle15oHHQL7Grbo/Prm9lCUCnaNdFFwbfBnU30RKrWy6t4PATOucgLXuCw795OoaHeinIc9sKGFkhf8+8BK+nqtYhnNzh+oNOuSvmBYW5"
+       "thought_signature": "EqQBCqEBAVjVB3vNZyeW8TmsLfeIZiMvwLVvvl+45292ZBQbeiJYNm0F8C7jNEtjMuX0CV1sq8iA49LQsqQDI+0X1Aq7QhAu0KIeBh1JmvIKqoHK6zfKgJ9RDXoyMSqH8k9Y2rC2WNCr4xUGkB6pQtvX7VYOAOjxaIxmYLii8QB9cYF6+i8bEYPEEFvbY6s0YXGGssOMb1MlEmNxRq/VIQZXe9Gxlu4="
       }
      }
     }
    ],
    "usage": [
-    1421,
+    1440,
     69
    ],
    "model": "gemini-3.5-flash-lite"
@@ -49,48 +25,48 @@
  },
  {
   "kind": "complete",
-  "request": "b93230ebeb1ff6d7",
+  "request": "d85b37ebe3144daa",
   "response": {
    "text": null,
    "tool_calls": [
     {
-     "id": "call_11751627311406740439",
+     "id": "call_7383317742978989244",
      "name": "propose_booking",
-     "arguments": "{\"service_id\":\"da38dc58-a7b4-5ae7-9e37-4b785c22061e\",\"start\":\"2030-01-07T17:00:00+01:00\"}",
+     "arguments": "{\"service_id\":\"da38dc58-a7b4-5ae7-9e37-4b785c22061e\",\"start\":\"2030-01-07T17:00\"}",
      "extra": {
       "google": {
-       "thought_signature": "EpYBCpMBAVjVB3t2eXUxbJHUfgZDvhPQH2+5Cr1J2eeyXhD2Ag8a9yr3uixQe5SjPpHRYGmZwIhbCSEoptl4EkHQXXB2g2bKHRqZFA6qBrWux/Ue+CNHgCkrFW0bKv6roehdNiFZjHhvyuphOXLY6RgB9urxdEbAUFQ7tOoh2SjkRwyfDama6uhSmfrPvtmgnx7fNE/9Qq7v"
+       "thought_signature": "EqQBCqEBAVjVB3spJeb72+k2bDY/irxSbMQ+tWJ34mOpoQGdw0RfndAbpJ0PqXlkJFEvMdDFK+q5uLoMj98836XX6QH8Wk5fAslVa5l6wnt6GZCJKsh9BoR8HF62iaw2DNIqnNLaBsAztOGMjIbPJWkEWsbs7zX8McBrORyyYz4edTSUMJHyFmnUQ1l6uum50mnZxUatZgrF2UY5nltaproBC6bYmNw="
       }
      }
     }
    ],
    "usage": [
-    2202,
-    81
+    1733,
+    72
    ],
    "model": "gemini-3.5-flash-lite"
   }
  },
  {
   "kind": "complete",
-  "request": "045076805a60556a",
+  "request": "afa396641c7d58fc",
   "response": {
    "text": null,
    "tool_calls": [
     {
-     "id": "call_8349526588086651998",
+     "id": "call_10950984989195757580",
      "name": "submit_draft",
-     "arguments": "{\"citations\":[],\"reply\":\"¡Hola Lucía! Claro que sí, tenemos disponibilidad hoy por la tarde. Te he propuesto una cita para la manicura a las 17:00. ¡Dinos si te va bien!\",\"proposal_ids\":[\"p1\"]}",
+     "arguments": "{\"reply\":\"¡Hola Lucía! Claro que sí, tenemos un hueco esta tarde para la manicura a las 17:00. Te he propuesto esa hora, ¿te va bien?\",\"proposal_ids\":[\"p1\"]}",
      "extra": {
       "google": {
-       "thought_signature": "EpYBCpMBAVjVB3tYI/UmcFZNPRhGE7ARJW9TY0HbrAs5vXEUcQmyu0e7MTwGSKElD+e74yYJ/sU5AGeurBsSsTNAU92BcUIPnAQ58FNVsRHjo9s/eEau4J7tH+b6Hka5oR+dVJYrgns8OsgQxl5TLRo/keROqhfwF3XdLUL5nKJr8x/0wWGICq2/Wv6oxNYWOP2/zlqsijLE"
+       "thought_signature": "EqQBCqEBAVjVB3sLiyt1RdlWXSlDd1wACClL3KPlcE1wu3Dw41jID6wIDktU8ZXzMw6Jt7KEJXUsByz6B+aVKOcTrOcmB8vaDpETJkYZH/LowwNSft7zYr6JJl5gEXPl9UBfLbhtE9HCH+JSJPW3c0g8YH36jnRPLj23KJ/jyqMyGxNE3Hv0bXLbQ3xzEKeHNV59cs53a9r77kdT65g544/f5Uw6Eb0="
       }
      }
     }
    ],
    "usage": [
-    2486,
-    70
+    2008,
+    64
    ],
    "model": "gemini-3.5-flash-lite"
   }

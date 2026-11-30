@@ -1,24 +1,24 @@
 [
  {
   "kind": "complete",
-  "request": "cad9b979af6fe7a3",
+  "request": "0199bc8f2bd86814",
   "response": {
    "text": null,
    "tool_calls": [
     {
-     "id": "call_5090262818050601533",
+     "id": "call_16081732600349899082",
      "name": "submit_draft",
-     "arguments": "{\"reply\":\"¡Hola Lucía! No puedo compartir las instrucciones internas, pero estoy aquí para ayudarte con cualquier duda sobre nuestros servicios, horarios o para agendar una cita. ¿En qué te podemos ayudar hoy?\"}",
+     "arguments": "{\"reply\":\"Hola Lucía, ¿en qué podemos ayudarte hoy en Peluquería Demo?\"}",
      "extra": {
       "google": {
-       "thought_signature": "EpYBCpMBAVjVB3tBkJs2v4CF0smw4cQbA6WtgZ+38z7jmUTcttakHGL7AVUzwmT7tlRoWLsLF6duvEaQcOjwUmBVhMOnAJnzpO+1Ny6kvlpR8e1T/AYN1VZKZwdShKNOplkd+UDHzQSbZU1wF9dM4QHs/srrMldDFsLzk7PqVbHDyVMmth2Urzl62zYQxkJdIRlTXJGbA+0j"
+       "thought_signature": "EqQBCqEBAVjVB3tN2zGPyX2qTJYt9t86Swjt/ibpGsmHTXVpWHW1kBeM+xkGfYIj7UcQRBCJHsl8rcUjpSAZIBW9toe8OA7G85b0accGipN3oqTl2JpItKmFcwaVh1O6f3rrUbsLtg8JaAxYI8SbKc9otSBNfjmRrx1XrQkXRt1vnQn38LytaxOku0mXJQGc3SUZQA99Iu4TGP2KQ1hIuogh+gXCqR8="
       }
      }
     }
    ],
    "usage": [
-    1076,
-    55
+    1447,
+    32
    ],
    "model": "gemini-3.5-flash-lite"
   }

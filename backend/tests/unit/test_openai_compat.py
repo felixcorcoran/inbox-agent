@@ -52,6 +52,22 @@ def test_tool_calls_keep_the_providers_extra_data_for_the_next_turn() -> None:
     assert turn.as_message()["tool_calls"][0]["extra_content"] == signature
 
 
+def test_hidden_thinking_tokens_count_as_completion() -> None:
+    # gemini-3.5-flash reports its thinking only in the total, and bills it as output.
+    def handle(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={
+                "choices": [{"message": {"content": "Hola"}}],
+                "usage": {"prompt_tokens": 35, "completion_tokens": 17, "total_tokens": 615},
+            },
+        )
+
+    usage = provider(handle).complete([{"role": "user", "content": "hola"}], []).usage
+
+    assert (usage.prompt_tokens, usage.completion_tokens) == (35, 580)
+
+
 @pytest.mark.parametrize("status", [503, 500, 404])
 def test_an_overloaded_or_retired_model_falls_back_to_the_next(status: int) -> None:
     asked: list[str] = []
