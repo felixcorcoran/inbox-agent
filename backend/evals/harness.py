@@ -191,7 +191,7 @@ def run(
     if seed_recorder:
         seed_recorder.save(RECORDINGS / "_seed.json")
 
-    outcomes = []
+    outcomes: list[Outcome] = []
     for scenario in SCENARIOS:
         if only and scenario.name != only:
             continue
