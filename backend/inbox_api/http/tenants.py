@@ -13,6 +13,7 @@ from pydantic import AfterValidator, BaseModel, Field, StringConstraints
 from sqlalchemy import Connection, text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 
+from inbox_api.auth import User
 from inbox_api.http.deps import CurrentMember, CurrentUser, Role, UserDb
 from inbox_api.http.errors import ApiError
 
@@ -33,6 +34,8 @@ class TenantSummary(BaseModel):
     slug: str
     timezone: str
     assistant_enabled: bool
+    is_demo: bool
+    expires_at: datetime | None
     role: Role
 
 
@@ -107,6 +110,12 @@ class Accepted(BaseModel):
 # --------------------------------------------------------------- helpers
 
 
+def require_account(user: User) -> None:
+    """Demo visitors play in their sandbox only: real businesses need an account."""
+    if user.is_anonymous:
+        raise ApiError(403, "account-required", "Create an account to do this")
+
+
 def slugify(name: str) -> str:
     ascii_name = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
     slug = re.sub(r"[^a-z0-9]+", "-", ascii_name.lower()).strip("-")[:32].strip("-")
@@ -128,7 +137,8 @@ def raised_by_database(exc: DBAPIError) -> str | None:
 def tenant_summary(db: Connection, tenant_id: uuid.UUID, user_id: str) -> TenantSummary:
     row = db.execute(
         text(
-            "select t.id, t.name, t.slug, t.timezone, t.assistant_enabled, m.role from tenants t"
+            "select t.id, t.name, t.slug, t.timezone, t.assistant_enabled,"
+            " t.is_demo, t.expires_at, m.role from tenants t"
             " join memberships m on m.tenant_id = t.id and m.user_id = :u"
             " where t.id = :t"
         ),
@@ -144,8 +154,8 @@ def tenant_summary(db: Connection, tenant_id: uuid.UUID, user_id: str) -> Tenant
 def me(user: CurrentUser, db: UserDb) -> Me:
     rows = db.execute(
         text(
-            "select t.id, t.name, t.slug, t.timezone, t.assistant_enabled, m.role"
-            " from memberships m"
+            "select t.id, t.name, t.slug, t.timezone, t.assistant_enabled,"
+            " t.is_demo, t.expires_at, m.role from memberships m"
             " join tenants t on t.id = m.tenant_id"
             " where m.user_id = app_user_id() order by t.name, t.id"
         )
@@ -163,6 +173,7 @@ def me(user: CurrentUser, db: UserDb) -> Me:
 
 @router.post("/tenants", status_code=status.HTTP_201_CREATED)
 def create_tenant(body: TenantCreate, user: CurrentUser, db: UserDb) -> TenantSummary:
+    require_account(user)
     owned = db.execute(
         text("select count(*) from memberships where user_id = app_user_id() and role = 'owner'")
     ).scalar_one()
@@ -356,6 +367,7 @@ INVITATION_PROBLEMS = {
 
 @router.post("/invitations:accept")
 def accept_invitation(body: InvitationToken, user: CurrentUser, db: UserDb) -> Accepted:
+    require_account(user)
     try:
         with db.begin_nested():
             tenant_id = db.execute(

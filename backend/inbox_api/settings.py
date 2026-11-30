@@ -52,6 +52,12 @@ class Settings(BaseSettings):
     # Free-tier budget (decisión 0012): agent runs per day.
     agent_runs_per_day: int = 300
     agent_runs_per_tenant_per_day: int = 100
+    agent_runs_per_demo_per_day: int = 20
+
+    # The public demo (decisión 0012).
+    demo_lifetime_hours: int = 24
+    demo_max_live: int = 50
+    demo_per_ip_per_hour: int = 5
 
     # A scripted model instead of a real one: end-to-end tests and local
     # development without a key. Never in production.

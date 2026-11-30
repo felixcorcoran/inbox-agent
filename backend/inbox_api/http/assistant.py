@@ -322,3 +322,55 @@ def cancel_booking(booking_id: uuid.UUID, member: CurrentMember, db: UserDb) -> 
     if changed == 0:
         raise ApiError(404, "booking-not-found", "No confirmed booking with this id")
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+# ------------------------------------------------------------------ usage
+
+
+class Usage(BaseModel):
+    runs_today: int = Field(description="Assistant runs since midnight UTC")
+    runs_limit: int
+    drafts_approved: int = Field(description="Last 30 days, sent as written")
+    drafts_edited: int = Field(description="Last 30 days, sent after a person changed them")
+    drafts_rejected: int
+    drafts_needing_review: int = Field(description="Flagged for a person by the checks")
+    median_minutes_to_decision: float | None
+
+
+@router.get("/usage")
+def usage(member: CurrentMember, db: UserDb) -> Usage:
+    """How the assistant is doing. The edited share is its honest quality measure."""
+    from inbox_api.settings import get_settings
+
+    settings = get_settings()
+    row = db.execute(
+        text(
+            "select"
+            " (select count(*) from agent_runs where tenant_id = :t"
+            "   and created_at >= date_trunc('day', now() at time zone 'utc') at time zone 'utc'"
+            "   and outcome <> 'quota_exhausted') as runs_today,"
+            " (select is_demo from tenants where id = :t) as is_demo,"
+            " count(*) filter (where status = 'approved') as approved,"
+            " count(*) filter (where status = 'edited') as edited,"
+            " count(*) filter (where status = 'rejected') as rejected,"
+            " count(*) filter (where needs_human_reason is not null) as needing_review,"
+            " percentile_cont(0.5) within group ("
+            "   order by extract(epoch from decided_at - created_at) / 60"
+            " ) filter (where decided_at is not null) as median_minutes"
+            " from drafts where tenant_id = :t and created_at > now() - interval '30 days'"
+        ),
+        {"t": member.tenant_id},
+    ).one()
+    return Usage(
+        runs_today=row.runs_today,
+        runs_limit=settings.agent_runs_per_demo_per_day
+        if row.is_demo
+        else settings.agent_runs_per_tenant_per_day,
+        drafts_approved=row.approved,
+        drafts_edited=row.edited,
+        drafts_rejected=row.rejected,
+        drafts_needing_review=row.needing_review,
+        median_minutes_to_decision=round(row.median_minutes, 1)
+        if row.median_minutes is not None
+        else None,
+    )

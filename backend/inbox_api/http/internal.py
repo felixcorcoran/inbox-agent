@@ -19,6 +19,7 @@ class Drained(BaseModel):
     done: int
     seconds: float
     forgotten_usage_windows: int
+    expired_demos: int
 
 
 def require_internal_token(authorization: str | None) -> None:
@@ -38,4 +39,10 @@ def drain_jobs(authorization: Annotated[str | None, Header()] = None) -> Drained
     result = drain(limit=50, budget_seconds=45)
     with app_transaction() as db:
         forgotten = db.execute(text("select forget_old_usage()")).scalar_one()
-    return Drained(done=result.done, seconds=result.seconds, forgotten_usage_windows=forgotten)
+        expired = db.execute(text("select delete_expired_demos()")).scalar_one()
+    return Drained(
+        done=result.done,
+        seconds=result.seconds,
+        forgotten_usage_windows=forgotten,
+        expired_demos=expired,
+    )

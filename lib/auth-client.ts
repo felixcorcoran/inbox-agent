@@ -1,7 +1,9 @@
-import { jwtClient } from "better-auth/client/plugins";
+import { anonymousClient, jwtClient } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
 
-export const authClient = createAuthClient({ plugins: [jwtClient()] });
+export const authClient = createAuthClient({
+  plugins: [jwtClient(), anonymousClient()],
+});
 
 export const TOO_MANY_ATTEMPTS =
   "Demasiados intentos seguidos. Espera un minuto y vuelve a probar.";

@@ -491,3 +491,23 @@ def test_the_built_in_receptionist_drafts_from_real_tool_results(
     assert draft["body"].startswith("¡Hola! Corte cuesta 18 €.")
     assert draft["needs_human_reason"] is None  # every fact came from a tool
     assert len(draft["proposed_actions"]) == 1
+
+
+def test_usage_counts_runs_and_how_drafts_were_decided(
+    client: TestClient, ana: Api, salon: dict[str, str], model: ScriptedProvider
+) -> None:
+    Customer(client, ip="198.51.100.1").open(salon["key"], body="Uno")
+    Customer(client, ip="198.51.100.2").open(salon["key"], body="Dos")
+    threads = ana.get(f"/tenants/{salon['tenant']}/threads").json()["threads"]
+    first, second = (
+        ana.get(f"/tenants/{salon['tenant']}/threads/{t['id']}").json() for t in threads
+    )
+    approve(ana, salon["tenant"], first, body="Editado a mano")
+    ana.post(f"/tenants/{salon['tenant']}/drafts/{second['draft']['id']}:reject")
+
+    usage = ana.get(f"/tenants/{salon['tenant']}/usage").json()
+
+    assert usage["runs_today"] == 2
+    assert usage["runs_limit"] == 100
+    assert (usage["drafts_approved"], usage["drafts_edited"], usage["drafts_rejected"]) == (0, 1, 1)
+    assert usage["median_minutes_to_decision"] is not None

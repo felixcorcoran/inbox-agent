@@ -145,7 +145,7 @@ def handle_draft_reply(job: Job) -> None:
     with app_transaction(tenant_id=str(tenant_id)) as db:
         head = db.execute(
             text(
-                "select th.version, t.name as business, t.assistant_enabled,"
+                "select th.version, t.name as business, t.assistant_enabled, t.is_demo,"
                 " c.display_name as customer"
                 " from threads th join tenants t on t.id = th.tenant_id"
                 " join contacts c on c.tenant_id = th.tenant_id and c.id = th.contact_id"
@@ -171,7 +171,12 @@ def handle_draft_reply(job: Job) -> None:
             ).scalar_one()
             for scope, limit in (
                 ("agent:global", settings.agent_runs_per_day),
-                (f"agent:tenant:{tenant_id}", settings.agent_runs_per_tenant_per_day),
+                (
+                    f"agent:tenant:{tenant_id}",
+                    settings.agent_runs_per_demo_per_day
+                    if head.is_demo
+                    else settings.agent_runs_per_tenant_per_day,
+                ),
             )
         )
         if not within_budget:

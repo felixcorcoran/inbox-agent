@@ -1,7 +1,7 @@
 import "server-only";
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
-import { jwt } from "better-auth/plugins";
+import { anonymous, jwt } from "better-auth/plugins";
 import { PostgresDialect } from "kysely";
 
 import { pool } from "./db";
@@ -62,9 +62,15 @@ export const auth = betterAuth({
         expirationTime: "5m",
         // Only who you are. Which businesses you belong to is FastAPI's to
         // decide on every request (decisión 0014).
-        definePayload: ({ user }) => ({ email: user.email, name: user.name }),
+        definePayload: ({ user }) => ({
+          email: user.email,
+          name: user.name,
+          is_anonymous: user.isAnonymous === true,
+        }),
       },
     }),
+    // Demo visitors get an anonymous user: no sign-up to try it (decisión 0012).
+    anonymous({ generateName: () => "Visitante de la demo" }),
     // Lets server actions set the session cookie; must be the last plugin.
     nextCookies(),
   ],

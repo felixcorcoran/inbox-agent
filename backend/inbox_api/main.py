@@ -7,7 +7,16 @@ from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from inbox_api import conversations  # noqa: F401  (registers job handlers)
-from inbox_api.http import assistant, catalog, health, inbox, internal, tenants, widget
+from inbox_api.http import (
+    assistant,
+    catalog,
+    demo,
+    health,
+    inbox,
+    internal,
+    tenants,
+    widget,
+)
 from inbox_api.http.errors import ApiError
 from inbox_api.http.problems import problem
 
@@ -69,6 +78,7 @@ def create_app() -> FastAPI:
     app.include_router(assistant.router, prefix=API_PREFIX)
     app.include_router(widget.router, prefix=API_PREFIX)
     app.include_router(internal.router, prefix=API_PREFIX)
+    app.include_router(demo.router, prefix=API_PREFIX)
     return app
 
 

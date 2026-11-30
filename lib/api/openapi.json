@@ -326,6 +326,10 @@
             "title": "Done",
             "type": "integer"
           },
+          "expired_demos": {
+            "title": "Expired Demos",
+            "type": "integer"
+          },
           "forgotten_usage_windows": {
             "title": "Forgotten Usage Windows",
             "type": "integer"
@@ -338,7 +342,8 @@
         "required": [
           "done",
           "seconds",
-          "forgotten_usage_windows"
+          "forgotten_usage_windows",
+          "expired_demos"
         ],
         "title": "Drained",
         "type": "object"
@@ -961,6 +966,25 @@
         "title": "RunOut",
         "type": "object"
       },
+      "Sandbox": {
+        "properties": {
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "widget_key": {
+            "title": "Widget Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "widget_key"
+        ],
+        "title": "Sandbox",
+        "type": "object"
+      },
       "ServiceCreate": {
         "properties": {
           "duration_minutes": {
@@ -1169,10 +1193,26 @@
             "title": "Assistant Enabled",
             "type": "boolean"
           },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
             "type": "string"
+          },
+          "is_demo": {
+            "title": "Is Demo",
+            "type": "boolean"
           },
           "name": {
             "title": "Name",
@@ -1201,6 +1241,8 @@
           "slug",
           "timezone",
           "assistant_enabled",
+          "is_demo",
+          "expires_at",
           "role"
         ],
         "title": "TenantSummary",
@@ -1407,6 +1449,60 @@
         "title": "ThreadSummary",
         "type": "object"
       },
+      "Usage": {
+        "properties": {
+          "drafts_approved": {
+            "description": "Last 30 days, sent as written",
+            "title": "Drafts Approved",
+            "type": "integer"
+          },
+          "drafts_edited": {
+            "description": "Last 30 days, sent after a person changed them",
+            "title": "Drafts Edited",
+            "type": "integer"
+          },
+          "drafts_needing_review": {
+            "description": "Flagged for a person by the checks",
+            "title": "Drafts Needing Review",
+            "type": "integer"
+          },
+          "drafts_rejected": {
+            "title": "Drafts Rejected",
+            "type": "integer"
+          },
+          "median_minutes_to_decision": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Minutes To Decision"
+          },
+          "runs_limit": {
+            "title": "Runs Limit",
+            "type": "integer"
+          },
+          "runs_today": {
+            "description": "Assistant runs since midnight UTC",
+            "title": "Runs Today",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "runs_today",
+          "runs_limit",
+          "drafts_approved",
+          "drafts_edited",
+          "drafts_rejected",
+          "drafts_needing_review",
+          "median_minutes_to_decision"
+        ],
+        "title": "Usage",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -1597,6 +1693,53 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/demo/sandboxes": {
+      "post": {
+        "description": "Creates the caller's sandbox, or returns the one they already have.",
+        "operationId": "create_sandbox_api_v1_demo_sandboxes_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sandbox"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Sandbox"
+      }
+    },
     "/api/v1/healthz": {
       "get": {
         "description": "Healthy only if the database answers: an API without its database is down.",
@@ -4031,6 +4174,63 @@
           }
         },
         "summary": "Reply"
+      }
+    },
+    "/api/v1/tenants/{tenant_id}/usage": {
+      "get": {
+        "description": "How the assistant is doing. The edited share is its honest quality measure.",
+        "operationId": "usage_api_v1_tenants__tenant_id__usage_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tenant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Tenant Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Usage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Usage"
       }
     },
     "/api/v1/tenants/{tenant_id}/widget": {

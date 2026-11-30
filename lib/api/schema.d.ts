@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+    "/api/v1/demo/sandboxes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Sandbox
+         * @description Creates the caller's sandbox, or returns the one they already have.
+         */
+        post: operations["create_sandbox_api_v1_demo_sandboxes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/healthz": {
         parameters: {
             query?: never;
@@ -539,6 +559,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tenants/{tenant_id}/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Usage
+         * @description How the assistant is doing. The edited share is its honest quality measure.
+         */
+        get: operations["usage_api_v1_tenants__tenant_id__usage_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tenants/{tenant_id}/widget": {
         parameters: {
             query?: never;
@@ -805,6 +845,8 @@ export interface components {
         Drained: {
             /** Done */
             done: number;
+            /** Expired Demos */
+            expired_demos: number;
             /** Forgotten Usage Windows */
             forgotten_usage_windows: number;
             /** Seconds */
@@ -1104,6 +1146,16 @@ export interface components {
             /** Steps */
             steps: unknown[];
         };
+        /** Sandbox */
+        Sandbox: {
+            /**
+             * Tenant Id
+             * Format: uuid
+             */
+            tenant_id: string;
+            /** Widget Key */
+            widget_key: string;
+        };
         /** ServiceCreate */
         ServiceCreate: {
             /** Duration Minutes */
@@ -1181,11 +1233,15 @@ export interface components {
         TenantSummary: {
             /** Assistant Enabled */
             assistant_enabled: boolean;
+            /** Expires At */
+            expires_at: string | null;
             /**
              * Id
              * Format: uuid
              */
             id: string;
+            /** Is Demo */
+            is_demo: boolean;
             /** Name */
             name: string;
             /**
@@ -1283,6 +1339,35 @@ export interface components {
              */
             status: "open" | "awaiting_approval" | "answered" | "closed";
         };
+        /** Usage */
+        Usage: {
+            /**
+             * Drafts Approved
+             * @description Last 30 days, sent as written
+             */
+            drafts_approved: number;
+            /**
+             * Drafts Edited
+             * @description Last 30 days, sent after a person changed them
+             */
+            drafts_edited: number;
+            /**
+             * Drafts Needing Review
+             * @description Flagged for a person by the checks
+             */
+            drafts_needing_review: number;
+            /** Drafts Rejected */
+            drafts_rejected: number;
+            /** Median Minutes To Decision */
+            median_minutes_to_decision: number | null;
+            /** Runs Limit */
+            runs_limit: number;
+            /**
+             * Runs Today
+             * @description Assistant runs since midnight UTC
+             */
+            runs_today: number;
+        };
         /** ValidationError */
         ValidationError: {
             /** Context */
@@ -1362,6 +1447,37 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    create_sandbox_api_v1_demo_sandboxes_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sandbox"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     healthz_api_v1_healthz_get: {
         parameters: {
             query?: never;
@@ -2669,6 +2785,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ThreadDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    usage_api_v1_tenants__tenant_id__usage_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                tenant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Usage"];
                 };
             };
             /** @description Validation Error */

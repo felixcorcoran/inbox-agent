@@ -35,6 +35,7 @@ class User:
     id: str
     email: str
     name: str
+    is_anonymous: bool = False  # a demo visitor without an account
 
 
 class SigningKeys:
@@ -119,4 +120,9 @@ def verify_token(token: str) -> User:
     email, name = claims.get("email"), claims.get("name")
     if not isinstance(email, str) or not isinstance(name, str):
         raise InvalidToken("token without email or name")
-    return User(id=claims["sub"], email=email, name=name)
+    return User(
+        id=claims["sub"],
+        email=email,
+        name=name,
+        is_anonymous=claims.get("is_anonymous") is True,
+    )
