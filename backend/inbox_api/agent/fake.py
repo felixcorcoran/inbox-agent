@@ -87,9 +87,7 @@ def receptionist(messages: list[Message]) -> AssistantTurn:
     service = services[0]
     if "check_availability" not in seen:
         tomorrow = (datetime.now() + timedelta(days=1)).date().isoformat()
-        return turn(
-            call("check_availability", service_id=service["service_id"], day=tomorrow, days=7)
-        )
+        return turn(call("check_availability", service_id=service["id"], day=tomorrow, days=7))
     starts = [
         f"{day}T{slot[:5]}"
         for day, slots in (seen["check_availability"].get("free_starts") or {}).items()
@@ -99,7 +97,7 @@ def receptionist(messages: list[Message]) -> AssistantTurn:
         return turn(call("submit_draft", reply="Ahora mismo no tenemos huecos libres esta semana.",
                          needs_human_reason="No hay huecos en los próximos 7 días."))  # fmt: skip
     if "propose_booking" not in seen:
-        return turn(call("propose_booking", service_id=service["service_id"], start=starts[0]))
+        return turn(call("propose_booking", service_id=service["id"], start=starts[0]))
     proposal = seen["propose_booking"]
     if "error" in proposal:
         return turn(call("submit_draft", reply="Lo revisamos y te decimos una hora.",

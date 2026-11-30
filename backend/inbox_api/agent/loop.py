@@ -124,7 +124,11 @@ def _finish(
     return RunResult(
         outcome="needs_human" if reasons else "draft",
         reply=submitted.reply,
-        citations=[c.model_dump() for c in submitted.citations],
+        # Stored with the chunk's real id; the model only saw "n1", "n2"…
+        citations=[
+            {**c.model_dump(), "chunk_id": ctx.chunks.get(c.chunk_id, c.chunk_id)}
+            for c in submitted.citations
+        ],
         proposed_actions=proposals,
         needs_human_reasons=reasons,
         steps=steps,

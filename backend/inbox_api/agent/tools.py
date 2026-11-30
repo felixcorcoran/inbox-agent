@@ -31,9 +31,13 @@ class RunContext:
     now: datetime
     provider: ModelProvider
     # What the run has seen, for the checks after it ends.
-    retrieved: dict[str, str] = field(default_factory=dict)  # chunk id -> text
+    retrieved: dict[str, str] = field(default_factory=dict)  # short note id -> text
     evidence: list[str] = field(default_factory=list)  # every tool result, as text
     proposals: dict[str, dict[str, Any]] = field(default_factory=dict)  # proposal id -> booking
+    # The model sees short ids ("s1", "n1"), not UUIDs: they are resent on
+    # every round, and a UUID costs about twenty tokens.
+    services: dict[str, uuid.UUID] = field(default_factory=dict)  # "s1" -> service id
+    chunks: dict[str, str] = field(default_factory=dict)  # "n1" -> chunk id
 
 
 class ToolError(Exception):
@@ -48,21 +52,23 @@ class SearchKnowledge(BaseModel):
 
 
 class CheckAvailability(BaseModel):
-    service_id: uuid.UUID
+    service_id: str = Field(description="As in the services list, e.g. s1")
     day: date = Field(description="First day to look at, YYYY-MM-DD, in the business's time zone")
     days: int = Field(default=3, ge=1, le=7)
 
 
 class ProposeBooking(BaseModel):
-    service_id: uuid.UUID
+    service_id: str = Field(description="As in the services list, e.g. s1")
     start: datetime = Field(
         description="Day and start time as check_availability listed them: YYYY-MM-DDTHH:MM"
     )
-    resource_id: uuid.UUID | None = Field(default=None, description="Only if the customer asked")
+    person: str | None = Field(
+        default=None, description="Only if the customer asked for someone: the name listed"
+    )
 
 
 class Citation(BaseModel):
-    chunk_id: str
+    chunk_id: str = Field(description="The note's id from search_knowledge, e.g. n1")
     quote: str = Field(max_length=300, description="Words copied exactly from that chunk")
 
 
@@ -91,14 +97,20 @@ def search_knowledge(ctx: RunContext, args: SearchKnowledge) -> list[dict[str, s
             ).bindparams(bindparam("embedding", type_=Vector(768))),
             {"t": ctx.tenant_id, "embedding": embedding, "limit": MAX_CHUNKS},
         ).all()
+    found = []
     for row in rows:
-        ctx.retrieved[row.chunk_id] = row.content
-    return [{"chunk_id": r.chunk_id, "document": r.title, "text": r.content} for r in rows]
+        short = next((k for k, v in ctx.chunks.items() if v == row.chunk_id), None)
+        if short is None:
+            short = f"n{len(ctx.chunks) + 1}"
+            ctx.chunks[short] = row.chunk_id
+        ctx.retrieved[short] = row.content
+        found.append({"id": short, "note": row.title, "text": row.content})
+    return found
 
 
 # The services go in the system prompt instead of being a tool: the model asked
 # for them first in most runs, and every round resends the whole conversation.
-SERVICES_HEADER = "Services offered (service_id, name, duration in minutes, price):"
+SERVICES_HEADER = "Services offered (id, name, minutes, price):"
 
 
 def list_services(ctx: RunContext) -> list[dict[str, Any]]:
@@ -110,15 +122,22 @@ def list_services(ctx: RunContext) -> list[dict[str, Any]]:
             ),
             {"t": ctx.tenant_id},
         ).all()
-    return [
-        {
-            "service_id": str(r.id),
-            "name": r.name,
-            "duration_minutes": r.duration_minutes,
-            "price": _euros(r.price_cents) if r.price_cents is not None else "a consultar",
-        }
-        for r in rows
-    ]
+    listed = []
+    for n, r in enumerate(rows, start=1):
+        ctx.services[f"s{n}"] = r.id
+        price = _euros(r.price_cents) if r.price_cents is not None else "a consultar"
+        listed.append(
+            {"id": f"s{n}", "name": r.name, "minutes": r.duration_minutes, "price": price}
+        )
+    return listed
+
+
+def _service(ctx: RunContext, db: Any, short: str) -> scheduling.Service:
+    found = ctx.services.get(short.strip())
+    service = scheduling.active_service(db, ctx.tenant_id, found) if found else None
+    if service is None:
+        raise ToolError("No active service with that service_id. Use one from the list.")
+    return service
 
 
 def services_for_prompt(ctx: RunContext) -> tuple[str, str]:
@@ -141,9 +160,7 @@ def preloaded_services(messages: list[Any]) -> list[dict[str, Any]]:
 
 def check_availability(ctx: RunContext, args: CheckAvailability) -> dict[str, Any]:
     with app_transaction(tenant_id=str(ctx.tenant_id)) as db:
-        service = scheduling.active_service(db, ctx.tenant_id, args.service_id)
-        if service is None:
-            raise ToolError("No active service with that service_id. Use one from the list.")
+        service = _service(ctx, db, args.service_id)
         names = scheduling.active_resources(db, ctx.tenant_id)
         _, found = scheduling.slots(db, ctx.tenant_id, service, args.day, args.days, now=ctx.now)
     shown = found[:MAX_SLOTS_SHOWN]
@@ -164,13 +181,19 @@ def check_availability(ctx: RunContext, args: CheckAvailability) -> dict[str, An
 def propose_booking(ctx: RunContext, args: ProposeBooking) -> dict[str, Any]:
     start = args.start if args.start.tzinfo else args.start.replace(tzinfo=ctx.tz)
     with app_transaction(tenant_id=str(ctx.tenant_id)) as db:
-        service = scheduling.active_service(db, ctx.tenant_id, args.service_id)
-        if service is None:
-            raise ToolError("No active service with that service_id. Use one from the list.")
-        resource_id = scheduling.free_resource_at(
-            db, ctx.tenant_id, service, start, args.resource_id, now=ctx.now
-        )
+        service = _service(ctx, db, args.service_id)
         names = scheduling.active_resources(db, ctx.tenant_id)
+        wanted = None
+        if args.person:
+            wanted = next(
+                (i for i, name in names.items() if name.casefold() == args.person.casefold()),
+                None,
+            )
+            if wanted is None:
+                raise ToolError("Nobody with that name. Use a name check_availability listed.")
+        resource_id = scheduling.free_resource_at(
+            db, ctx.tenant_id, service, start, wanted, now=ctx.now
+        )
     if resource_id is None:
         raise ToolError("That time is not free. Use check_availability and pick a listed start.")
     proposal_id = f"p{len(ctx.proposals) + 1}"
@@ -184,9 +207,13 @@ def propose_booking(ctx: RunContext, args: ProposeBooking) -> dict[str, Any]:
         "service": service.name,
         "resource": names[resource_id],
     }
+    booking = ctx.proposals[proposal_id]
     return {
         "proposal_id": proposal_id,
-        **ctx.proposals[proposal_id],
+        "service": booking["service"],
+        "with": booking["resource"],
+        "start": booking["start"],
+        "end": booking["end"],
         "note": "Not booked yet: a person approves it with your reply.",
     }
 
@@ -242,9 +269,33 @@ def specs() -> list[ToolSpec]:
     ]
 
 
+# Pydantic's schemas carry titles, nested definitions and "or null" unions the
+# model does not need. They are sent on every round, so only what guides the
+# model stays; the arguments are still validated in full by Pydantic.
+_DROP = {"title", "minLength", "maxLength"}
+
+
 def _schema(model: type[BaseModel]) -> dict[str, Any]:
-    schema = model.model_json_schema()
-    schema.pop("title", None)
+    full = model.model_json_schema()
+    definitions = full.pop("$defs", {})
+
+    def compact(node: Any) -> Any:
+        if isinstance(node, list):
+            return [compact(item) for item in node]
+        if not isinstance(node, dict):
+            return node
+        if "$ref" in node:
+            return compact(definitions[node["$ref"].rsplit("/", 1)[-1]])
+        options = [o for o in node.get("anyOf", []) if o != {"type": "null"}]
+        if len(options) == 1:  # "X or null": optional already says it
+            node = {**{k: v for k, v in node.items() if k != "anyOf"}, **options[0]}
+        return {
+            key: compact(value)
+            for key, value in node.items()
+            if key not in _DROP and not (key == "default" and value in (None, []))
+        }
+
+    schema: dict[str, Any] = compact(full)
     return schema
 
 

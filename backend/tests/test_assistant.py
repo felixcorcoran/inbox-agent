@@ -1,6 +1,7 @@
 """The assistant end to end against a real Postgres, with a scripted model."""
 
 import json
+import uuid
 from collections.abc import Callable, Iterator
 from datetime import date, datetime
 from typing import Any
@@ -43,7 +44,7 @@ def receptionist(
 
     def next_turn(messages: list[Message]) -> AssistantTurn:
         seen = tool_results(messages)
-        service = preloaded_services(messages)[0]["service_id"]
+        service = preloaded_services(messages)[0]["id"]
         if "check_availability" not in seen:
             return turn(call("check_availability", service_id=service, day=str(MONDAY), days=1))
         if "propose_booking" not in seen:
@@ -437,9 +438,7 @@ def test_notes_are_embedded_searched_and_cited(
             call(
                 "submit_draft",
                 reply="Puedes aparcar gratis en la plaza del mercado.",
-                citations=[
-                    {"chunk_id": chunk["chunk_id"], "quote": "aparcamiento gratuito en la plaza"}
-                ],
+                citations=[{"chunk_id": chunk["id"], "quote": "aparcamiento gratuito en la plaza"}],
             )
         )
 
@@ -449,6 +448,8 @@ def test_notes_are_embedded_searched_and_cited(
 
     assert draft["needs_human_reason"] is None
     assert draft["citations"][0]["quote"] == "aparcamiento gratuito en la plaza"
+    # The model cites "n1"; the draft keeps the chunk's real id.
+    assert uuid.UUID(draft["citations"][0]["chunk_id"])
 
 
 def test_the_same_note_twice_is_refused_and_staff_cannot_add_notes(

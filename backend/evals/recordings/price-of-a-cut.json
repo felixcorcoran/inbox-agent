@@ -1,24 +1,24 @@
 [
  {
   "kind": "complete",
-  "request": "981e0f54ad8b98ab",
+  "request": "0d30df2d9e70fa75",
   "response": {
    "text": null,
    "tool_calls": [
     {
-     "id": "call_16320672684182734518",
+     "id": "call_14612328438574121563",
      "name": "submit_draft",
-     "arguments": "{\"reply\":\"¡Hola Lucía! El corte de pelo cuesta 18 €. ¿Te gustaría que te ayudemos a reservar una cita?\"}",
+     "arguments": "{\"reply\":\"¡Hola Lucía! Un corte de pelo cuesta 18 € y dura 30 minutos. ¿Te gustaría que te busquemos un hueco para una cita?\"}",
      "extra": {
       "google": {
-       "thought_signature": "EqQBCqEBAVjVB3snc7SlTGawVjAq+E4jBoSM+fsWxxmP1HH5VLSrZH0qDCtxgmzSvKIY17uR2v+UHoMg5yXkcAYWuSns8Sr2xBLU/AnwBYVyfEy/iJ5AjIuDdl7D0p82Lr4EkEkzzl6tgBYjmio+YnL2TsnxhakyWu9cY9EkUhlBhkHt+YvFIiPtn0G2RY9vmrMBe5mg8LsbfXiMmgvwqVBn7eZAEm8="
+       "thought_signature": "EqMBCqABAVjVB3uLX8fvQXqZTGsLnNu4/KN7bIHirAVlNduurCwxZftIekPEhZm3yNryrEhM1GnIaLcEbmq6nI4UsCu+2kQtA7uAOWwI+oH3641w4suiqY0DnQcvvw9S/Uaq0I8vklqksbZkxDKsF4Pr/HgcEl0h0RNZNp7XaLCZds/ojI1mz9dt8GuksbZfiJVXHEvvwqNwu7HT6awY81wQ1vFCdg=="
       }
      }
     }
    ],
    "usage": [
-    1436,
-    41
+    1144,
+    51
    ],
    "model": "gemini-3.5-flash-lite"
   }
