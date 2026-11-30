@@ -46,7 +46,7 @@ export function AppHeader({
           onClick={signOut}
           className="ml-auto min-h-11 shrink-0 text-sm underline"
         >
-          Salir
+          Cerrar sesión
         </button>
       </div>
       {children && (

@@ -1,6 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
+import { newOwner, setUpSalon } from "./helpers";
+
 async function expectNoAccessibilityViolations(page: Page) {
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
@@ -30,7 +32,10 @@ test("a customer writes from the chat, the owner sees it live and replies", asyn
   await ana.getByRole("button", { name: "Crear cuenta" }).click();
   await ana.getByLabel("Nombre del negocio").fill("Peluquería Ana");
   await ana.getByRole("button", { name: "Crear", exact: true }).click();
-  await expect(ana.getByText("añade el chat a tu web")).toBeVisible();
+  await expect(ana.getByText("0 de 4 hechos")).toBeVisible();
+  await expect(
+    ana.getByRole("link", { name: "Activa el chat y pégalo en tu web" }),
+  ).toBeVisible();
 
   await nav(ana, "Ajustes").click();
   await ana.getByRole("button", { name: "Activar el chat" }).click();
@@ -42,8 +47,8 @@ test("a customer writes from the chat, the owner sees it live and replies", asyn
     .getByLabel("Dirección de tu web")
     .fill("https://peluqueria-ana.es/");
   await ana
+    .getByRole("region", { name: "Chat para tu web" })
     .getByRole("button", { name: "Añadir", exact: true })
-    .first()
     .click();
   await expect(
     ana.getByText("https://peluqueria-ana.es", { exact: true }),
@@ -98,4 +103,23 @@ test("a customer writes from the chat, the owner sees it live and replies", asyn
   await expect(
     lucia.getByText("¿Tenéis hueco el jueves por la tarde?"),
   ).toBeVisible();
+});
+
+test("the getting-started guide goes away once the business is set up", async ({
+  browser,
+}) => {
+  const page = await newOwner(browser, "Peluquería Ana");
+  await page
+    .getByRole("link", {
+      name: "Añade lo que ofreces, con su duración y su precio",
+    })
+    .click();
+  await expect(page.getByRole("heading", { name: "Servicios" })).toBeVisible();
+
+  await setUpSalon(page);
+  await nav(page, "Bandeja").click();
+
+  await expect(page.getByRole("heading", { name: "Bandeja" })).toBeVisible();
+  await expect(page.getByText("Para empezar")).toBeHidden();
+  await expectNoAccessibilityViolations(page);
 });

@@ -7,8 +7,10 @@ import { useState } from "react";
 import { Button, Notice } from "@/components/ui";
 import { useInboxEvents } from "@/lib/api/live";
 import { explain } from "@/lib/api/messages";
-import { useThreads, useWidget, type InboxFilter } from "@/lib/api/queries";
+import { useTenant, useThreads, type InboxFilter } from "@/lib/api/queries";
 import { relativeTime } from "@/lib/format";
+
+import { GettingStarted } from "./getting-started";
 
 const FILTERS: { value: InboxFilter; label: string }[] = [
   { value: "needs_reply", label: "Por responder" },
@@ -20,7 +22,7 @@ export default function InboxPage() {
   const { tenantId } = useParams<{ tenantId: string }>();
   const [filter, setFilter] = useState<InboxFilter>("needs_reply");
   const threads = useThreads(tenantId, filter);
-  const widget = useWidget(tenantId);
+  const tenant = useTenant(tenantId);
   useInboxEvents(tenantId);
 
   const items = threads.data?.pages.flatMap((page) => page.threads) ?? [];
@@ -29,15 +31,10 @@ export default function InboxPage() {
     <>
       <h1 className="text-2xl font-semibold tracking-tight">Bandeja</h1>
 
-      {widget.isSuccess && widget.data === null && (
-        <Notice>
-          Para recibir mensajes, añade el chat a tu web desde{" "}
-          <Link href={`/app/${tenantId}/ajustes#chat`} className="underline">
-            Ajustes
-          </Link>
-          .
-        </Notice>
-      )}
+      <GettingStarted
+        tenantId={tenantId}
+        isOwner={tenant.data?.role === "owner"}
+      />
 
       <div role="tablist" aria-label="Conversaciones" className="flex gap-2">
         {FILTERS.map((f) => (

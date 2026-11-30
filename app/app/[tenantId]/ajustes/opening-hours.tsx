@@ -112,6 +112,14 @@ function WeekEditor({
     );
   }
 
+  function copyToNextDay(day: number) {
+    change(
+      draft.map((intervals, d) =>
+        d === day + 1 ? [...draft[day]!] : intervals,
+      ),
+    );
+  }
+
   function submit() {
     save.mutate(toIntervals(draft));
   }
@@ -166,17 +174,28 @@ function WeekEditor({
                   )}
                 </div>
               ))}
-              {isOwner && draft[day]!.length < 4 && (
-                <div>
-                  <button
-                    type="button"
-                    onClick={() => add(day)}
-                    className="min-h-11 text-sm underline"
-                  >
-                    {draft[day]!.length === 0
-                      ? "Abrir este día"
-                      : "Añadir otro tramo"}
-                  </button>
+              {isOwner && (
+                <div className="flex flex-wrap gap-x-4">
+                  {draft[day]!.length < 4 && (
+                    <button
+                      type="button"
+                      onClick={() => add(day)}
+                      className="min-h-11 text-sm underline"
+                    >
+                      {draft[day]!.length === 0
+                        ? "Abrir este día"
+                        : "Añadir otro tramo"}
+                    </button>
+                  )}
+                  {draft[day]!.length > 0 && day < WEEKDAYS.length - 1 && (
+                    <button
+                      type="button"
+                      onClick={() => copyToNextDay(day)}
+                      className="min-h-11 text-sm underline"
+                    >
+                      Copiar al {WEEKDAYS[day + 1]!.toLowerCase()}
+                    </button>
+                  )}
                 </div>
               )}
             </div>

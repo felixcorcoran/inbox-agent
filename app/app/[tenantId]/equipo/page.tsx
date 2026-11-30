@@ -51,6 +51,8 @@ function Members({
   const changeRole = useChangeRole(tenantId);
   const remove = useRemoveMember(tenantId);
   const failed = changeRole.error ?? remove.error;
+  const owners =
+    members.data?.filter((member) => member.role === "owner").length ?? 0;
 
   async function removeMember(member: Member) {
     const leaving = member.user_id === me.data?.id;
@@ -72,6 +74,8 @@ function Members({
       <ul className="flex flex-col divide-y divide-line rounded-lg border border-line">
         {members.data?.map((member) => {
           const isMe = member.user_id === me.data?.id;
+          // The API refuses to leave a business without an owner (last-owner).
+          const lastOwner = member.role === "owner" && owners === 1;
           return (
             <li
               key={member.user_id}
@@ -86,7 +90,7 @@ function Members({
                   {member.email}
                 </span>
               </div>
-              {isOwner ? (
+              {isOwner && !lastOwner ? (
                 <label className="flex items-center gap-2 text-sm">
                   <span className="sr-only">Rol de {member.display_name}</span>
                   <select
@@ -109,13 +113,13 @@ function Members({
                   {roleLabel[member.role]}
                 </span>
               )}
-              {(isOwner || isMe) && (
+              {(isOwner || isMe) && !lastOwner && (
                 <Button
                   variant="danger"
                   disabled={remove.isPending}
                   onClick={() => removeMember(member)}
                 >
-                  {isMe ? "Salir" : "Quitar"}
+                  {isMe ? "Dejar el negocio" : "Quitar"}
                 </Button>
               )}
             </li>

@@ -26,7 +26,7 @@ test("a visitor tries the whole product from the home page, without signing up",
     .fill("¿Cuánto cuesta un corte y tenéis hueco?");
   await chat.getByRole("button", { name: "Enviar" }).click();
   await expect(chat.getByText("Te responderán aquí")).toBeVisible();
-  await page.getByRole("button", { name: "Cerrar" }).click();
+  await page.getByRole("button", { name: "Cerrar", exact: true }).click();
 
   // The assistant's draft shows up; approving sends it and books.
   await expect(page.getByText("Respuesta lista")).toBeVisible({
