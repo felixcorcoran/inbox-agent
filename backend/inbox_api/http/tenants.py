@@ -5,10 +5,11 @@ import unicodedata
 import uuid
 from datetime import datetime
 from typing import Annotated
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import APIRouter, Path, Response, status
 from psycopg import errors as pg
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import AfterValidator, BaseModel, Field, StringConstraints
 from sqlalchemy import Connection, text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 
@@ -30,6 +31,7 @@ class TenantSummary(BaseModel):
     id: uuid.UUID
     name: str
     slug: str
+    timezone: str
     role: Role
 
 
@@ -44,8 +46,19 @@ class TenantCreate(BaseModel):
     name: Name
 
 
+def known_timezone(name: str) -> str:
+    try:
+        ZoneInfo(name)
+    except (ZoneInfoNotFoundError, ValueError) as exc:
+        raise ValueError(f"unknown time zone: {name}") from exc
+    return name
+
+
 class TenantUpdate(BaseModel):
-    name: Name
+    name: Name | None = None
+    timezone: Annotated[str, AfterValidator(known_timezone)] | None = Field(
+        default=None, description="IANA name, e.g. Europe/Madrid or Atlantic/Canary"
+    )
 
 
 class MemberOut(BaseModel):
@@ -113,7 +126,7 @@ def raised_by_database(exc: DBAPIError) -> str | None:
 def tenant_summary(db: Connection, tenant_id: uuid.UUID, user_id: str) -> TenantSummary:
     row = db.execute(
         text(
-            "select t.id, t.name, t.slug, m.role from tenants t"
+            "select t.id, t.name, t.slug, t.timezone, m.role from tenants t"
             " join memberships m on m.tenant_id = t.id and m.user_id = :u"
             " where t.id = :t"
         ),
@@ -129,7 +142,7 @@ def tenant_summary(db: Connection, tenant_id: uuid.UUID, user_id: str) -> Tenant
 def me(user: CurrentUser, db: UserDb) -> Me:
     rows = db.execute(
         text(
-            "select t.id, t.name, t.slug, m.role from memberships m"
+            "select t.id, t.name, t.slug, t.timezone, m.role from memberships m"
             " join tenants t on t.id = m.tenant_id"
             " where m.user_id = app_user_id() order by t.name, t.id"
         )
@@ -185,8 +198,11 @@ def get_tenant(member: CurrentMember, db: UserDb) -> TenantSummary:
 def update_tenant(body: TenantUpdate, member: CurrentMember, db: UserDb) -> TenantSummary:
     member.require_owner()
     db.execute(
-        text("update tenants set name = :name where id = :t"),
-        {"name": body.name, "t": member.tenant_id},
+        text(
+            "update tenants set name = coalesce(:name, name),"
+            " timezone = coalesce(:tz, timezone) where id = :t"
+        ),
+        {"name": body.name, "tz": body.timezone, "t": member.tenant_id},
     )
     return tenant_summary(db, member.tenant_id, member.user.id)
 

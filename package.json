@@ -10,7 +10,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "api:types": "uv run python backend/export_openapi.py > lib/api/openapi.json && openapi-typescript lib/api/openapi.json -o lib/api/schema.d.ts"
+    "api:types": "uv run python backend/export_openapi.py > lib/api/openapi.json && openapi-typescript lib/api/openapi.json --default-non-nullable false -o lib/api/schema.d.ts"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.4",

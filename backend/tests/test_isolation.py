@@ -18,7 +18,14 @@ AsUser = Callable[[str], Api]
 
 # Every table holding a business's data. A new one must be added here: the
 # last test fails if a table with tenant_id is missing RLS.
-TENANT_TABLES = {"memberships": "tenant_id", "invitations": "tenant_id", "tenants": "id"}
+TENANT_TABLES = {
+    "tenants": "id",
+    "memberships": "tenant_id",
+    "invitations": "tenant_id",
+    "services": "tenant_id",
+    "resources": "tenant_id",
+    "opening_hours": "tenant_id",
+}
 
 
 @pytest.fixture
@@ -28,6 +35,14 @@ def two_businesses(as_user: AsUser) -> tuple[str, str]:
     ana.invite(tenant_a)
     tenant_b = bea.create_tenant("Uñas Bea")
     bea.invite(tenant_b)
+    for api, tenant in ((ana, tenant_a), (bea, tenant_b)):
+        api.post(f"/tenants/{tenant}/services", {"name": "Corte", "duration_minutes": 30})
+        api.post(f"/tenants/{tenant}/resources", {"name": "Silla"})
+        api.client.put(
+            f"/api/v1/tenants/{tenant}/opening-hours",
+            json={"intervals": [{"weekday": 1, "opens": "10:00", "closes": "14:00"}]},
+            headers=api.headers,
+        )
     return tenant_a, tenant_b
 
 
@@ -44,6 +59,16 @@ def two_businesses(as_user: AsUser) -> tuple[str, str]:
         ("delete", "/members/ana", None),
         ("get", "/invitations", None),
         ("post", "/invitations", {"role": "owner"}),
+        ("get", "/services", None),
+        ("post", "/services", {"name": "x", "duration_minutes": 30}),
+        ("get", "/resources", None),
+        ("post", "/resources", {"name": "x"}),
+        ("get", "/opening-hours", None),
+        (
+            "get",
+            "/availability?service_id=00000000-0000-0000-0000-000000000000&from=2030-01-07",
+            None,
+        ),
     ],
 )
 def test_outsiders_get_404_on_every_business_route(
@@ -107,6 +132,9 @@ def test_rls_hides_other_tenants_rows(
         "update memberships set role = 'staff' where tenant_id = :a",
         "delete from memberships where tenant_id = :a",
         "update invitations set revoked_at = now() where tenant_id = :a",
+        "update services set active = false where tenant_id = :a",
+        "update resources set active = false where tenant_id = :a",
+        "delete from opening_hours where tenant_id = :a",
     ],
 )
 def test_rls_blocks_changes_to_other_tenants_rows(

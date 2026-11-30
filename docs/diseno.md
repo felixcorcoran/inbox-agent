@@ -418,7 +418,7 @@ Notas:
 | `POST /drafts/{id}/approve` | miembro | `Idempotency-Key`, `{body?, expected_version}` |
 | `POST /drafts/{id}/reject` | miembro | `{reason}` |
 | `GET /agent-runs/{id}` | miembro | Panel «¿Por qué?» |
-| `GET /availability?service_id=&from=&to=` | miembro | Como mucho 14 días por llamada |
+| `GET /availability?service_id=&from=&days=` | miembro | `from` es un día en la zona del negocio; como mucho 14 días por llamada ([decisión 0015](decisiones/0015-disponibilidad-en-hora-local-cuentas-en-utc.md)) |
 | `GET/POST/PATCH /services`, `/resources`, `/opening-hours` | dueño | |
 | `GET/POST/DELETE /knowledge/documents` | dueño | |
 | `POST /members:invite`, `DELETE /members/{user_id}` | dueño | No se puede quitar al último dueño |
@@ -474,7 +474,7 @@ Si se acaba un cupo, la ejecución se guarda con `outcome = 'quota_exhausted'`, 
 |---|---|---|
 | M0 ✅ | Esqueleto | Next.js y FastAPI desplegados en un proyecto de Vercel; Neon conectado; `/healthz` en verde; CI con lint, tipos y pruebas. Respondido S2; S1 se resuelve al montar la cola (M3) y S3 al empezar el agente (M4) |
 | M1 ✅ | Negocios y acceso | Registrarse, crear un negocio, invitar al equipo (por enlace; el email de invitación llega con la cola en M3); pruebas de aislamiento RLS en verde, también con un usuario de base de datos como el de Neon; prueba de punta a punta con Playwright |
-| M2 | Datos del negocio y disponibilidad | Servicios, recursos y horario; endpoint de disponibilidad con sus pruebas unitarias |
+| M2 ✅ | Datos del negocio y disponibilidad | Servicios, recursos y horario (con zona horaria); endpoint y página de disponibilidad, con pruebas unitarias de horarios partidos, cambios de hora y Canarias |
 | M3 | Chat y bandeja sin IA | El cliente escribe, el dueño responde a mano, bandeja con SSE |
 | M4 | Agente | Conocimiento con embeddings, herramientas, borradores, aprobar con cita, panel «¿Por qué?», evaluaciones en CI |
 | M5 | Demo y acabado | Negocios de prueba en `/demo`, límites, página de uso, flujo de Stripe en prueba, README con vídeo |

@@ -121,3 +121,167 @@ export function useRemoveMember(id: string) {
     },
   });
 }
+
+// ------------------------------------------------------------ the catalog
+
+export type Service = Schemas["ServiceOut"];
+export type Resource = Schemas["ResourceOut"];
+export type Interval = Schemas["Interval"];
+export type Slot = Schemas["SlotOut"];
+
+export const catalogKeys = {
+  services: (id: string) => ["tenant", id, "services"] as const,
+  resources: (id: string) => ["tenant", id, "resources"] as const,
+  hours: (id: string) => ["tenant", id, "opening-hours"] as const,
+  availability: (id: string, service: string, from: string, days: number) =>
+    ["tenant", id, "availability", service, from, days] as const,
+};
+
+export function useServices(id: string) {
+  return useQuery({
+    queryKey: catalogKeys.services(id),
+    queryFn: () =>
+      call(api.GET("/api/v1/tenants/{tenant_id}/services", tenantPath(id))),
+  });
+}
+
+export function useResources(id: string) {
+  return useQuery({
+    queryKey: catalogKeys.resources(id),
+    queryFn: () =>
+      call(api.GET("/api/v1/tenants/{tenant_id}/resources", tenantPath(id))),
+  });
+}
+
+export function useOpeningHours(id: string) {
+  return useQuery({
+    queryKey: catalogKeys.hours(id),
+    queryFn: () =>
+      call(
+        api.GET("/api/v1/tenants/{tenant_id}/opening-hours", tenantPath(id)),
+      ),
+  });
+}
+
+export function useAvailability(
+  id: string,
+  service: string | null,
+  from: string,
+  days: number,
+) {
+  return useQuery({
+    queryKey: catalogKeys.availability(id, service ?? "", from, days),
+    enabled: Boolean(service),
+    queryFn: () =>
+      call(
+        api.GET("/api/v1/tenants/{tenant_id}/availability", {
+          params: {
+            path: { tenant_id: id },
+            query: { service_id: service!, from, days },
+          },
+        }),
+      ),
+  });
+}
+
+/** After any catalog change, availability is stale too. */
+function useInvalidateCatalog(id: string) {
+  const queryClient = useQueryClient();
+  return (key: readonly unknown[]) => {
+    queryClient.invalidateQueries({ queryKey: key });
+    queryClient.invalidateQueries({ queryKey: ["tenant", id, "availability"] });
+  };
+}
+
+export function useCreateService(id: string) {
+  const invalidate = useInvalidateCatalog(id);
+  return useMutation({
+    mutationFn: (body: Schemas["ServiceCreate"]) =>
+      call(
+        api.POST("/api/v1/tenants/{tenant_id}/services", {
+          ...tenantPath(id),
+          body,
+        }),
+      ),
+    onSuccess: () => invalidate(catalogKeys.services(id)),
+  });
+}
+
+export function useUpdateService(id: string) {
+  const invalidate = useInvalidateCatalog(id);
+  return useMutation({
+    mutationFn: ({
+      service_id,
+      ...body
+    }: Schemas["ServiceUpdate"] & { service_id: string }) =>
+      call(
+        api.PATCH("/api/v1/tenants/{tenant_id}/services/{service_id}", {
+          params: { path: { tenant_id: id, service_id } },
+          body,
+        }),
+      ),
+    onSuccess: () => invalidate(catalogKeys.services(id)),
+  });
+}
+
+export function useCreateResource(id: string) {
+  const invalidate = useInvalidateCatalog(id);
+  return useMutation({
+    mutationFn: (name: string) =>
+      call(
+        api.POST("/api/v1/tenants/{tenant_id}/resources", {
+          ...tenantPath(id),
+          body: { name },
+        }),
+      ),
+    onSuccess: () => invalidate(catalogKeys.resources(id)),
+  });
+}
+
+export function useUpdateResource(id: string) {
+  const invalidate = useInvalidateCatalog(id);
+  return useMutation({
+    mutationFn: ({
+      resource_id,
+      ...body
+    }: Schemas["ResourceUpdate"] & { resource_id: string }) =>
+      call(
+        api.PATCH("/api/v1/tenants/{tenant_id}/resources/{resource_id}", {
+          params: { path: { tenant_id: id, resource_id } },
+          body,
+        }),
+      ),
+    onSuccess: () => invalidate(catalogKeys.resources(id)),
+  });
+}
+
+export function useSaveOpeningHours(id: string) {
+  const invalidate = useInvalidateCatalog(id);
+  return useMutation({
+    mutationFn: (intervals: Interval[]) =>
+      call(
+        api.PUT("/api/v1/tenants/{tenant_id}/opening-hours", {
+          ...tenantPath(id),
+          body: { intervals },
+        }),
+      ),
+    onSuccess: () => invalidate(catalogKeys.hours(id)),
+  });
+}
+
+export function useUpdateTenant(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: Schemas["TenantUpdate"]) =>
+      call(
+        api.PATCH("/api/v1/tenants/{tenant_id}", { ...tenantPath(id), body }),
+      ),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: keys.tenant(id) });
+      queryClient.invalidateQueries({ queryKey: keys.me });
+      queryClient.invalidateQueries({
+        queryKey: ["tenant", id, "availability"],
+      });
+    },
+  });
+}

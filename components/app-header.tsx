@@ -8,7 +8,15 @@ import type { ReactNode } from "react";
 import { forgetApiToken } from "@/lib/api/client";
 import { authClient } from "@/lib/auth-client";
 
-export function AppHeader({ children }: { children?: ReactNode }) {
+export function AppHeader({
+  title,
+  children,
+}: {
+  /** The business being viewed, next to the logo. */
+  title?: string;
+  /** Links for the business, on their own row. */
+  children?: ReactNode;
+}) {
   const router = useRouter();
   const queryClient = useQueryClient();
 
@@ -21,24 +29,35 @@ export function AppHeader({ children }: { children?: ReactNode }) {
 
   return (
     <header className="border-b border-line">
-      <div className="mx-auto flex w-full max-w-3xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-        <Link href="/app" className="font-semibold">
+      <div className="mx-auto flex w-full max-w-3xl items-center gap-3 px-4 pt-3 pb-1">
+        <Link href="/app" className="shrink-0 font-semibold">
           inbox-agent
         </Link>
-        <nav
-          aria-label="Negocio"
-          className="flex flex-1 flex-wrap gap-4 text-sm"
-        >
-          {children}
-        </nav>
+        {title && (
+          <>
+            <span aria-hidden className="text-muted">
+              /
+            </span>
+            <span className="min-w-0 flex-1 truncate font-medium">{title}</span>
+          </>
+        )}
         <button
           type="button"
           onClick={signOut}
-          className="min-h-11 text-sm underline"
+          className="ml-auto min-h-11 shrink-0 text-sm underline"
         >
           Salir
         </button>
       </div>
+      {children && (
+        <nav
+          aria-label="Negocio"
+          // One row that scrolls sideways on narrow screens instead of wrapping.
+          className="mx-auto flex w-full max-w-3xl gap-5 overflow-x-auto px-4 text-sm whitespace-nowrap"
+        >
+          {children}
+        </nav>
+      )}
     </header>
   );
 }

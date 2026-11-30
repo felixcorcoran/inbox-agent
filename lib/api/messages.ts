@@ -15,6 +15,12 @@ const messages: Record<string, string> = {
   "invitation-used": "Esta invitación ya se ha usado.",
   "invitation-expired": "Esta invitación ha caducado. Pide otra.",
   "already-a-member": "Ya formas parte de este equipo.",
+  "name-taken": "Ya hay otro con ese nombre.",
+  "service-not-found": "Este servicio no existe o está archivado.",
+  "resource-not-found": "Esta persona o puesto ya no existe.",
+  "invalid-opening-hours":
+    "Revisa el horario: hay tramos que se solapan o que cierran antes de abrir.",
+  "validation-error": "Revisa los datos: hay alguno que no es válido.",
 };
 
 export function explain(error: unknown): string {

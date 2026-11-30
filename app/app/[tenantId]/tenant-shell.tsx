@@ -16,21 +16,22 @@ export function TenantShell({ children }: { children: ReactNode }) {
 
   const links = [
     { href: `/app/${tenantId}`, label: "Bandeja" },
+    { href: `/app/${tenantId}/disponibilidad`, label: "Disponibilidad" },
+    { href: `/app/${tenantId}/ajustes`, label: "Ajustes" },
     { href: `/app/${tenantId}/equipo`, label: "Equipo" },
   ];
 
   return (
     <>
-      <AppHeader>
+      <AppHeader title={tenant.data?.name}>
         {tenant.data && (
           <>
-            <span className="font-medium">{tenant.data.name}</span>
             {links.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
                 aria-current={pathname === link.href ? "page" : undefined}
-                className="underline-offset-4 aria-[current=page]:underline"
+                className="flex min-h-11 items-center border-b-2 border-transparent aria-[current=page]:border-foreground aria-[current=page]:font-medium"
               >
                 {link.label}
               </Link>
