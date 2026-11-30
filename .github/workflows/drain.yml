@@ -29,7 +29,13 @@ jobs:
             echo "::notice::Set the APP_URL variable and INTERNAL_TOKEN secret in the 'production' environment to enable this."
             exit 0
           fi
-          curl --fail-with-body --silent --show-error --max-time 60 \
-            -X POST "$APP_URL/api/v1/internal/jobs:drain" \
-            -H "Authorization: Bearer $INTERNAL_TOKEN"
-          echo
+          # A trailing slash would make "//api", which Vercel answers with a redirect.
+          url="${APP_URL%/}/api/v1/internal/jobs:drain"
+          status=$(curl --silent --show-error --max-time 60 -o response.json -w '%{http_code}' \
+            -X POST "$url" -H "Authorization: Bearer $INTERNAL_TOKEN")
+          cat response.json; echo
+          # Anything but 200 (a redirect, a 401, a 404) means nothing was drained.
+          if [ "$status" != "200" ]; then
+            echo "::error::The drain endpoint answered $status."
+            exit 1
+          fi

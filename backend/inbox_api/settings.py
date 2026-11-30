@@ -61,6 +61,12 @@ class Settings(BaseSettings):
     def agent_configured(self) -> bool:
         return bool(self.llm_api_key) or self.llm_fake
 
+    @field_validator("app_url")
+    @classmethod
+    def without_trailing_slash(cls, value: str) -> str:
+        """Links are built as f"{app_url}/app/...": a trailing slash would double it."""
+        return value.rstrip("/")
+
     @field_validator("database_url")
     @classmethod
     def use_psycopg_driver(cls, value: str) -> str:

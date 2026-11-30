@@ -127,3 +127,12 @@ def test_headings_start_new_blocks() -> None:
         "# Precios\nCorte 18 €",
         "# Aparcamiento\nEn la plaza.",
     ]
+
+
+def test_the_app_url_loses_its_trailing_slash(monkeypatch: pytest.MonkeyPatch) -> None:
+    from inbox_api.settings import Settings
+
+    monkeypatch.setenv("BETTER_AUTH_URL", "https://inbox-agent.example/")
+    monkeypatch.setenv("DATABASE_URL", "postgresql://x@localhost/x")
+
+    assert Settings().app_url == "https://inbox-agent.example"  # type: ignore[call-arg]
