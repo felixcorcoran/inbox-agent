@@ -4,7 +4,7 @@
 
 Una recepción con IA para pequeños negocios. Los clientes escriben desde un chat en la web del negocio. Un agente prepara la respuesta con los datos del propio negocio (servicios, precios, horario, disponibilidad, preguntas frecuentes) y propone acciones, como una cita. **Nada llega al cliente, ni se reserva nada, hasta que una persona lo aprueba.**
 
-Estado: esqueleto (hito M0). Next.js y FastAPI funcionan juntos y la API comprueba la base de datos; aún no hay funciones del producto.
+Estado: hitos M0 a M3 hechos: cuentas y equipos, servicios y disponibilidad, y el chat para la web con su bandeja (aún sin IA). El agente llega en M4.
 
 - [Diseño](docs/diseno.md): alcance, arquitectura, flujos, modelo de datos, API, agente, seguridad, límites, pruebas e hitos
 - [Decisiones de arquitectura](docs/decisiones/README.md)
@@ -67,5 +67,8 @@ npm run api:types            # tras cambiar la API: regenera lib/api y haz commi
 | `BETTER_AUTH_URL` | Vercel, local | URL pública de la web (`http://localhost:3000` en local) |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Vercel | Envío de emails. Sin ellas, se escriben en la consola |
 | `NEON_DATABASE_URL` | GitHub, entorno `production` | La usa el flujo *Migrate production database* para aplicar las migraciones |
+| `INTERNAL_TOKEN` | Vercel y GitHub (secreto del entorno `production`) | El mismo valor en los dos: protege el endpoint con el que el flujo *Drain job queue* vacía la cola cada 10 minutos |
+| `APP_URL` | GitHub, variable del entorno `production` | Dirección pública de la web (la de `BETTER_AUTH_URL`), para ese mismo flujo |
+| `IP_HASH_SECRET` | Vercel (opcional) | Clave para guardar las IP solo como hash en los límites de uso. Si falta, se usa `BETTER_AUTH_SECRET` |
 
 Las pruebas de la API usan una base de datos real: `DATABASE_URL` tiene que apuntar a una base de datos vacía que se pueda borrar.

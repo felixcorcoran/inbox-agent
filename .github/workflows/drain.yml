@@ -1,0 +1,35 @@
+name: Drain job queue
+
+# The backstop of the job queue (decisión 0009). Jobs are normally sent
+# right after the request that queued them; this catches any that were not,
+# for example if a function was stopped before finishing.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: drain-job-queue
+  cancel-in-progress: false
+
+jobs:
+  drain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    environment: production
+    steps:
+      - name: POST /api/v1/internal/jobs:drain
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+          INTERNAL_TOKEN: ${{ secrets.INTERNAL_TOKEN }}
+        run: |
+          if [ -z "$APP_URL" ] || [ -z "$INTERNAL_TOKEN" ]; then
+            echo "::notice::Set the APP_URL variable and INTERNAL_TOKEN secret in the 'production' environment to enable this."
+            exit 0
+          fi
+          curl --fail-with-body --silent --show-error --max-time 60 \
+            -X POST "$APP_URL/api/v1/internal/jobs:drain" \
+            -H "Authorization: Bearer $INTERNAL_TOKEN"
+          echo
