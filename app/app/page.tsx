@@ -7,6 +7,7 @@ import { useState, type FormEvent } from "react";
 import { AppHeader } from "@/components/app-header";
 import { Button, Notice, TextField } from "@/components/ui";
 import { useCreateTenant, useMe } from "@/lib/api/queries";
+import { authClient } from "@/lib/auth-client";
 
 const roleLabel = { owner: "Dueño", staff: "Equipo" } as const;
 
@@ -24,8 +25,13 @@ export default function BusinessesPage() {
     router.push(`/app/${tenant.id}`);
   }
 
+  const session = authClient.useSession();
+  const anonymous = Boolean(
+    (session.data?.user as { isAnonymous?: boolean } | undefined)?.isAnonymous,
+  );
   const tenants = me.data?.tenants ?? [];
-  const showForm = creating || (me.isSuccess && tenants.length === 0);
+  const showForm =
+    !anonymous && (creating || (me.isSuccess && tenants.length === 0));
 
   return (
     <>
@@ -58,6 +64,16 @@ export default function BusinessesPage() {
               </li>
             ))}
           </ul>
+        )}
+
+        {anonymous && (
+          <Notice>
+            Estás probando la demo.{" "}
+            <Link href="/registro" className="underline">
+              Crea una cuenta
+            </Link>{" "}
+            para tener tu propio negocio.
+          </Notice>
         )}
 
         {showForm ? (
@@ -95,7 +111,8 @@ export default function BusinessesPage() {
             </div>
           </form>
         ) : (
-          me.isSuccess && (
+          me.isSuccess &&
+          !anonymous && (
             <div>
               <Button variant="secondary" onClick={() => setCreating(true)}>
                 Crear otro negocio

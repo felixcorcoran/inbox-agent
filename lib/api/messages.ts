@@ -37,6 +37,8 @@ const messages: Record<string, string> = {
   "document-duplicate": "Ya hay una nota con este mismo texto.",
   "document-not-found": "Esta nota ya no existe.",
   "booking-not-found": "Esta cita ya no está confirmada.",
+  "account-required":
+    "Para esto necesitas una cuenta. Créala gratis desde la portada.",
 };
 
 export function explain(error: unknown): string {

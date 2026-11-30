@@ -4,7 +4,7 @@
 
 Una recepción con IA para pequeños negocios. Los clientes escriben desde un chat en la web del negocio. Un agente prepara la respuesta con los datos del propio negocio (servicios, precios, horario, disponibilidad, preguntas frecuentes) y propone acciones, como una cita. **Nada llega al cliente, ni se reserva nada, hasta que una persona lo aprueba.**
 
-Estado: hitos M0 a M4 hechos: cuentas y equipos, servicios y disponibilidad, el chat para la web con su bandeja, y el asistente que prepara respuestas y propone citas para que una persona las apruebe. Falta M5: la demo pública.
+Estado: hitos M0 a M4 hechos: cuentas y equipos, servicios y disponibilidad, el chat para la web con su bandeja, y el asistente que prepara respuestas y propone citas para que una persona las apruebe. La demo pública ya funciona: cualquiera puede probarlo sin registrarse desde la portada.
 
 - [Diseño](docs/diseno.md): alcance, arquitectura, flujos, modelo de datos, API, agente, seguridad, límites, pruebas e hitos
 - [Decisiones de arquitectura](docs/decisiones/README.md)

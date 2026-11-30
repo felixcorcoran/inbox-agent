@@ -2,6 +2,8 @@
 
 Estado: Aceptada. Fecha: 29/11/2026.
 
+> Nota de implementación (30/11/2026): la plantilla vive en el código (`backend/inbox_api/demo.py`), no en la base de datos, y las dos notas de cada demo se procesan al crearla: una sola llamada de embeddings por visitante. Es más sencillo que mantener una plantilla con embeddings guardados, y el coste es mínimo. Las demos tienen su propio límite de 20 respuestas al día, y el visitante entra con un usuario anónimo de Better Auth que no puede crear negocios reales ni unirse a equipos.
+
 ## Contexto
 
 Quien hace la selección y los posibles clientes tienen que poder probar el producto en 30 segundos sin registrarse. Un único negocio de demo compartido enseñaría a cada visitante lo que escribieron los demás (a veces ofensivo, a veces personal). Y los cupos gratuitos ([0002](0002-coste-cero-sin-tarjeta.md)) tienen que aguantar a un visitante que automatice el chat.

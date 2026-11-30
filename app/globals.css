@@ -43,3 +43,10 @@ body {
   outline: 2px solid var(--foreground);
   outline-offset: 2px;
 }
+
+/* The demo's customer chat panel is 380px wide plus a 16px gap (components/demo-bar.tsx). */
+@media (min-width: 64rem) {
+  body.demo-chat-open {
+    padding-right: 412px;
+  }
+}

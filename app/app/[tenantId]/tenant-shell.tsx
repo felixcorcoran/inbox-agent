@@ -5,6 +5,7 @@ import { useParams, usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { AppHeader } from "@/components/app-header";
+import { DemoBar } from "@/components/demo-bar";
 import { Notice } from "@/components/ui";
 import { ApiProblem } from "@/lib/api/client";
 import { useTenant } from "@/lib/api/queries";
@@ -19,6 +20,7 @@ export function TenantShell({ children }: { children: ReactNode }) {
     { href: `/app/${tenantId}/agenda`, label: "Agenda" },
     { href: `/app/${tenantId}/disponibilidad`, label: "Disponibilidad" },
     { href: `/app/${tenantId}/ajustes`, label: "Ajustes" },
+    { href: `/app/${tenantId}/uso`, label: "Uso" },
     { href: `/app/${tenantId}/equipo`, label: "Equipo" },
   ];
 
@@ -40,6 +42,9 @@ export function TenantShell({ children }: { children: ReactNode }) {
           </>
         )}
       </AppHeader>
+      {tenant.data?.is_demo && (
+        <DemoBar tenantId={tenantId} expiresAt={tenant.data.expires_at} />
+      )}
       <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8">
         {tenant.isPending && <p className="text-muted">Cargando…</p>}
         {tenant.isError && (
