@@ -40,7 +40,9 @@ class Settings(BaseSettings):
         default=None, validation_alias=AliasChoices("LLM_API_KEY", "GEMINI_API_KEY")
     )
     llm_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai"
-    llm_models: list[str] = ["gemini-flash-lite-latest", "gemini-3.5-flash-lite"]
+    # Pinned versions, not "-latest" aliases: an alias can point at the same model
+    # as the next entry, which shares its rate limits and defeats the fallback.
+    llm_models: list[str] = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.5-flash"]
     embedding_model: str = "gemini-embedding-001"
 
     # Chat limits (decisión 0012). Configurable so they can follow abuse or quotas.

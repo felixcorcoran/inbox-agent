@@ -104,3 +104,42 @@ def test_embeddings_without_an_index_keep_input_order() -> None:
         return httpx.Response(200, json={"data": [{"embedding": [1.0]}, {"embedding": [2.0]}]})
 
     assert provider(handle).embed(["a", "b"]) == [[1.0], [2.0]]
+
+
+def test_a_per_minute_limit_moves_on_to_the_next_model() -> None:
+    asked: list[str] = []
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        model = json.loads(request.content)["model"]
+        asked.append(model)
+        if model == "first":
+            return httpx.Response(
+                429,
+                json=[{"error": {"code": 429, "details": [{"violations": [
+                    {"quotaId": "GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}
+                ]}, {"retryDelay": "25s"}]}}],
+            )  # fmt: skip
+        return answer({"content": "ok"})
+
+    assert provider(handle).complete([], []).model == "second"
+    assert asked == ["first", "second"]
+
+
+def test_when_every_model_is_rate_limited_the_run_is_retried_not_stopped() -> None:
+    def handle(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(429, json=[{"error": {"details": [{"retryDelay": "10s"}]}}])
+
+    with pytest.raises(ModelUnavailable):
+        provider(handle).complete([], [])
+
+
+def test_a_daily_quota_stops_for_the_day() -> None:
+    def handle(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            429, json=[{"error": {"details": [{"violations": [
+                {"quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier"}
+            ]}]}}],
+        )  # fmt: skip
+
+    with pytest.raises(QuotaExhausted):
+        provider(handle).complete([], [])

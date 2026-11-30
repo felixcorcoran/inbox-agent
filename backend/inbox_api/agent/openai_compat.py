@@ -26,6 +26,13 @@ TIMEOUT = httpx.Timeout(25.0, connect=5.0)
 
 
 class OpenAICompatible:
+    """Chat with tools and embeddings over an OpenAI-compatible API.
+
+    Errors map to the port's two kinds: ModelUnavailable (overloaded, per-minute
+    limits on every model, network) is retried later; QuotaExhausted (a daily
+    quota) stops the assistant until the next day.
+    """
+
     def __init__(
         self,
         *,
@@ -63,6 +70,11 @@ class OpenAICompatible:
                 problems.append(f"{model}: {type(exc).__name__}")
                 continue
             if response.status_code == 429:
+                if _per_minute(response):
+                    # Free tiers limit requests per minute and per model: the next
+                    # model has its own allowance, and this one is back in seconds.
+                    problems.append(f"{model}: per-minute limit")
+                    continue
                 raise QuotaExhausted(f"{model}: {_error_text(response)}")
             if response.status_code >= 500 or response.status_code == 404:
                 # Overloaded, or retired for new keys: the next model may work.
@@ -99,6 +111,18 @@ class OpenAICompatible:
 
 def _error_text(response: httpx.Response) -> str:
     return response.text[:300]
+
+
+def _per_minute(response: httpx.Response) -> bool:
+    """Whether a 429 is a per-minute rate limit (wait) rather than a daily quota (stop).
+
+    Gemini names the exhausted quota, e.g. GenerateRequestsPerMinutePerProjectPerModel.
+    Without a name, a short retry delay also means per-minute.
+    """
+    text = response.text
+    if "PerDay" in text:
+        return False
+    return "PerMinute" in text or "retryDelay" in text
 
 
 def _parse_turn(body: Any, model: str) -> AssistantTurn:

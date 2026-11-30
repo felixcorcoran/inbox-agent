@@ -44,7 +44,7 @@ ignore = ["S101"]
 strict = true
 mypy_path = "backend"
 explicit_package_bases = true
-files = ["backend/inbox_api", "api"]
+files = ["backend/inbox_api", "backend/evals", "api"]
 
 [tool.ruff.lint.per-file-ignores]
 # SQL kept as written (Better Auth's tables are pasted from its CLI output).
