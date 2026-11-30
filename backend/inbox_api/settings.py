@@ -1,6 +1,6 @@
 from functools import lru_cache
 
-from pydantic import Field, field_validator
+from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -11,6 +11,28 @@ class Settings(BaseSettings):
 
     database_url: str = Field(description="Postgres URL, as Neon gives it")
     environment: str = "development"
+
+    # Public address of the web app, for links in emails. Better Auth's own
+    # setting is reused so it is configured once.
+    app_url: str = Field(
+        default="http://localhost:3000",
+        validation_alias=AliasChoices("APP_URL", "BETTER_AUTH_URL"),
+    )
+
+    # Emails go through Resend; without a key they are logged instead.
+    resend_api_key: str | None = None
+    email_from: str = "inbox-agent <onboarding@resend.dev>"
+
+    # Bearer token for /internal endpoints (the scheduled job drain). Unset:
+    # those endpoints answer 404.
+    internal_token: str | None = None
+
+    # Key for hashing client IPs in rate limits, so raw IPs are never stored.
+    # Falls back to BETTER_AUTH_SECRET, which every deployment already has.
+    ip_hash_secret: str = Field(
+        default="dev-only-not-secret",
+        validation_alias=AliasChoices("IP_HASH_SECRET", "BETTER_AUTH_SECRET"),
+    )
 
     @field_validator("database_url")
     @classmethod

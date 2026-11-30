@@ -25,6 +25,11 @@ TENANT_TABLES = {
     "services": "tenant_id",
     "resources": "tenant_id",
     "opening_hours": "tenant_id",
+    "contacts": "tenant_id",
+    "threads": "tenant_id",
+    "messages": "tenant_id",
+    "widgets": "tenant_id",
+    "jobs": "tenant_id",
 }
 
 
@@ -42,6 +47,13 @@ def two_businesses(as_user: AsUser) -> tuple[str, str]:
             f"/api/v1/tenants/{tenant}/opening-hours",
             json={"intervals": [{"weekday": 1, "opens": "10:00", "closes": "14:00"}]},
             headers=api.headers,
+        )
+        key = api.client.put(
+            f"/api/v1/tenants/{tenant}/widget", json={"allowed_origins": []}, headers=api.headers
+        ).json()["public_key"]
+        api.client.post(
+            f"/api/v1/widget/{key}/threads",
+            json={"name": "Lucía", "email": "lucia@example.com", "body": "Hola"},
         )
     return tenant_a, tenant_b
 
@@ -64,6 +76,10 @@ def two_businesses(as_user: AsUser) -> tuple[str, str]:
         ("get", "/resources", None),
         ("post", "/resources", {"name": "x"}),
         ("get", "/opening-hours", None),
+        ("get", "/threads", None),
+        ("get", "/widget", None),
+        ("post", "/widget:rotate-key", None),
+        ("get", "/events", None),
         (
             "get",
             "/availability?service_id=00000000-0000-0000-0000-000000000000&from=2030-01-07",
@@ -135,6 +151,8 @@ def test_rls_hides_other_tenants_rows(
         "update services set active = false where tenant_id = :a",
         "update resources set active = false where tenant_id = :a",
         "delete from opening_hours where tenant_id = :a",
+        "update threads set status = 'closed' where tenant_id = :a",
+        "update widgets set active = false where tenant_id = :a",
     ],
 )
 def test_rls_blocks_changes_to_other_tenants_rows(

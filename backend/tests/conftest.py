@@ -67,7 +67,7 @@ def empty_tables(owner_engine: Engine, signing_key: SigningKey) -> Iterator[None
     """
     public_jwk = jwt.algorithms.OKPAlgorithm.to_jwk(signing_key.private_key.public_key())
     with owner_engine.begin() as connection:
-        connection.execute(text("truncate tenants cascade"))
+        connection.execute(text("truncate tenants, usage_counters cascade"))
         connection.execute(
             text(
                 'insert into auth.jwks (id, "publicKey", "privateKey", "createdAt", alg, crv)'
