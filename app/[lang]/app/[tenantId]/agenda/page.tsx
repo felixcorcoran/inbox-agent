@@ -113,7 +113,7 @@ export default function AgendaPage() {
                 {booking.thread_id && (
                   <Link
                     href={`/app/${tenantId}/bandeja/${booking.thread_id}`}
-                    className="text-sm underline"
+                    className="text-sm link"
                   >
                     {t.conversation}
                   </Link>

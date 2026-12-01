@@ -10,7 +10,7 @@ export function LanguageSwitch({ className = "" }: { className?: string }) {
       type="button"
       lang={other}
       onClick={() => switchLocale(other)}
-      className={`min-h-11 shrink-0 text-sm underline ${className}`}
+      className={`min-h-11 shrink-0 text-sm link-quiet ${className}`}
     >
       {other === "en" ? "English" : "Español"}
     </button>

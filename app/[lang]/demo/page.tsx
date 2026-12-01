@@ -19,7 +19,7 @@ const copy = defineCopy({
     title: "Preparando tu demo",
     back: "Volver",
     preparing:
-      "Estamos creando una peluquería de prueba solo para ti, con sus servicios, horario y notas. Tarda unos segundos.",
+      "Estamos creando un negocio de prueba solo para ti, con sus servicios, horario y notas. Tarda unos segundos.",
   },
   en: {
     tooMany:
@@ -28,7 +28,7 @@ const copy = defineCopy({
     title: "Preparing your demo",
     back: "Back",
     preparing:
-      "We are creating a sandbox salon just for you, with its services, hours and notes. It takes a few seconds.",
+      "We are creating a sandbox business just for you, with its services, hours and notes. It takes a few seconds.",
   },
 });
 
@@ -73,7 +73,7 @@ export default function DemoPage() {
       {error ? (
         <Notice tone="error">
           {t[error]}{" "}
-          <Link href="/" className="underline">
+          <Link href="/" className="link">
             {t.back}
           </Link>
         </Notice>

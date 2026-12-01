@@ -82,7 +82,7 @@ export function TenantShell({ children }: { children: ReactNode }) {
             {tenant.error instanceof ApiProblem && tenant.error.status === 404
               ? t.notFound
               : t.failed}{" "}
-            <Link href="/app" className="underline">
+            <Link href="/app" className="link">
               {t.back}
             </Link>
           </Notice>

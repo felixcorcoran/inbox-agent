@@ -218,7 +218,7 @@ function WeekEditor({
                     <button
                       type="button"
                       onClick={() => add(day)}
-                      className="min-h-11 text-sm underline"
+                      className="min-h-11 text-sm link"
                     >
                       {draft[day]!.length === 0 ? t.openDay : t.addSlot}
                     </button>
@@ -227,7 +227,7 @@ function WeekEditor({
                     <button
                       type="button"
                       onClick={() => copyToNextDay(day)}
-                      className="min-h-11 text-sm underline"
+                      className="min-h-11 text-sm link"
                     >
                       {t.copyTo(WEEKDAYS[day + 1]!)}
                     </button>

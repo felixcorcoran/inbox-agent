@@ -26,14 +26,11 @@ const copy = defineCopy({
     auto: "Preparar respuestas automáticamente",
     notes: "Notas para el asistente",
     notesLead:
-      "Lo que no está en servicios ni horario: dónde estáis, dónde aparcar, cómo cancelar, cuidados después del servicio… El asistente solo dirá lo que ponga aquí, y te enseñará de qué nota lo saca.",
+      "Lo que no está en servicios ni horario: dónde estáis, dónde aparcar, cómo cancelar, cómo pagar… El asistente solo dirá lo que ponga aquí, y te enseñará de qué nota lo saca.",
     confirmDelete: (title: string) => `¿Borrar la nota «${title}»?`,
     delete: "Borrar",
     noteTitle: "Título",
-    titlePlaceholder: "Cómo llegar",
     text: "Texto",
-    textPlaceholder:
-      "Estamos en la calle Larios 5. Hay aparcamiento público en la plaza de la Marina.",
     saving: "Guardando…",
     add: "Añadir nota",
   },
@@ -49,14 +46,11 @@ const copy = defineCopy({
     auto: "Draft replies automatically",
     notes: "Notes for the assistant",
     notesLead:
-      "Whatever is not in services or hours: where you are, where to park, how to cancel, aftercare… The assistant will only say what is written here, and will show you which note it comes from.",
+      "Whatever is not in services or hours: where you are, where to park, how to cancel, how to pay… The assistant will only say what is written here, and will show you which note it comes from.",
     confirmDelete: (title: string) => `Delete the note “${title}”?`,
     delete: "Delete",
     noteTitle: "Title",
-    titlePlaceholder: "How to get here",
     text: "Text",
-    textPlaceholder:
-      "We are at 5 Calle Larios. There is public parking in Plaza de la Marina.",
     saving: "Saving…",
     add: "Add note",
   },
@@ -152,7 +146,6 @@ export function Assistant({
             name="title"
             required
             maxLength={120}
-            placeholder={t.titlePlaceholder}
           />
           <div className="flex flex-col gap-1.5">
             <label htmlFor="note-content" className="text-sm font-medium">
@@ -164,7 +157,6 @@ export function Assistant({
               required
               maxLength={200000}
               rows={6}
-              placeholder={t.textPlaceholder}
               className="rounded-lg border border-line bg-background px-3 py-2 text-base outline-none focus:border-accent"
             />
           </div>

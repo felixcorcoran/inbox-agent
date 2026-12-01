@@ -65,7 +65,7 @@ export function ResetPasswordForm() {
       {done ? (
         <Notice tone="success">
           {t.changed}{" "}
-          <Link href="/entrar" className="underline">
+          <Link href="/entrar" className="link">
             {t.signIn}
           </Link>
           .
@@ -73,7 +73,7 @@ export function ResetPasswordForm() {
       ) : !token || error ? (
         <Notice tone="error">
           {error ?? t.missing}{" "}
-          <Link href="/recuperar" className="underline">
+          <Link href="/recuperar" className="link">
             {t.askAgain}
           </Link>
           .

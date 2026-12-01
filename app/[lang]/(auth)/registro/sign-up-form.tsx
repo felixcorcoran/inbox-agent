@@ -107,7 +107,7 @@ export function SignUpForm() {
         <>
           {t.haveAccount}{" "}
           <Link
-            className="underline"
+            className="link"
             href={`/entrar?next=${encodeURIComponent(next)}`}
           >
             {t.signIn}

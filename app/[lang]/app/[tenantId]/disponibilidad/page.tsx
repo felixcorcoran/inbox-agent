@@ -86,7 +86,7 @@ export default function AvailabilityPage() {
         <h1 className="text-3xl">{t.title}</h1>
         <Notice>
           {t.setUpFirst}{" "}
-          <Link href={`/app/${tenantId}/ajustes`} className="underline">
+          <Link href={`/app/${tenantId}/ajustes`} className="link">
             {t.settings}
           </Link>
           .
@@ -135,7 +135,7 @@ export default function AvailabilityPage() {
       {availability.isSuccess && byDay.length === 0 && (
         <Notice>
           {t.none(DAYS)}{" "}
-          <Link href={`/app/${tenantId}/ajustes`} className="underline">
+          <Link href={`/app/${tenantId}/ajustes`} className="link">
             {t.settings}
           </Link>
           .

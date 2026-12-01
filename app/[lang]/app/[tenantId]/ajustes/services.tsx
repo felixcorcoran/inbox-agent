@@ -23,7 +23,6 @@ const copy = defineCopy({
     restore: "Recuperar",
     add: "Añadir servicio",
     name: "Nombre",
-    namePlaceholder: "Corte de pelo",
     duration: "Duración",
     price: "Precio (€)",
     pricePlaceholder: "18,50",
@@ -39,7 +38,6 @@ const copy = defineCopy({
     restore: "Restore",
     add: "Add service",
     name: "Name",
-    namePlaceholder: "Haircut",
     duration: "Duration",
     price: "Price (€)",
     pricePlaceholder: "18.50",
@@ -134,13 +132,7 @@ export function Services({
           className="flex flex-col gap-4 rounded-lg border border-line p-4"
         >
           <h3 className="font-medium">{t.add}</h3>
-          <TextField
-            label={t.name}
-            name="name"
-            required
-            maxLength={80}
-            placeholder={t.namePlaceholder}
-          />
+          <TextField label={t.name} name="name" required maxLength={80} />
           <div className="flex flex-wrap gap-4">
             <label className="flex flex-col gap-1.5 text-sm font-medium">
               {t.duration}

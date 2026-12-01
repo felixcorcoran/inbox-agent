@@ -20,7 +20,6 @@ const copy = defineCopy({
     archive: "Archivar",
     restore: "Recuperar",
     name: "Nombre",
-    placeholder: "Ana, o Sillón 1",
     add: "Añadir",
   },
   en: {
@@ -30,7 +29,6 @@ const copy = defineCopy({
     archive: "Archive",
     restore: "Restore",
     name: "Name",
-    placeholder: "Ana, or Chair 1",
     add: "Add",
   },
 });
@@ -98,13 +96,7 @@ export function Resources({
       {isOwner && (
         <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
           <div className="flex-1">
-            <TextField
-              label={t.name}
-              name="name"
-              required
-              maxLength={80}
-              placeholder={t.placeholder}
-            />
+            <TextField label={t.name} name="name" required maxLength={80} />
           </div>
           <Button type="submit" disabled={create.isPending}>
             {t.add}

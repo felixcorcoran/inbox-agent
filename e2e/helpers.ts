@@ -46,7 +46,10 @@ export async function setUpSalon(page: Page): Promise<string> {
   await page.getByRole("button", { name: "Añadir servicio" }).click();
   await expect(page.getByText("30 min · 18,00 €")).toBeVisible();
 
-  await page.getByPlaceholder("Ana, o Sillón 1").fill("Ana");
+  await page
+    .getByRole("region", { name: "Quién atiende" })
+    .getByLabel("Nombre")
+    .fill("Ana");
   await page
     .getByRole("region", { name: "Quién atiende" })
     .getByRole("button", { name: "Añadir", exact: true })

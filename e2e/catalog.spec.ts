@@ -41,7 +41,10 @@ test("an owner sets up services, people and hours, and sees free slots", async (
   await page.getByRole("button", { name: "Añadir servicio" }).click();
   await expect(page.getByText("45 min · 18,50 €")).toBeVisible();
 
-  await page.getByPlaceholder("Ana, o Sillón 1").fill("Ana");
+  await page
+    .getByRole("region", { name: "Quién atiende" })
+    .getByLabel("Nombre")
+    .fill("Ana");
   await page.getByRole("button", { name: "Añadir", exact: true }).click();
   await expect(
     page.getByRole("region", { name: "Quién atiende" }).getByText("Ana"),

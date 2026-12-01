@@ -110,7 +110,7 @@ export default function ThreadPage() {
     return (
       <Notice tone="error">
         {explain(thread.error)}{" "}
-        <Link href={`/app/${tenantId}`} className="underline">
+        <Link href={`/app/${tenantId}`} className="link">
           {tr.back}
         </Link>
       </Notice>
@@ -129,7 +129,7 @@ export default function ThreadPage() {
   return (
     <>
       <div className="flex flex-col gap-1">
-        <Link href={`/app/${tenantId}`} className="text-sm underline">
+        <Link href={`/app/${tenantId}`} className="text-sm link">
           {tr.inbox}
         </Link>
         <h1 className="text-3xl">{t.contact_name}</h1>

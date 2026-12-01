@@ -2,38 +2,42 @@
 @import "@fontsource-variable/bricolage-grotesque/standard.css";
 
 /*
- * The identity: the assistant writes in pencil, a person signs in ink.
- * Paper and ink for the interface; highlighter only for what the assistant
- * drafted and is waiting for a person; green only for what was approved.
+ * The identity: a reception desk lamp. Deep green glass for what a person
+ * does (actions, links, approvals), brass for what the assistant drafted
+ * and is waiting for a person. Everything else stays quiet.
  */
 :root {
-  --background: #f6f7fb; /* paper */
-  --surface: #eceff6;
-  --foreground: #16233f; /* ink */
-  --muted: #556079;
-  --line: #d5dae5;
-  --accent: #2346b0; /* fountain-pen blue: actions */
+  --background: #fafaf8;
+  --surface: #f0f2ee;
+  --foreground: #1c2320;
+  --muted: #5c6660;
+  --line: #dde1db;
+  --accent: #1f5c50; /* green glass: actions, links, approvals */
   --accent-ink: #ffffff;
-  --mark: #ffe36e; /* highlighter: drafts waiting for a person */
-  --mark-ink: #16233f;
-  --brand: #16233f; /* the logo's bubble: ink on paper */
-  --ok: #17795b;
-  --bad: #b42318;
+  --accent-soft: #e2ede9;
+  --mark: #f6dc96; /* brass: drafts waiting for a person */
+  --mark-ink: #1c2320;
+  --brand: #1f5c50;
+  --brand-tick: #f2c14e;
+  --ok: #1f5c50;
+  --bad: #b3261e;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0e1525;
-    --surface: #18213a;
-    --foreground: #e8edf7;
-    --muted: #9aa6c0;
-    --line: #2c3756;
-    --accent: #9db2ff;
-    --accent-ink: #0e1525;
-    --mark: #e9d36a;
-    --mark-ink: #16233f;
-    --brand: #2346b0;
-    --ok: #5cd6a6;
+    --background: #161d1a;
+    --surface: #1e2622;
+    --foreground: #e5eae6;
+    --muted: #9da8a2;
+    --line: #2f3934;
+    --accent: #8ccfbd;
+    --accent-ink: #10201b;
+    --accent-soft: #23332e;
+    --mark: #e6c56e;
+    --mark-ink: #1c2320;
+    --brand: #2e7a6a;
+    --brand-tick: #f2c14e;
+    --ok: #8ccfbd;
     --bad: #ff8a80;
   }
 }
@@ -46,6 +50,7 @@
   --color-line: var(--line);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
   --color-mark: var(--mark);
   --color-mark-ink: var(--mark-ink);
   --color-ok: var(--ok);
@@ -75,21 +80,35 @@ h2 {
   outline-offset: 2px;
 }
 
-/* Text the assistant drafted: a highlighter stroke behind it. */
-.highlight {
-  background: linear-gradient(to top, var(--mark) 0 62%, transparent 62% 100%);
-  color: var(--mark-ink);
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-  padding: 0 0.15em;
+/* Links: the action colour and weight, underlined only on hover or focus. */
+.link {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+.link-quiet {
+  color: var(--muted);
+  font-weight: 500;
+  text-decoration: none;
+}
+.link-quiet:hover {
+  color: var(--foreground);
+}
+.link:hover,
+.link:focus-visible {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.22em;
 }
 
-/* On a dark page, dark letters need the whole line under them. */
-@media (prefers-color-scheme: dark) {
-  .highlight {
-    background: linear-gradient(var(--mark), var(--mark));
-    border-radius: 0.15em;
-  }
+/* Text the assistant drafted: a brass marker behind it. */
+.highlight {
+  background: linear-gradient(var(--mark), var(--mark));
+  color: var(--mark-ink);
+  border-radius: 0.2em;
+  padding: 0.05em 0.2em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 
 /*

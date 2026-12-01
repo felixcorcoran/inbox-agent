@@ -53,7 +53,7 @@ export function AppHeader({
         <button
           type="button"
           onClick={signOut}
-          className="min-h-11 shrink-0 text-sm underline"
+          className="min-h-11 shrink-0 text-sm link-quiet"
         >
           {t.signOut}
         </button>

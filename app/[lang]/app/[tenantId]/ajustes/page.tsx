@@ -65,7 +65,7 @@ export default function SettingsPage() {
               <li key={href}>
                 <a
                   href={href}
-                  className="inline-flex min-h-11 items-center underline"
+                  className="inline-flex min-h-11 items-center link"
                 >
                   {label}
                 </a>

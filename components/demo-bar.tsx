@@ -20,7 +20,7 @@ const copy = defineCopy({
   },
   en: {
     intro:
-      "Write as if you were a customer and watch the assistant draft the reply. The sample salon's data is in Spanish.",
+      "Write as if you were a customer and watch the assistant draft the reply. The sample business's data is in Spanish.",
     deleted: (when: string) => ` It is deleted on ${when}.`,
     writeAsCustomer: "Write as a customer",
     realAccount: "Create a real account",
@@ -86,7 +86,7 @@ export function DemoBar({
           >
             {t.writeAsCustomer}
           </button>
-          <Link href="/registro" className="underline">
+          <Link href="/registro" className="link">
             {t.realAccount}
           </Link>
         </div>
@@ -105,7 +105,7 @@ export function DemoBar({
               ref={closeButton}
               type="button"
               onClick={() => setOpen(false)}
-              className="min-h-11 text-sm underline"
+              className="min-h-11 text-sm link"
             >
               {t.close}
             </button>

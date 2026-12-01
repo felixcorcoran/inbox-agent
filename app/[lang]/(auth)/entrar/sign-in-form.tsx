@@ -77,7 +77,7 @@ export function SignInForm() {
         <>
           {t.noAccount}{" "}
           <Link
-            className="underline"
+            className="link"
             href={`/registro?next=${encodeURIComponent(next)}`}
           >
             {t.createIt}
@@ -104,7 +104,7 @@ export function SignInForm() {
         <Button type="submit" disabled={pending}>
           {pending ? t.signingIn : t.signIn}
         </Button>
-        <Link href="/recuperar" className="text-sm underline">
+        <Link href="/recuperar" className="text-sm link">
           {t.forgot}
         </Link>
       </form>

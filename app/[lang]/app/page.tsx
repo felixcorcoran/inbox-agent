@@ -25,7 +25,6 @@ const copy = defineCopy({
     createFirst: "Crea tu negocio",
     createAnother: "Otro negocio",
     name: "Nombre del negocio",
-    namePlaceholder: "Peluquería Ana",
     creating: "Creando…",
     create: "Crear",
     cancel: "Cancelar",
@@ -43,7 +42,6 @@ const copy = defineCopy({
     createFirst: "Create your business",
     createAnother: "Another business",
     name: "Business name",
-    namePlaceholder: "Ana's Salon",
     creating: "Creating…",
     create: "Create",
     cancel: "Cancel",
@@ -107,7 +105,7 @@ export default function BusinessesPage() {
         {anonymous && (
           <Notice>
             {t.demoBefore}{" "}
-            <Link href="/registro" className="underline">
+            <Link href="/registro" className="link">
               {t.demoLink}
             </Link>{" "}
             {t.demoAfter}
@@ -127,7 +125,6 @@ export default function BusinessesPage() {
               name="name"
               required
               maxLength={120}
-              placeholder={t.namePlaceholder}
               autoFocus={creating}
             />
             {createTenant.isError && (

@@ -124,7 +124,7 @@ export function GettingStarted({
             ) : isOwner ? (
               <Link
                 href={step.href}
-                className="flex min-h-11 items-center underline"
+                className="flex min-h-11 items-center link"
               >
                 {step.label}
               </Link>
@@ -137,7 +137,7 @@ export function GettingStarted({
       {widget.data && (
         <p className="text-sm text-muted">
           {t.tryBefore}{" "}
-          <Link href={`/w/${widget.data.public_key}`} className="underline">
+          <Link href={`/w/${widget.data.public_key}`} className="link">
             {t.tryLink}
           </Link>
           .

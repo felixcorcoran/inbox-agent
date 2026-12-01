@@ -14,7 +14,7 @@ export function Mark({ className = "size-7" }: { className?: string }) {
       <path
         d="m9.5 14.5 4.5 4.5 9-9"
         fill="none"
-        stroke="var(--mark)"
+        stroke="var(--brand-tick)"
         strokeWidth="3.4"
         strokeLinecap="round"
         strokeLinejoin="round"
