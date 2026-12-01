@@ -72,21 +72,29 @@ export function DemoBar({
 
   return (
     <>
-      <div className="border-b border-line bg-surface">
+      <div className="bg-foreground text-background dark:border-b dark:border-line dark:bg-surface dark:text-foreground">
         <div className="mx-auto flex w-full max-w-3xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 text-sm">
-          <p className="flex-1">
-            <strong>Demo.</strong> {t.intro}
-            {until && t.deleted(until)}
+          <p className="flex flex-1 items-baseline gap-2">
+            <strong className="shrink-0 rounded border border-background/50 px-1.5 text-xs font-bold dark:border-foreground/40">
+              Demo
+            </strong>
+            <span>
+              {t.intro}
+              {until && t.deleted(until)}
+            </span>
           </p>
           <button
             type="button"
             onClick={() => setOpen(true)}
             disabled={!widget.data}
-            className="min-h-11 rounded-lg bg-accent px-4 font-semibold text-accent-ink disabled:opacity-50"
+            className="min-h-11 rounded-lg bg-background px-4 font-semibold text-foreground disabled:opacity-50 dark:bg-accent dark:text-accent-ink"
           >
             {t.writeAsCustomer}
           </button>
-          <Link href="/registro" className="link">
+          <Link
+            href="/registro"
+            className="font-semibold text-background hover:underline dark:text-accent"
+          >
             {t.realAccount}
           </Link>
         </div>

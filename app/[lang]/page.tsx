@@ -45,13 +45,28 @@ const copy = defineCopy({
     ],
     builtTitle: "Cómo está hecho",
     details: [
-      "Next.js y React delante; FastAPI en Python detrás; PostgreSQL con pgvector.",
-      "Cada negocio aislado con seguridad a nivel de fila, comprobado en cada tabla.",
-      "El asistente solo puede leer: las citas se crean al aprobar, y la base de datos impide solapes.",
-      "Precios u horas que no salen de tus datos marcan la respuesta para revisarla.",
-      "Casi coste cero: planes gratuitos, y un tope diario para el único gasto, el modelo de la demo.",
-    ],
-    code: "El código y las decisiones de arquitectura, con su porqué, están en",
+      [
+        "Next.js y FastAPI",
+        "React delante, Python detrás y PostgreSQL con pgvector.",
+      ],
+      [
+        "Cada negocio, aislado",
+        "Seguridad a nivel de fila en la base de datos, comprobada en cada tabla.",
+      ],
+      [
+        "El asistente solo lee",
+        "Las citas se crean al aprobar, y la base de datos impide que se solapen.",
+      ],
+      [
+        "Nada inventado",
+        "Un precio o una hora que no sale de tus datos marca la respuesta para revisarla.",
+      ],
+      [
+        "Casi coste cero",
+        "Planes gratuitos, y un tope diario para el único gasto: el modelo de la demo.",
+      ],
+    ] as [string, string][],
+    code: "Ver el código y las decisiones en GitHub",
     footer: "Proyecto de portfolio de Félix Corcoran.",
   },
   en: {
@@ -91,13 +106,28 @@ const copy = defineCopy({
     ],
     builtTitle: "How it is built",
     details: [
-      "Next.js and React in front; FastAPI in Python behind; PostgreSQL with pgvector.",
-      "Each business isolated with row-level security, checked on every table.",
-      "The assistant can only read: appointments are made on approval, and the database prevents overlaps.",
-      "Prices or times that do not come from your data flag the reply for review.",
-      "Almost zero cost: free tiers, and a daily cap on the one expense, the demo's model.",
-    ],
-    code: "The code and the architecture decisions, with their reasons, are on",
+      [
+        "Next.js and FastAPI",
+        "React in front, Python behind and PostgreSQL with pgvector.",
+      ],
+      [
+        "Each business, isolated",
+        "Row-level security in the database, checked on every table.",
+      ],
+      [
+        "The assistant only reads",
+        "Appointments are made on approval, and the database keeps them from overlapping.",
+      ],
+      [
+        "Nothing made up",
+        "A price or a time that does not come from your data flags the reply for review.",
+      ],
+      [
+        "Almost zero cost",
+        "Free tiers, and a daily cap on the one expense: the demo's model.",
+      ],
+    ] as [string, string][],
+    code: "See the code and the decisions on GitHub",
     footer: "A portfolio project by Félix Corcoran.",
   },
 });
@@ -150,21 +180,32 @@ export default async function Home() {
           aria-labelledby="how"
           className="border-y border-line bg-surface"
         >
-          <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6">
+          <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
             <h2 id="how" className="text-3xl">
               {t.howTitle}
             </h2>
-            <ol className="mt-8 grid gap-8 sm:grid-cols-3">
+            {/* The dots use the product's colours: the customer, the draft
+                waiting for a person, the approval. */}
+            <ol className="relative mt-10 grid gap-10 sm:grid-cols-3 sm:gap-8">
+              <span
+                aria-hidden
+                className="absolute top-2 bottom-2 left-[9.5px] w-px bg-line sm:top-[9.5px] sm:right-0 sm:bottom-auto sm:left-0 sm:h-px sm:w-auto"
+              />
               {t.steps.map((step, index) => (
-                <li key={step.title} className="flex flex-col gap-2">
+                <li
+                  key={step.title}
+                  className="relative flex gap-4 sm:flex-col"
+                >
                   <span
                     aria-hidden
-                    className="text-5xl leading-none font-bold text-accent [font-stretch:75%]"
-                  >
-                    {index + 1}
-                  </span>
-                  <h3 className="text-lg font-semibold">{step.title}</h3>
-                  <p className="text-muted">{step.text}</p>
+                    className={`relative mt-0.5 size-5 shrink-0 rounded-full border-4 border-surface shadow-[0_0_0_1px_rgb(0_0_0/0.18)] sm:mt-0 ${
+                      ["bg-muted", "bg-mark", "bg-accent"][index]
+                    }`}
+                  />
+                  <div className="flex flex-col gap-1.5">
+                    <h3 className="text-lg font-semibold">{step.title}</h3>
+                    <p className="max-w-[22rem] text-muted">{step.text}</p>
+                  </div>
                 </li>
               ))}
             </ol>
@@ -173,25 +214,27 @@ export default async function Home() {
 
         <section
           aria-labelledby="built"
-          className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-14 sm:px-6 lg:grid-cols-[1fr_2fr]"
+          className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-16 sm:px-6 lg:grid-cols-[1fr_2fr]"
         >
-          <h2 id="built" className="text-3xl">
-            {t.builtTitle}
-          </h2>
-          <div className="flex flex-col gap-4">
-            <ul className="flex list-disc flex-col gap-2 pl-5 text-muted marker:text-accent">
-              {t.details.map((detail) => (
-                <li key={detail}>{detail}</li>
-              ))}
-            </ul>
-            <p>
-              {t.code}{" "}
-              <a href={REPO} className="link">
-                GitHub
-              </a>
-              .
-            </p>
+          <div className="flex flex-col items-start gap-5">
+            <h2 id="built" className="text-3xl">
+              {t.builtTitle}
+            </h2>
+            <a
+              href={REPO}
+              className="inline-flex min-h-11 items-center rounded-lg border border-line px-4 text-sm font-semibold hover:bg-surface"
+            >
+              {t.code}
+            </a>
           </div>
+          <dl className="grid gap-x-10 gap-y-7 sm:grid-cols-2">
+            {t.details.map(([term, detail]) => (
+              <div key={term} className="flex flex-col gap-1">
+                <dt className="font-semibold">{term}</dt>
+                <dd className="text-muted">{detail}</dd>
+              </div>
+            ))}
+          </dl>
         </section>
       </main>
 

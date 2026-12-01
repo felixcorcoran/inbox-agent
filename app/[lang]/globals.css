@@ -2,41 +2,41 @@
 @import "@fontsource-variable/bricolage-grotesque/standard.css";
 
 /*
- * The identity: a reception desk lamp. Deep green glass for what a person
- * does (actions, links, approvals), brass for what the assistant drafted
- * and is waiting for a person. Everything else stays quiet.
+ * The identity: a highlighter on paper. Yellow marks what the assistant
+ * drafted and is waiting for a person; green is what a person does and what
+ * was approved, like a traffic light. Everything else is graphite on paper.
  */
 :root {
-  --background: #fafaf8;
-  --surface: #f0f2ee;
-  --foreground: #1c2320;
-  --muted: #5c6660;
-  --line: #dde1db;
-  --accent: #1f5c50; /* green glass: actions, links, approvals */
+  --background: #f8f8f6; /* paper */
+  --surface: #efefec;
+  --foreground: #23262b; /* graphite */
+  --muted: #5f636b;
+  --line: #e0e0dc;
+  --accent: #1f5c50; /* green: act, approve */
   --accent-ink: #ffffff;
-  --accent-soft: #e2ede9;
-  --mark: #f6dc96; /* brass: drafts waiting for a person */
-  --mark-ink: #1c2320;
-  --brand: #1f5c50;
-  --brand-tick: #f2c14e;
+  --accent-soft: #e1ece8;
+  --mark: #ffe45c; /* highlighter: waiting for a person */
+  --mark-ink: #23262b;
+  --brand: #23262b;
+  --brand-tick: #ffe45c;
   --ok: #1f5c50;
   --bad: #b3261e;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #161d1a;
-    --surface: #1e2622;
-    --foreground: #e5eae6;
-    --muted: #9da8a2;
-    --line: #2f3934;
+    --background: #1a1c1f;
+    --surface: #23262a;
+    --foreground: #ebece9;
+    --muted: #a3a7ad;
+    --line: #34373c;
     --accent: #8ccfbd;
-    --accent-ink: #10201b;
-    --accent-soft: #23332e;
-    --mark: #e6c56e;
-    --mark-ink: #1c2320;
-    --brand: #2e7a6a;
-    --brand-tick: #f2c14e;
+    --accent-ink: #12201c;
+    --accent-soft: #233430;
+    --mark: #f0d95a;
+    --mark-ink: #23262b;
+    --brand: #3a3e45;
+    --brand-tick: #ffe45c;
     --ok: #8ccfbd;
     --bad: #ff8a80;
   }
@@ -101,14 +101,28 @@ h2 {
   text-underline-offset: 0.22em;
 }
 
-/* Text the assistant drafted: a brass marker behind it. */
+/*
+ * Text the assistant drafted: a highlighter stroke across the lower part of
+ * the line, as on paper. On a dark page dark letters need the whole line.
+ */
 .highlight {
-  background: linear-gradient(var(--mark), var(--mark));
-  color: var(--mark-ink);
-  border-radius: 0.2em;
-  padding: 0.05em 0.2em;
+  background-image: linear-gradient(
+    transparent 38%,
+    var(--mark) 38% 92%,
+    transparent 92%
+  );
+  background-repeat: no-repeat;
+  color: inherit;
+  padding: 0 0.1em;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
+}
+@media (prefers-color-scheme: dark) {
+  .highlight {
+    background-image: linear-gradient(var(--mark), var(--mark));
+    color: var(--mark-ink);
+    border-radius: 0.15em;
+  }
 }
 
 /*

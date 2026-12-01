@@ -131,7 +131,7 @@ export function DraftPanel({
         onChange={(e) => setText(e.target.value)}
         maxLength={4000}
         rows={5}
-        className="rounded-lg border border-line bg-mark/20 px-3 py-2 dark:bg-surface text-base outline-none focus:border-accent"
+        className="rounded-lg border border-line bg-mark/10 px-3 py-2 dark:bg-surface text-base outline-none focus:border-accent"
       />
 
       {draft.proposed_actions.length > 0 && (

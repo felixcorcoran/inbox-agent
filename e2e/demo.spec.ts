@@ -14,7 +14,7 @@ test("a visitor tries the whole product from the home page, without signing up",
     timeout: 20_000,
   });
   await expect(page.getByText("Peluquería Demo").first()).toBeVisible();
-  await expect(page.getByText(/Demo\./)).toBeVisible();
+  await expect(page.getByText("Demo", { exact: true })).toBeVisible();
   await expectNoAccessibilityViolations(page);
 
   // They write as a customer in the panel next to the inbox.
