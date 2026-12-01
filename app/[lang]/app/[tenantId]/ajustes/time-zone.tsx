@@ -50,7 +50,7 @@ export function TimeZone({
 
   return (
     <section aria-labelledby="tz" className="flex flex-col gap-3">
-      <h2 id="tz" className="text-lg font-semibold">
+      <h2 id="tz" className="text-xl">
         {t.title}
       </h2>
       <label className="flex flex-col gap-1.5 text-sm font-medium">

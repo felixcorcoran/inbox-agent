@@ -84,7 +84,7 @@ export function Plan({
       aria-labelledby="plan-title"
       className="flex flex-col gap-3"
     >
-      <h2 id="plan-title" className="text-lg font-semibold">
+      <h2 id="plan-title" className="text-xl">
         {t.title}
       </h2>
       <p>

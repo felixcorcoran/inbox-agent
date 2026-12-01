@@ -76,7 +76,7 @@ export default function UsagePage() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">{t.title}</h1>
+      <h1 className="text-3xl">{t.title}</h1>
 
       <section aria-labelledby="today" className="flex flex-col gap-2">
         <h2 id="today" className="font-semibold">
@@ -92,7 +92,7 @@ export default function UsagePage() {
           className="h-2 w-full overflow-hidden rounded-full bg-surface"
         >
           <div
-            className="h-full bg-foreground"
+            className="h-full bg-accent"
             style={{
               width: `${Math.min(100, (u.runs_today / Math.max(1, u.runs_limit)) * 100)}%`,
             }}

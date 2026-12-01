@@ -85,7 +85,7 @@ export function Services({
 
   return (
     <section aria-labelledby="services" className="flex flex-col gap-3">
-      <h2 id="services" className="text-lg font-semibold">
+      <h2 id="services" className="text-xl">
         {t.title}
       </h2>
       {services.data?.length === 0 && <p className="text-muted">{t.none}</p>}

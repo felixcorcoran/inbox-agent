@@ -132,9 +132,7 @@ export default function ThreadPage() {
         <Link href={`/app/${tenantId}`} className="text-sm underline">
           {tr.inbox}
         </Link>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {t.contact_name}
-        </h1>
+        <h1 className="text-3xl">{t.contact_name}</h1>
         <p className="text-sm text-muted">
           {tr.status[t.status]}
           {t.contact_email && <> · {t.contact_email}</>}
@@ -148,7 +146,7 @@ export default function ThreadPage() {
             className={`max-w-[85%] rounded-2xl px-4 py-3 ${
               message.direction === "inbound"
                 ? "self-start bg-surface"
-                : "self-end bg-foreground text-background"
+                : "self-end bg-accent text-accent-ink"
             }`}
           >
             <span className="mb-1 block text-xs opacity-70">
@@ -200,7 +198,7 @@ export default function ThreadPage() {
           onChange={(e) => setText(e.target.value)}
           maxLength={4000}
           rows={4}
-          className="rounded-lg border border-line bg-background px-3 py-2 text-base outline-none focus:border-foreground"
+          className="rounded-lg border border-line bg-background px-3 py-2 text-base outline-none focus:border-accent"
         />
         <div className="flex flex-wrap gap-3">
           <Button type="submit" disabled={reply.isPending || !text.trim()}>

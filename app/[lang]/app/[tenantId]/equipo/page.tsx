@@ -80,7 +80,7 @@ export default function TeamPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">{t.title}</h1>
+      <h1 className="text-3xl">{t.title}</h1>
       <Members tenantId={tenantId} isOwner={isOwner} />
       {isOwner && <Invitations tenantId={tenantId} />}
     </>

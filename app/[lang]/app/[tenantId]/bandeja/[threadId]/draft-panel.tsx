@@ -110,10 +110,10 @@ export function DraftPanel({
   return (
     <section
       aria-labelledby="draft-title"
-      className="flex flex-col gap-3 rounded-lg border-2 border-foreground p-4"
+      className="flex flex-col gap-3 rounded-xl border-2 border-foreground bg-background p-4"
     >
-      <h2 id="draft-title" className="font-semibold">
-        {t.title}
+      <h2 id="draft-title" className="text-xl">
+        <span className="highlight">{t.title}</span>
       </h2>
 
       {draft.needs_human_reason && (
@@ -131,7 +131,7 @@ export function DraftPanel({
         onChange={(e) => setText(e.target.value)}
         maxLength={4000}
         rows={5}
-        className="rounded-lg border border-line bg-background px-3 py-2 text-base outline-none focus:border-foreground"
+        className="rounded-lg border border-line bg-mark/15 px-3 dark:bg-surface py-2 text-base outline-none focus:border-accent"
       />
 
       {draft.proposed_actions.length > 0 && (

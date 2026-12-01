@@ -63,7 +63,7 @@ export default function InboxPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">{t.title}</h1>
+      <h1 className="text-3xl">{t.title}</h1>
 
       <GettingStarted
         tenantId={tenantId}
@@ -78,7 +78,7 @@ export default function InboxPage() {
             role="tab"
             aria-selected={filter === f}
             onClick={() => setFilter(f)}
-            className="min-h-11 rounded-full border border-line px-4 text-sm aria-selected:border-foreground aria-selected:bg-foreground aria-selected:text-background"
+            className="min-h-11 rounded-full border border-line px-4 text-sm font-medium aria-selected:border-accent aria-selected:bg-accent aria-selected:text-accent-ink"
           >
             {t.filters[f]}
           </button>
@@ -109,7 +109,7 @@ export default function InboxPage() {
                         {thread.contact_name}
                       </span>
                       {thread.status === "awaiting_approval" && (
-                        <span className="shrink-0 rounded-full bg-foreground px-2 py-0.5 text-xs text-background">
+                        <span className="shrink-0 rounded-full bg-mark px-2 py-0.5 text-xs font-semibold text-mark-ink">
                           {t.replyReady}
                         </span>
                       )}

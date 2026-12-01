@@ -64,7 +64,7 @@ export function TenantShell({ children }: { children: ReactNode }) {
                 key={link.href}
                 href={link.href}
                 aria-current={pathname === link.href ? "page" : undefined}
-                className="flex min-h-11 items-center border-b-2 border-transparent aria-[current=page]:border-foreground aria-[current=page]:font-medium"
+                className="flex min-h-11 items-center border-b-[3px] border-transparent text-muted hover:text-foreground aria-[current=page]:border-accent aria-[current=page]:font-semibold aria-[current=page]:text-foreground"
               >
                 {link.label}
               </Link>

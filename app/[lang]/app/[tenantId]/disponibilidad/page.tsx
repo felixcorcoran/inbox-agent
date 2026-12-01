@@ -83,7 +83,7 @@ export default function AvailabilityPage() {
   if (services.isSuccess && active.length === 0) {
     return (
       <>
-        <h1 className="text-2xl font-semibold tracking-tight">{t.title}</h1>
+        <h1 className="text-3xl">{t.title}</h1>
         <Notice>
           {t.setUpFirst}{" "}
           <Link href={`/app/${tenantId}/ajustes`} className="underline">
@@ -97,7 +97,7 @@ export default function AvailabilityPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">{t.title}</h1>
+      <h1 className="text-3xl">{t.title}</h1>
       <p className="text-muted">{t.lead}</p>
       <div className="flex flex-wrap gap-4">
         <label className="flex flex-col gap-1.5 text-sm font-medium">

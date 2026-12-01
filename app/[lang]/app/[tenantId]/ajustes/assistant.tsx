@@ -91,7 +91,7 @@ export function Assistant({
 
   return (
     <section aria-labelledby="assistant" className="flex flex-col gap-3">
-      <h2 id="assistant" className="text-lg font-semibold">
+      <h2 id="assistant" className="text-xl">
         {t.title}
       </h2>
       <p className="text-sm text-muted">{t.lead}</p>
@@ -165,7 +165,7 @@ export function Assistant({
               maxLength={200000}
               rows={6}
               placeholder={t.textPlaceholder}
-              className="rounded-lg border border-line bg-background px-3 py-2 text-base outline-none focus:border-foreground"
+              className="rounded-lg border border-line bg-background px-3 py-2 text-base outline-none focus:border-accent"
             />
           </div>
           {add.isError && <Notice tone="error">{explain(add.error)}</Notice>}

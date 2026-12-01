@@ -82,7 +82,7 @@ export function DemoBar({
             type="button"
             onClick={() => setOpen(true)}
             disabled={!widget.data}
-            className="min-h-11 rounded-lg bg-foreground px-4 font-medium text-background disabled:opacity-50"
+            className="min-h-11 rounded-lg bg-accent px-4 font-semibold text-accent-ink disabled:opacity-50"
           >
             {t.writeAsCustomer}
           </button>

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type {
   ButtonHTMLAttributes,
   InputHTMLAttributes,
@@ -6,6 +5,7 @@ import type {
 } from "react";
 import { useId } from "react";
 
+import { Brand } from "./brand";
 import { LanguageSwitch } from "./language-switch";
 
 export function Button({
@@ -16,13 +16,13 @@ export function Button({
   variant?: "primary" | "secondary" | "danger";
 }) {
   const styles = {
-    primary: "bg-foreground text-background hover:opacity-90",
+    primary: "bg-accent text-accent-ink hover:opacity-90",
     secondary: "border border-line hover:bg-surface",
     danger: "border border-line text-bad hover:bg-surface",
   }[variant];
   return (
     <button
-      className={`inline-flex min-h-11 items-center justify-center rounded-lg px-4 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${styles} ${className}`}
+      className={`inline-flex min-h-11 items-center justify-center rounded-lg px-4 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${styles} ${className}`}
       {...props}
     />
   );
@@ -51,7 +51,7 @@ export function TextField({
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        className="min-h-11 rounded-lg border border-line bg-background px-3 text-base outline-none focus:border-foreground"
+        className="min-h-11 rounded-lg border border-line bg-background px-3 text-base outline-none focus:border-accent"
         {...props}
       />
       {hint && (
@@ -103,12 +103,10 @@ export function AuthCard({
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 px-4 py-12">
       <div className="flex items-center justify-between gap-4">
-        <Link href="/" className="text-sm font-semibold">
-          inbox-agent
-        </Link>
+        <Brand />
         <LanguageSwitch />
       </div>
-      <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+      <h1 className="text-3xl">{title}</h1>
       {children}
       {footer && <div className="text-sm text-muted">{footer}</div>}
     </main>

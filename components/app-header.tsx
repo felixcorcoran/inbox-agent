@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
@@ -10,6 +9,7 @@ import { authClient } from "@/lib/auth-client";
 import { useCopy } from "@/lib/i18n/client";
 import { defineCopy } from "@/lib/i18n/locale";
 
+import { Brand } from "./brand";
 import { LanguageSwitch } from "./language-switch";
 
 const copy = defineCopy({
@@ -40,9 +40,7 @@ export function AppHeader({
   return (
     <header className="border-b border-line">
       <div className="mx-auto flex w-full max-w-3xl items-center gap-3 px-4 pt-3 pb-1">
-        <Link href="/app" className="shrink-0 font-semibold">
-          inbox-agent
-        </Link>
+        <Brand href="/app" />
         {title && (
           <>
             <span aria-hidden className="text-muted">

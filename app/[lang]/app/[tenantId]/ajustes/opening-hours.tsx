@@ -75,7 +75,7 @@ export function OpeningHours({
 
   return (
     <section aria-labelledby="hours" className="flex flex-col gap-3">
-      <h2 id="hours" className="text-lg font-semibold">
+      <h2 id="hours" className="text-xl">
         {t.title}
       </h2>
       {hours.data && (

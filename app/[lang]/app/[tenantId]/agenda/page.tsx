@@ -80,7 +80,7 @@ export default function AgendaPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">{t.title}</h1>
+      <h1 className="text-3xl">{t.title}</h1>
       <p className="text-muted">{t.next(DAYS)}</p>
       {bookings.isError && (
         <Notice tone="error">{explain(bookings.error)}</Notice>

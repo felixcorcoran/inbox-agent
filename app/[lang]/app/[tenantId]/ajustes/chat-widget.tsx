@@ -108,7 +108,7 @@ export function ChatWidget({
       aria-labelledby="chat-title"
       className="flex flex-col gap-3"
     >
-      <h2 id="chat-title" className="text-lg font-semibold">
+      <h2 id="chat-title" className="text-xl">
         {t.title}
       </h2>
       {failed && <Notice tone="error">{explain(failed)}</Notice>}

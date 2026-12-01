@@ -79,7 +79,7 @@ export default function BusinessesPage() {
     <>
       <AppHeader />
       <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8">
-        <h1 className="text-2xl font-semibold tracking-tight">
+        <h1 className="text-3xl">
           {me.data ? t.hello(me.data.name) : t.yourBusinesses}
         </h1>
 

@@ -59,7 +59,7 @@ export function Resources({
 
   return (
     <section aria-labelledby="resources" className="flex flex-col gap-3">
-      <h2 id="resources" className="text-lg font-semibold">
+      <h2 id="resources" className="text-xl">
         {t.title}
       </h2>
       <p className="text-sm text-muted">{t.lead}</p>

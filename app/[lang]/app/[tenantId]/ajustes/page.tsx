@@ -55,7 +55,7 @@ export default function SettingsPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">{t.title}</h1>
+      <h1 className="text-3xl">{t.title}</h1>
       {!isOwner && <p className="text-muted">{t.readOnly}</p>}
       <nav aria-label={t.onThisPage} className="-mt-2">
         <ul className="flex flex-wrap gap-x-4 text-sm">

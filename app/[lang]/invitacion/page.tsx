@@ -126,7 +126,7 @@ export default function InvitationPage() {
         <div className="flex flex-wrap gap-3">
           <Link
             href={`/registro?next=${next}`}
-            className="inline-flex min-h-11 items-center rounded-lg bg-foreground px-4 text-sm font-medium text-background"
+            className="inline-flex min-h-11 items-center rounded-lg bg-accent px-4 text-sm font-semibold text-accent-ink"
           >
             {t.signUp}
           </Link>

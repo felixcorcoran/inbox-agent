@@ -238,7 +238,7 @@ function Start({
           required
           maxLength={2000}
           rows={4}
-          className="rounded-lg border border-line bg-background px-3 py-2 text-base outline-none focus:border-foreground"
+          className="rounded-lg border border-line bg-background px-3 py-2 text-base outline-none focus:border-accent"
         />
       </div>
       {error && <Notice tone="error">{t.errors[error]}</Notice>}
@@ -332,7 +332,7 @@ function Conversation({
             key={message.id}
             className={`max-w-[85%] rounded-2xl px-3 py-2 ${
               message.direction === "inbound"
-                ? "self-end bg-foreground text-background"
+                ? "self-end bg-accent text-accent-ink"
                 : "self-start bg-surface"
             }`}
           >
@@ -370,7 +370,7 @@ function Conversation({
           maxLength={2000}
           autoComplete="off"
           placeholder={t.write}
-          className="min-h-11 flex-1 rounded-lg border border-line bg-background px-3 text-base outline-none focus:border-foreground"
+          className="min-h-11 flex-1 rounded-lg border border-line bg-background px-3 text-base outline-none focus:border-accent"
         />
         <Button type="submit" disabled={pending}>
           {t.send}
