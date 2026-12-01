@@ -6,11 +6,11 @@ An AI front desk for small businesses. Customers write from a chat widget on the
 
 **[Try it without signing up →](https://inbox-agent-rust.vercel.app/en/demo)** It creates a sandbox salon just for you, with the customer's chat next to the inbox, deleted the next day. The interface is in English and Spanish; the sample salon's data is in Spanish, and the assistant replies in the customer's language.
 
-![The demo inbox with the customer's chat beside it.](docs/capturas/demo-bandeja-y-chat.png)
+![The demo inbox with the customer's chat beside it: Lucy asks, in English, about the price of a haircut, a slot on Tuesday afternoon and parking, and the inbox shows «Reply ready».](docs/capturas/demo-bandeja-y-chat-en.png)
 
 The assistant's draft, with the booking it will make, the note it quotes and the steps it took, captured with the real Gemini model:
 
-![The assistant's draft with a proposed booking, a quoted note and its steps.](docs/capturas/borrador.png)
+![The assistant's draft in English, though the business's data is in Spanish: the price, a proposed booking with Javi at 17:00, the note it quotes and the five steps it took.](docs/capturas/borrador-en.png)
 
 The design document and the 18 architecture decision records are written in Spanish: [design](docs/diseno.md), [decisions](docs/decisiones/README.md). The code, its comments and the commit messages are in English. How to run it locally is in the [Spanish README](README.md#en-local).
 

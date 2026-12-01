@@ -73,7 +73,14 @@ class Citation(BaseModel):
 
 
 class SubmitDraft(BaseModel):
-    reply: str = Field(min_length=1, max_length=2000, description="The answer to send, as written")
+    # Before the reply on purpose: naming the customer's language first keeps
+    # the model from answering in the language of the business's data.
+    customer_language: str | None = Field(
+        default=None, max_length=40, description="The language the customer wrote in"
+    )
+    reply: str = Field(
+        min_length=1, max_length=2000, description="The answer to send, in customer_language"
+    )
     citations: list[Citation] = Field(default_factory=list, max_length=5)
     proposal_ids: list[str] = Field(
         default_factory=list, max_length=1, description="Bookings to propose, from propose_booking"

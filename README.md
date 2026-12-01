@@ -6,11 +6,11 @@ Una recepción con IA para pequeños negocios. Los clientes escriben desde un ch
 
 **[Pruébalo sin registrarte →](https://inbox-agent-rust.vercel.app/demo)** Crea una peluquería de prueba solo para ti, con el chat del cliente al lado de la bandeja. Se borra al día siguiente.
 
-![Bandeja de la demo con el chat del cliente al lado: Lucía pregunta por un corte, hueco y aparcamiento, y en la bandeja aparece «Respuesta lista».](docs/capturas/demo-bandeja-y-chat.png)
+![Bandeja de la demo con el chat del cliente al lado: Lucía pregunta por el precio de un corte, un hueco el martes por la tarde y dónde aparcar, y en la bandeja aparece «Respuesta lista».](docs/capturas/demo-bandeja-y-chat.png)
 
 La respuesta que prepara el asistente, con la cita que reservará, la nota de la que saca el dato y los pasos que siguió («¿Por qué?»). Capturada con Gemini de verdad:
 
-![Borrador del asistente: precio del corte, propuesta para el martes a las 17:00 con Javi, cita textual de la nota del aparcamiento y los cinco pasos que dio.](docs/capturas/borrador.png)
+![Borrador del asistente: precio del corte, propuesta para el martes a las 17:00 con Javi, la nota del aparcamiento de la que lo saca y los cinco pasos que dio.](docs/capturas/borrador.png)
 
 Al aprobarla, el cliente recibe la respuesta y la cita queda en la agenda:
 

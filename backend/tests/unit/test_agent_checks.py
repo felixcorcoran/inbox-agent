@@ -133,3 +133,33 @@ def test_the_app_url_loses_its_trailing_slash(monkeypatch: pytest.MonkeyPatch) -
     monkeypatch.setenv("DATABASE_URL", "postgresql://x@localhost/x")
 
     assert Settings().app_url == "https://inbox-agent.example"  # type: ignore[call-arg]
+
+
+@pytest.mark.parametrize(
+    ("written", "sent"),
+    [
+        ('A dos minutos andando" (n1). ¡Te esperamos!', 'A dos minutos andando". ¡Te esperamos!'),
+        ("Cuesta 18 € [s1] y hay hueco.", "Cuesta 18 € y hay hueco."),
+        ("Ver notas (n1, n2).", "Ver notas."),
+        ("El local n1 de la calle (no es un id).", "El local n1 de la calle (no es un id)."),
+    ],
+)
+def test_internal_ids_never_reach_the_customer(written: str, sent: str) -> None:
+    from inbox_api.agent.loop import strip_internal_ids
+
+    assert strip_internal_ids(written) == sent
+
+
+@pytest.mark.parametrize(
+    ("message", "language"),
+    [
+        ("Hi! How much is a haircut, and where can I park?", "English"),
+        ("Hola, ¿cuánto cuesta un corte? ¿Tenéis hueco mañana?", "Spanish"),
+        ("Bonjour, combien coûte une coupe ?", None),
+        ("ok", None),
+    ],
+)
+def test_the_customers_language_is_told_to_the_model(message: str, language: str | None) -> None:
+    from inbox_api.agent.loop import customer_language
+
+    assert customer_language(message) == language

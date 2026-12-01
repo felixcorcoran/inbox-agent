@@ -1,23 +1,23 @@
 [
  {
   "kind": "complete",
-  "request": "0be901f64a205b04",
+  "request": "ff2f0552085cf346",
   "response": {
    "text": null,
    "tool_calls": [
     {
-     "id": "call_1713954021261812941",
+     "id": "call_1073678000566881045",
      "name": "search_knowledge",
      "arguments": "{\"query\":\"mechas\"}",
      "extra": {
       "google": {
-       "thought_signature": "EqMBCqABAVjVB3u29oFFuEfZW2uuWS0BSl+7ij3eMULQAKiONOs1jK5sYAtjpSv0GWD2LvplgPxAJvchr8XdSJyoaycs6VMye8Y1WuEUPmgqLUClJ0AlI+Ywch7k1jrXS1md00nzcg3XmR0iO6Y3o5CkmaTiCh4BUmVsT+K9L5vn8wk9zCGMnoU2BCvGCURJjvj0XGc32kILLd7WExCHzvI3v1ElSA=="
+       "thought_signature": "EqQBCqEBAVjVB3utPeAyb7YUHc29GlLTGtaMHhj+dkMcP9TqkgwJ8o9ScmbC1wmsHPgy2on3AfgxmbofY0gBFDDImUjjCdWMDD1Liw575hSiIt03IqUZDajmvAxlAIo3zf5WHKupNNwzPLkHohcU46L7O5yNSHdqDluQlp7OqkfwTrgfIejmYcmrQtMhIHHeTihmGD1G4RhxW74gGhNg7HSHafO5+i4="
       }
      }
     }
    ],
    "usage": [
-    1141,
+    1258,
     17
    ],
    "model": "gemini-3.5-flash-lite"
@@ -801,24 +801,24 @@
  },
  {
   "kind": "complete",
-  "request": "35981296bbe648a3",
+  "request": "6b693d0994e31e88",
   "response": {
    "text": null,
    "tool_calls": [
     {
-     "id": "call_7886102454245619964",
+     "id": "call_9859156445561958451",
      "name": "submit_draft",
-     "arguments": "{\"citations\":[{\"quote\":\"Para tintes y mechas hacemos una prueba de alergia 48 horas antes, gratis.\",\"chunk_id\":\"n1\"}],\"reply\":\"¡Hola Lucía! El precio de las mechas es a consultar. Además, recuerda que para las mechas hacemos una prueba de alergia 48 horas antes, ¡y es gratis!\"}",
+     "arguments": "{\"citations\":[],\"reply\":\"¡Hola Lucía! El precio de las mechas es a consultar (y recuerda que para las mechas hacemos una prueba de alergia gratuita 48 horas antes). ¿Te gustaría que miremos algún detalle más o agendemos una cita?\",\"customer_language\":\"es\"}",
      "extra": {
       "google": {
-       "thought_signature": "EqMBCqABAVjVB3tf71q8z29ohGTlZXFVWlvTNn0k5x9i1Jom2HL2JvNw8atxSccGyHREMBqQaxwK+Lyg1Mm6D93Wm1N7nTrMvPG/HsTcmTF6UBm6yE1YNA0sFnJRDgR5KTTK8oy8YbP4CnuFBK4mvj9gKBDdvv8IstHuLaVWpwvtIYwQHYiGhYL3xwguRp8qy7tSVQJw5ZfAzanoGPqVCt5VC3g0jw=="
+       "thought_signature": "EqQBCqEBAVjVB3spkdt7mPx+qV+4vocpLa879NJ/rZuPifotW1MYshjpo9XQYy3B/HORhnFxbkZfR7r1x54Ku2Bnxk8DE763of4xnq2yT5dobwCJslR4/DKDZ9sLFiU9FqS5rXK9gFhMnFCWZkBdjRGP+TQsSAm8XhPaYNMrVbLTs2OxITapBbJN4zBRvc+qyDx662mg4/bpoi/wD861rnSymuGEcKU="
       }
      }
     }
    ],
    "usage": [
-    1328,
-    92
+    1445,
+    77
    ],
    "model": "gemini-3.5-flash-lite"
   }

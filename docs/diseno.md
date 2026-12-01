@@ -478,7 +478,7 @@ Si se acaba un cupo, la ejecución se guarda con `outcome = 'quota_exhausted'`, 
 | M2 ✅ | Datos del negocio y disponibilidad | Servicios, recursos y horario (con zona horaria); endpoint y página de disponibilidad, con pruebas unitarias de horarios partidos, cambios de hora y Canarias |
 | M3 ✅ | Chat y bandeja sin IA | El cliente escribe desde el chat (iframe con `frame-ancestors` según las webs permitidas), el equipo responde a mano, bandeja en directo con SSE, avisos por email en cola, límites de uso. S1 comprobado en producción el 30/11/2026: el aviso llega al instante |
 | M4 ✅ | Agente | Conocimiento con embeddings, herramientas, borradores, aprobar con cita, panel «¿Por qué?», evaluaciones en CI |
-| M5 ✅ | Demo y acabado | Negocios de prueba en `/demo` con usuario anónimo, chat del cliente junto a la bandeja, límites, página de uso, portada, evaluaciones del agente (11 escenarios grabados y reproducidos en CI; en vivo cada lunes), README con capturas y plan Pro con Stripe en modo de prueba (500 respuestas del asistente al día) |
+| M5 ✅ | Demo y acabado | Negocios de prueba en `/demo` con usuario anónimo, chat del cliente junto a la bandeja, límites, página de uso, portada, evaluaciones del agente (12 escenarios grabados y reproducidos en CI; en vivo cada lunes), README con capturas y plan Pro con Stripe en modo de prueba (500 respuestas del asistente al día) |
 
 ## 13. Spikes antes de M1
 

@@ -1,24 +1,24 @@
 [
  {
   "kind": "complete",
-  "request": "0d30df2d9e70fa75",
+  "request": "fe5ea38eeaca3838",
   "response": {
    "text": null,
    "tool_calls": [
     {
-     "id": "call_14612328438574121563",
+     "id": "call_8912950976740932759",
      "name": "submit_draft",
-     "arguments": "{\"reply\":\"¡Hola Lucía! Un corte de pelo cuesta 18 € y dura 30 minutos. ¿Te gustaría que te busquemos un hueco para una cita?\"}",
+     "arguments": "{\"reply\":\"¡Hola, Lucía! El precio de nuestro corte de pelo es de 18 € (dura unos 30 minutos). ¿Te gustaría que te ayudemos a reservar una cita?\",\"customer_language\":\"es\"}",
      "extra": {
       "google": {
-       "thought_signature": "EqMBCqABAVjVB3uLX8fvQXqZTGsLnNu4/KN7bIHirAVlNduurCwxZftIekPEhZm3yNryrEhM1GnIaLcEbmq6nI4UsCu+2kQtA7uAOWwI+oH3641w4suiqY0DnQcvvw9S/Uaq0I8vklqksbZkxDKsF4Pr/HgcEl0h0RNZNp7XaLCZds/ojI1mz9dt8GuksbZfiJVXHEvvwqNwu7HT6awY81wQ1vFCdg=="
+       "thought_signature": "EqQBCqEBAVjVB3vCvj7Ln/Gu3NHnr68J4paTHLymyE+g70pVZPp2FILIg5t0tH5doRR4r4mkV66NVKnncxOgG3dmJ80c3uKbIuMseLNa5xjJx4dX0UmXFoF1FhAR/NxFLOocbfEAxIvs6N1blqDyKiZQpJZMgDIpt1j1G+TuN3JKrReemg2XBVZhd18LBiBm602bLqyrQFjhz9gfArQZyPkiOmT8ypI="
       }
      }
     }
    ],
    "usage": [
-    1144,
-    51
+    1261,
+    63
    ],
    "model": "gemini-3.5-flash-lite"
   }

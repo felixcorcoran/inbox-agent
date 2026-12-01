@@ -6,6 +6,7 @@ seconds; then the run ends as needing a person, with the reason.
 """
 
 import json
+import re
 import time
 from dataclasses import dataclass, field
 from typing import Any, Literal
@@ -43,10 +44,49 @@ class RunResult:
 
 FALLBACK_REPLY = "Gracias por escribirnos. Lo revisamos y te respondemos enseguida."
 
+# The model's internal ids ("n1", "s2") in brackets, as it sometimes writes them
+# in the reply despite the prompt. The customer must never see them.
+INTERNAL_IDS = re.compile(r"\s*[(\[]\s*[ns]\d+(?:\s*,\s*[ns]\d+)*\s*[)\]]")
+
+
+def strip_internal_ids(reply: str) -> str:
+    return INTERNAL_IDS.sub("", reply)
+
+
+# A few very common words of each language. Enough to tell Spanish from English
+# in a customer's message; anything else is left to the model.
+_WORDS = {
+    "Spanish": set(
+        "el la los las de del que y en un una es por para con hola hay cuánto cuanto "
+        "tenéis tienes tiene dónde donde qué puedo quiero cita gracias mañana hoy".split()
+    ),
+    "English": set(
+        "the a an is are do does you have how much what where when can i my for to and "
+        "hi hello please thanks there any free tomorrow today".split()
+    ),
+}
+
+
+def customer_language(text: str) -> str | None:
+    """'Spanish' or 'English' when the words make it clear; otherwise None."""
+    words = re.findall(r"[a-záéíóúñü]+", text.lower())
+    counts = {language: sum(w in common for w in words) for language, common in _WORDS.items()}
+    best = max(counts, key=lambda language: counts[language])
+    others = sum(c for language, c in counts.items() if language != best)
+    return best if counts[best] >= 2 and counts[best] > others else None
+
 
 def run(ctx: RunContext, system: str, conversation: list[Message]) -> RunResult:
     services, listed = services_for_prompt(ctx)
-    messages: list[Message] = [{"role": "system", "content": system + services}, *conversation]
+    last = next(
+        (str(m.get("content") or "") for m in reversed(conversation) if m["role"] == "user"), ""
+    )
+    language = customer_language(last)
+    # Said last, where the model weighs it most: the business's data is often in
+    # another language, and the model tends to answer in that one.
+    hint = f"The customer's last message is in {language}: write the reply in {language}.\n"
+    system = system + services + (hint if language else "")
+    messages: list[Message] = [{"role": "system", "content": system}, *conversation]
     tools = specs()
     # Shown in the "¿Por qué?" panel like any other step.
     steps: list[dict[str, Any]] = [{"tool": "list_services", "arguments": {}, "result": listed}]
@@ -110,6 +150,7 @@ def _finish(
     model: str,
     extra_reason: str | None = None,
 ) -> RunResult:
+    submitted = submitted.model_copy(update={"reply": strip_internal_ids(submitted.reply)})
     reasons = check_draft(ctx, submitted.reply, submitted.citations)
     proposals = []
     for proposal_id in submitted.proposal_ids:
