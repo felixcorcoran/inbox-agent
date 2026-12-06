@@ -6,13 +6,13 @@ Una recepción con IA para pequeños negocios. Los clientes escriben desde un ch
 
 **[Pruébalo sin registrarte →](https://inbox-agent-rust.vercel.app/demo)** Crea una peluquería de prueba solo para ti, con el chat del cliente al lado de la bandeja. Se borra al día siguiente.
 
-![Bandeja de la demo con el chat del cliente al lado: Lucía pregunta por el precio de un corte, un hueco el martes por la tarde y dónde aparcar, y en la bandeja aparece «Respuesta lista».](docs/capturas/demo-bandeja-y-chat.png)
+![La demo con el chat del cliente al lado. Lucía pregunta por el precio de un corte, un hueco el martes por la tarde y dónde aparcar. El asistente contesta al momento con el precio, el aparcamiento y un hueco a las 17:00, sin reservar nada. Cuando Lucía dice que le va bien, reserva la cita y se lo confirma. La conversación ya no está pendiente en la bandeja.](docs/capturas/demo-bandeja-y-chat.png)
 
-Si el negocio revisa las respuestas antes de enviarlas, la bandeja enseña la que prepara el asistente, con la cita que reservará, la nota de la que saca el dato y los pasos que siguió («¿Por qué?»). Capturada con Gemini de verdad:
+Si el negocio revisa las respuestas antes de enviarlas, la bandeja enseña la que prepara el asistente, con la cita que reservará, la nota de la que saca el dato y los pasos que siguió («¿Por qué?»). Las dos capturas están hechas en la demo pública, con Gemini de verdad:
 
-![Borrador del asistente: precio del corte, propuesta para el martes a las 17:00 con Javi, la nota del aparcamiento de la que lo saca y los cinco pasos que dio.](docs/capturas/borrador.png)
+![Borrador del asistente después de que Lucía elija las 17:00: la cita que se reservará al aprobar, con Javi el martes a las 17:00, la nota del aparcamiento de la que saca el dato y los pasos que dio.](docs/capturas/borrador.png)
 
-Cuando el cliente elige hora, o al aprobarla, la cita queda en la agenda:
+Cuando el cliente elige hora, o al aprobar la respuesta, la cita queda en la agenda:
 
 ![Agenda con la cita de Lucía, corte de pelo con Javi.](docs/capturas/agenda.png)
 
