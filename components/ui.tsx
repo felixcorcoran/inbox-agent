@@ -6,6 +6,7 @@ import type {
 import { useId } from "react";
 
 import { Brand } from "./brand";
+import { DocumentTitle } from "./document-title";
 import { LanguageSwitch } from "./language-switch";
 
 export function Button({
@@ -106,6 +107,7 @@ export function AuthCard({
         <Brand />
         <LanguageSwitch />
       </div>
+      <DocumentTitle parts={[title]} />
       <h1 className="text-3xl">{title}</h1>
       {children}
       {footer && <div className="text-sm text-muted">{footer}</div>}

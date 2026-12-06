@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
+import { useTenantTitle } from "@/components/document-title";
 import { Button, Notice } from "@/components/ui";
 import { ApiProblem } from "@/lib/api/client";
 import { useInboxEvents } from "@/lib/api/live";
@@ -71,6 +72,7 @@ export default function ThreadPage() {
   const changeStatus = useChangeThreadStatus(tenantId, threadId);
   useInboxEvents(tenantId);
   const tr = useCopy(copy);
+  useTenantTitle(thread.data?.contact_name);
   const { tag } = useFormat();
   const explain = useExplain();
 

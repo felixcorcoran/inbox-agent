@@ -3,6 +3,7 @@
 import { useParams } from "next/navigation";
 import { Suspense } from "react";
 
+import { useTenantTitle } from "@/components/document-title";
 import { useBilling, useTenant } from "@/lib/api/queries";
 import { useCopy } from "@/lib/i18n/client";
 import { defineCopy } from "@/lib/i18n/locale";
@@ -52,6 +53,7 @@ export default function SettingsPage() {
   const isOwner = tenant.data?.role === "owner";
   const canPay = useBilling(tenantId, false).data?.available === true;
   const t = useCopy(copy);
+  useTenantTitle(t.title);
 
   return (
     <>

@@ -3,6 +3,7 @@
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { useTenantTitle } from "@/components/document-title";
 import { Button, Notice } from "@/components/ui";
 import { useExplain } from "@/lib/api/messages";
 import {
@@ -77,6 +78,7 @@ export default function TeamPage() {
   const tenant = useTenant(tenantId);
   const isOwner = tenant.data?.role === "owner";
   const t = useCopy(copy);
+  useTenantTitle(t.title);
 
   return (
     <>
