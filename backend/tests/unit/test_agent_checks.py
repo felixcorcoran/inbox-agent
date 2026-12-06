@@ -157,6 +157,8 @@ def test_internal_ids_never_reach_the_customer(written: str, sent: str) -> None:
         ("Hola, ¿cuánto cuesta un corte? ¿Tenéis hueco mañana?", "Spanish"),
         ("Bonjour, combien coûte une coupe ?", None),
         ("ok", None),
+        ("Yes, 17:00 works for me", "English"),
+        ("Sí, a las 17:00 me va bien", "Spanish"),
     ],
 )
 def test_the_customers_language_is_told_to_the_model(message: str, language: str | None) -> None:

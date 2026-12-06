@@ -6,12 +6,12 @@
    "text": null,
    "tool_calls": [
     {
-     "id": "call_11441025058205667619",
+     "id": "call_15804955317058703969",
      "name": "propose_booking",
-     "arguments": "{\"start\":\"2030-01-08T10:30\",\"service_id\":\"s1\"}",
+     "arguments": "{\"service_id\":\"s1\",\"start\":\"2030-01-08T10:30\"}",
      "extra": {
       "google": {
-       "thought_signature": "EqQBCqEBAVjVB3ve+qXB9fGFVm/vsJSO/FraNRUkX3XxNoachic3Ddq1FrpYbrSZlWdJ0hKtFYm9tjtQXlZDI1epcf3vtPsaTTHsLr0nam3mdGkuuPElxGP1o5vX0BD06SEKTSBQXrJUWA6ehsQEhNcfqDGDtluUZc5Y26h0pMev+XR56m9q9YFpAalpVoCXs2AdrpNCFb2EjvKHYBhOLyVIXRqkwh4="
+       "thought_signature": "EqMBCqABAVjVB3ts+CNWhB9FSbDYa+zq7ZpGhq8j9kxmaGylC3+4xDGmPwBuw9dlUMpB7gtG6eJ5IKulG4BPLnm9k0sXGhdeJlg1kkn1tXRb0e3S2//HOOMePUwAEKREr3+y2KIIPcso5ZuIOV/QIG56EodPnJpxBoGiN1e+1596SrA63ufMJZ2xkCsEggK5Q1nMFrvcGuxHcAHyvIufFGdyeSUQgQ=="
       }
      }
     }
@@ -25,24 +25,24 @@
  },
  {
   "kind": "complete",
-  "request": "a0ed018f3dc3acfb",
+  "request": "94bcae5294588138",
   "response": {
    "text": null,
    "tool_calls": [
     {
-     "id": "call_18126865345966522039",
+     "id": "call_2741380259574610746",
      "name": "submit_draft",
-     "arguments": "{\"reply\":\"¡Perfecto, Lucía! Te hemos reservado el corte de pelo para mañana martes 8 de enero a las 10:30. ¡Te esperamos!\",\"proposal_ids\":[\"p1\"],\"customer_language\":\"Spanish\"}",
+     "arguments": "{\"customer_language\":\"es\",\"proposal_ids\":[\"p1\"],\"reply\":\"¡Perfecto, Lucía! Tienes reservado tu corte de pelo para mañana martes a las 10:30. ¡Te esperamos!\"}",
      "extra": {
       "google": {
-       "thought_signature": "EqQBCqEBAVjVB3tYWQ/uYhDAXBURgKXsUJ803XuV9J1naPfATTIoePWyKX0u8DQsokXFzmlTD6jpJ/WhcuzDjX7dB6tOU+glnqx/HXoceSzQOhp6PIZ1Fxjs0Of9oIlwrKKnrIznJoLL0Ba0J0R0IU3B/5HgydwF6+J+QM+Hu+jOSXer6ofNqyjKp6fwpT/riAYRfW5ajSz5qA4Urf+eFRG//aq+lGY="
+       "thought_signature": "EqMBCqABAVjVB3syaZs/jjUlr016p/dWdECNd++F1CzjMceGSjOedEsU3eQGYGRLlQAQmGEP9kJVczfiTzvClGQepq2Kza0q9DuNdnQ0yL1MMMYvWV9iO2dWGWptgjqVUkGL3ofhC2VNdxGufcJxHqTXD1dffdoxtz4AakgDfLNpVWFr2fk8vSVL1U8mbJmPCnrZD73YfUxmRnDizZFG1zgutrjadw=="
       }
      }
     }
    ],
    "usage": [
     1823,
-    67
+    63
    ],
    "model": "gemini-3.5-flash-lite"
   }

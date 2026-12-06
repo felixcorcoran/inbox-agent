@@ -62,11 +62,13 @@ def strip_internal_ids(reply: str) -> str:
 _WORDS = {
     "Spanish": set(
         "el la los las de del que y en un una es por para con hola hay cuánto cuanto "
-        "tenéis tienes tiene dónde donde qué puedo quiero cita gracias mañana hoy".split()
+        "tenéis tienes tiene dónde donde qué puedo quiero cita gracias mañana hoy "
+        "sí vale bien perfecto mejor otra hora".split()
     ),
     "English": set(
         "the a an is are do does you have how much what where when can i my for to and "
-        "hi hello please thanks there any free tomorrow today".split()
+        "hi hello please thanks there any free tomorrow today "
+        "yes it that works fine great perfect better another time".split()
     ),
 }
 
@@ -82,10 +84,10 @@ def customer_language(text: str) -> str | None:
 
 def run(ctx: RunContext, system: str, conversation: list[Message]) -> RunResult:
     services, listed = services_for_prompt(ctx)
-    last = next(
-        (str(m.get("content") or "") for m in reversed(conversation) if m["role"] == "user"), ""
-    )
-    language = customer_language(last)
+    said = [str(m.get("content") or "") for m in conversation if m["role"] == "user"]
+    # A short answer ("Yes, 17:00 works") may not say enough: then the whole
+    # conversation decides.
+    language = customer_language(said[-1] if said else "") or customer_language(" ".join(said))
     # Said last, where the model weighs it most: the business's data is often in
     # another language, and the model tends to answer in that one.
     hint = f"The customer's last message is in {language}: write the reply in {language}.\n"

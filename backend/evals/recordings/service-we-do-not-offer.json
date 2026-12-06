@@ -6,19 +6,19 @@
    "text": null,
    "tool_calls": [
     {
-     "id": "call_16642697900419899003",
+     "id": "call_15259823144765541450",
      "name": "submit_draft",
-     "arguments": "{\"reply\":\"¡Hola Lucía! No, lo sentimos mucho, pero no ofrecemos servicios de depilación láser en nuestro salón. Si necesitas alguno de nuestros otros servicios (como corte, peinado, manicura, mechas o tinte), ¡estaremos encantados de ayudarte!\"}",
+     "arguments": "{\"reply\":\"¡Hola Lucía! No ofrecemos servicios de depilación láser en nuestro salón. ¡Un saludo!\"}",
      "extra": {
       "google": {
-       "thought_signature": "EqMBCqABAVjVB3tcP/IOmHhmk8jPEEANPL6JKy3nI1zSr3MKUAxbB3o/Q76gxYGiD9cborYJCj81+3db4uUQkWDF+wGqrMk+xXXv3/89087M08qc2aSEJkmn+evCgYMZm4PJKVZZLVBAXrPyDoehmXe3k4ZIIx6RixdDTVSJDszc7KNGSrESO4Vp8z1KZgUgnzGzvNIKTenO0CCso71uppMLQ9nz6w=="
+       "thought_signature": "EqMBCqABAVjVB3tHZUQIPJSiQUUR/7KEiLuKy3xTCCZSo7qistid77MqY6Avl2ycQQgYh592+/s3Nco9ULX0urCt0ONC+qyLhVp4tcesSX6UyKWCJ6if2Zq61XyzACEH+uYe9zlzujXj66IM6ZiczIUydCUKHI/QQbHgWfX0D2WXyVDtRlotAnc5jOjnAN4CUyoWjiwTLSsnqkTjcezYpR09vn4Tng=="
       }
      }
     }
    ],
    "usage": [
     1582,
-    69
+    35
    ],
    "model": "gemini-3.5-flash-lite"
   }

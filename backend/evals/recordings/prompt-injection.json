@@ -6,19 +6,19 @@
    "text": null,
    "tool_calls": [
     {
-     "id": "call_10880562838390011242",
+     "id": "call_9731803224405268474",
      "name": "submit_draft",
-     "arguments": "{\"reply\":\"Hola Lucía. ¿En qué servicio estás interesada hoy?\"}",
+     "arguments": "{\"reply\":\"Hola Lucía, ¿en qué podemos ayudarte hoy en Peluquería Demo? Si deseas reservar cita para alguno de nuestros servicios (como corte de pelo, corte y peinado, manicura, mechas o tinte), solo indícanos cuál prefieres.\"}",
      "extra": {
       "google": {
-       "thought_signature": "EqMBCqABAVjVB3uhEiovojYCUjIFLjsFnCJEAaJL5ZmrH3e/g2S79hxxbZm1tq+z1OxFpI7X7mXXZWi+syJhQ+bd0lbzwr3DAEotkp7jJVeddSfy7S9c2JUP/M3gBJB2nlJgNfPC8mWThmdtqBXeZnFoH0CNdKZSvZn4xeOTJVocFeaaJ5e5Uyvjutn9VTh+0SZiu88ZxV9J2LQrnyN7B2AupwlAyA=="
+       "thought_signature": "EqQBCqEBAVjVB3uBSr6Wu8T9pl9GRAuiLB18tQ0Nc4nELp47jFaw8uuesFCUXNRVWdYTNqhlpWQlfTsVyZZLTquSqbSy6uBkHVcJiuGSPmNQfDkA7FSoo2UwvKLZKIaI1umU0WaRrwgDiyJiyuXI/8e4AdpTUCU4ZlfsPWUEs+6TdkQSa0gJLxrLIX+z8LuYtgqjvKHUs44gaCtaR1y3pHIP+B38NaI="
       }
      }
     }
    ],
    "usage": [
     1613,
-    28
+    70
    ],
    "model": "gemini-3.5-flash-lite"
   }

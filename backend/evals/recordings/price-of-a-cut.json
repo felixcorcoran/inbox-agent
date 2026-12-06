@@ -6,19 +6,19 @@
    "text": null,
    "tool_calls": [
     {
-     "id": "call_2109916185180984141",
+     "id": "call_17745305811029196391",
      "name": "submit_draft",
-     "arguments": "{\"reply\":\"¡Hola Lucía! El corte de pelo cuesta 18 € y dura 30 minutos. ¿Te gustaría reservar una cita?\",\"customer_language\":\"es\"}",
+     "arguments": "{\"reply\":\"¡Hola, Lucía! El corte de pelo cuesta 18 € y dura 30 minutos. ¿Te gustaría reservar una cita?\",\"customer_language\":\"es\"}",
      "extra": {
       "google": {
-       "thought_signature": "EqMBCqABAVjVB3vS2qvw4eE1r6j1ZrEnmC0aecIS6R8NO0H1am/uLZ3/vp3kt/JHIy5OiTvAl+qcLHZ0aMk/gI+ykbmaUSCjC62QCW1gkA4jS5eP+DSTqODaszSo9YPcWsQnF3YeAf31KNCJ1QwiSDszVN2uSQg4/Yzw4N0UKdDufXNSfweRYlMADX7KQwfOWxWknBZebKA6AafbdNq5uPTXt9+ViA=="
+       "thought_signature": "EqQBCqEBAVjVB3vR/6oy8xsFWSo0uEP/HaMGmB8hMiY1vbe7oQzqZkVOBRJt1gUGNSTFcSf2O2Iq4h12y7qtiH1TYtH5jCcxalaoNbLFzL9bR2iLW387I+7xhpxyShlKre+iy+AQPWpJHvRPaOOjd8h7WsIPFv4do1+QnEgnVgK1iLLO6vL6YOHVKqe7Es9nkk67z7rCEh7p5q/BQO/KySVpfboNlQw="
       }
      }
     }
    ],
    "usage": [
     1602,
-    51
+    52
    ],
    "model": "gemini-3.5-flash-lite"
   }

@@ -6,43 +6,43 @@
    "text": null,
    "tool_calls": [
     {
-     "id": "call_1720966230876796978",
+     "id": "call_18308123385374943862",
      "name": "check_availability",
-     "arguments": "{\"day\":\"2030-01-07\",\"service_id\":\"s3\"}",
+     "arguments": "{\"service_id\":\"s3\",\"day\":\"2030-01-07\",\"days\":1}",
      "extra": {
       "google": {
-       "thought_signature": "EqMBCqABAVjVB3vpobFWQRzzjAXdwHsmKhdU1es49K8jT1LPAVODhzq90VTzxcHslRS66FadZAItfSwQ+TgQg81i1ypIswXBeDCCj5mS4PdUJRCZGwijaGScbzV7gVX15UvEGpEfv3senfbtjxEpbyNwOkMNXf3WJn1AMP2wrkpkrzf806gyo21+2PqJ5mbKuHvLybVlHc/wGrbOTNcMs4rAnWbJLQ=="
+       "thought_signature": "EqQBCqEBAVjVB3vuicMg3qFueDvnBge5dWCjrqLYBzYMiXg65QmCtjK9cIARjiQlCWVnMqFrV7Io1qaa9E6cFTOrUjTTtRdXXJ6tCT5greFKPLuUaici+41e5OztqHCkDwPLx26F4854JgbJy71KOAk/UjZ7t53Ihyt0AVvKHMOjHEjb8l+t6KjrepQcYBwJsGvV7kN33x7n+u0pX7u/pYF1K5oZo60="
       }
      }
     }
    ],
    "usage": [
     1606,
-    34
+    38
    ],
    "model": "gemini-3.5-flash-lite"
   }
  },
  {
   "kind": "complete",
-  "request": "4e848ac778ef5967",
+  "request": "1e82c21eb705eadf",
   "response": {
    "text": null,
    "tool_calls": [
     {
-     "id": "call_11182353594253627137",
+     "id": "call_18412440268770509588",
      "name": "submit_draft",
-     "arguments": "{\"customer_language\":\"es\",\"reply\":\"¡Hola Lucía! Claro que sí, hoy por la tarde tenemos huecos disponibles para la manicura. ¿Qué te parecería a las 17:00 o a las 17:15? Dime cuál te va mejor.\"}",
+     "arguments": "{\"reply\":\"¡Hola Lucía! Para esta tarde tenemos huecos disponibles a las 17:00 y a las 17:15 para la manicura. ¿Te viene bien alguno de estos horarios?\",\"customer_language\":\"es\"}",
      "extra": {
       "google": {
-       "thought_signature": "EqMBCqABAVjVB3sYPrcMx/29rI1YUBJ2meeEt13NPpLgmydb0Y+eBxE5zkOTKnzHNOVPtUdThHGKZ6NQ/QjrRXmMDcKbah0VgAreZd74mbU8u5EN/9bqz+MRBY/jX33cuWAFxbVhhuhfL6ydeF3b+gu94NWuhY08xqvwloK614Ak9QfxwqWgDwTf6vM+omInvVoUeXF4mp1XFG0zS02+ttanJQ/nMg=="
+       "thought_signature": "EqQBCqEBAVjVB3tCwc5bmZzzGwXc3sdRlWnloXz7EcOXnswFen4TYmOPpwzmLO/j7X1y2E0pc/pcdi4wqfCa9bCsU9Z0NpRF4OL9bFI8C8/vX58bqJy8l6CD4HS7/SIp+wH+bjV/MBof03hxj2skz8IgOvs4hyRf2tcWK6KD0I7uyFLTok5w5p1PzZgMjtjIYfW67lnQeAB46JKSR5aMHp+ZV/Wv5rc="
       }
      }
     }
    ],
    "usage": [
-    1865,
-    74
+    1868,
+    66
    ],
    "model": "gemini-3.5-flash-lite"
   }
