@@ -1,0 +1,50 @@
+[
+ {
+  "kind": "complete",
+  "request": "cb6b2686b0368fa8",
+  "response": {
+   "text": null,
+   "tool_calls": [
+    {
+     "id": "call_411531472448600328",
+     "name": "propose_booking",
+     "arguments": "{\"service_id\":\"s1\",\"start\":\"2030-01-08T10:30\"}",
+     "extra": {
+      "google": {
+       "thought_signature": "EqQBCqEBAVjVB3tNLo6ppzEHiv8hUVhK3YL933G62l1cL5ZWZY52NNJmCGpWrb8tju/abok/0dzq9mZpxQfmR50FeRsfQlC7GWdg5C56vMmJs8X0PyubRCvnXcUwyJMXvReIhXlDjaPxknEXhvRzWbT08w/VXLhoKp5dd0H30uEublKwsFHQdz5iK2pew4TB6WiSCpuH4aAxC6Zvu0WZMv+BFpZV9lE="
+      }
+     }
+    }
+   ],
+   "usage": [
+    1649,
+    41
+   ],
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ {
+  "kind": "complete",
+  "request": "1bc1d555e6b8c8dc",
+  "response": {
+   "text": null,
+   "tool_calls": [
+    {
+     "id": "call_15375342092382080297",
+     "name": "submit_draft",
+     "arguments": "{\"customer_language\":\"en\",\"proposal_ids\":[\"p1\"],\"reply\":\"Your haircut is successfully booked for tomorrow, Tuesday, January 8 at 10:30! We look forward to seeing you.\"}",
+     "extra": {
+      "google": {
+       "thought_signature": "EqQBCqEBAVjVB3vgt5eWynSXRvMYexSpHenKyTKxhpic3Tw5sqcbgXbVWUGrAzTR3q28DcnFcjmieBgFJPZs+EKWUJ2nz8/FA16hN9oMbZUkl+ETBynTsiOwpmzwhhCxCQyNke2Us04LSP5LwZrmPTzP8RvA6KFkaHaIPJZ0G1ZMakcCVppEhPdhnt5CroL+NFj4cultSQ70O++B+pPLb7hfYTrkn+U="
+      }
+     }
+    }
+   ],
+   "usage": [
+    1808,
+    60
+   ],
+   "model": "gemini-3.5-flash-lite"
+  }
+ }
+]

@@ -6,12 +6,12 @@
    "text": null,
    "tool_calls": [
     {
-     "id": "call_11223656849146327386",
+     "id": "call_12355649132533983301",
      "name": "search_knowledge",
      "arguments": "{\"query\":\"domingo\"}",
      "extra": {
       "google": {
-       "thought_signature": "EqQBCqEBAVjVB3vEFvJIR1iG7qzM8Q+JiBC1+mwfflBxp2tm1pxs6GsBp3NibzxYlaDNsJ+yXLWIUXGBHBCMQ8ijkjY1rr8X8AFbXbuxS5ARB18x8kHwzHYRDQ/ycl79/tPUL2Oa0EFbp4diTKQs/BDkTKwzf2eiPMIOo82gx/2KgtphYlMKSSgjDBPtP9dYGy0pt2VZmWvQ1KNaB2I+tWkAsOi6AMQ="
+       "thought_signature": "EqQBCqEBAVjVB3vjEljLhTzUV0ViJXGruDwW2uNrDC+fyC+OBKJIaPlXMA25aPozTS3br5vQKGXgBfJqN0uLHWQBlRmrBT92tsAbCTrLu+FW/YWmdR8CAyXFSy61D+BcbDrpIk4Yql0CAZ7S8nvK+xluTESknwFf/3UyhpdHVGvLxd02HpfU3KgDiZQHOO5M3Mb+OsxZu7DJ1PqmUI47I6f9rlHsQsk="
       }
      }
     }
@@ -801,17 +801,17 @@
  },
  {
   "kind": "complete",
-  "request": "e535d951c1aa9356",
+  "request": "e083b28164a61ebd",
   "response": {
    "text": null,
    "tool_calls": [
     {
-     "id": "call_10557738979262654229",
+     "id": "call_1951903897502457153",
      "name": "submit_draft",
-     "arguments": "{\"citations\":[],\"customer_language\":\"es\",\"reply\":\"¡Hola Lucía! Los domingos estamos cerrados. Abrimos de lunes a sábado, así que si quieres podemos buscar un hueco para otro día, por ejemplo el lunes. ¿Te parece bien?\"}",
+     "arguments": "{\"citations\":[],\"reply\":\"¡Hola Lucía! Los domingos estamos cerrados. Abrimos de lunes a sábado, así que si quieres podemos buscar un hueco para otro día, por ejemplo el lunes. ¿Te parece bien?\",\"customer_language\":\"Spanish\"}",
      "extra": {
       "google": {
-       "thought_signature": "EqQBCqEBAVjVB3vsHcy+33Fr6bybjOB38hcOCMT3MyRbcqaQU+EG7DDEvCgxqIRCKTdb7rafqNydM3Gr4EjtdNzpqPjEeHTsGXhhZ8GaSeppcyX0anSNI8g30tjqRNbAtUPdP2wDVuFXMN3iFmS0ChRt3fJIS1FPbXTW8DulKAXMUy1y7utEcXeM9vGNC0UkGFsmLaF5tV1CCxWxN0NXQ6HLr0DtsEE="
+       "thought_signature": "EqQBCqEBAVjVB3vzuQSESAa/Na8tbi/Jk0/MnhuI4eXiRc82CzbEaKHTGvbFtHxej/a0Alnx/6kNE6Yjg1D7hX+3vxstI17SOpfMP1FjAS+PyZLS3hh6AGcKEPHj1vlFsb0LiGjkH0K5L90KNiOC5g1gDclOWKXGTagoj3sJAq+7Vllch90k/5v9psrLp/k7o14Mb0S3qEhwPdlKq3o04WcnhTHOWDc="
       }
      }
     }

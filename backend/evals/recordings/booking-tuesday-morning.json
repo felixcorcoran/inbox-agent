@@ -6,12 +6,12 @@
    "text": null,
    "tool_calls": [
     {
-     "id": "call_15151634020919440870",
+     "id": "call_431565109849535165",
      "name": "check_availability",
      "arguments": "{\"day\":\"2030-01-08\",\"service_id\":\"s1\"}",
      "extra": {
       "google": {
-       "thought_signature": "EqQBCqEBAVjVB3sMiXnQxtfgqiZo1VfHD+3PxKHNbPtxIWhEjaOSKJK+dya/qwxe2ixHjDFqY+8BiAHQ1BOlGif8eOlIJwf+ns1h0k/UCPFweBtEg4dev8AgNWYMMiFLG41K9FWlDpFHAgvXr15REgx6QXq8/0zsEPo7VyNU5QTXKIQHY01flZa67T84ktZ5muUsoTugCteuleGN1SbogZngKOx3q9o="
+       "thought_signature": "EqMBCqABAVjVB3st/X5sav9INV1gdLBfMfjUyox1Rj4sValsR/CuGT+/EH9W3heffPN0cL9bBf1cBBTcO6ULdvGHnZWNc0TycSa293IV9aIwNEu4wpQNOecgk5QoFC3QA/RPq0AnshzpnUl1sEJAvsfJRyv63OAB0jMrmcMR2nVcwJBZURZBzNc0+A/0pXIFcYdYy9EtbUA+UXDA6SECV3iHxB8/KQ=="
       }
      }
     }
@@ -25,24 +25,24 @@
  },
  {
   "kind": "complete",
-  "request": "944dd7fc9e5ec70b",
+  "request": "9f47721a8616d924",
   "response": {
    "text": null,
    "tool_calls": [
     {
-     "id": "call_4300765143214718216",
+     "id": "call_6051744528853483060",
      "name": "submit_draft",
-     "arguments": "{\"reply\":\"¡Hola, Lucía! Claro que sí, el martes por la mañana tenemos varios huecos para el corte de pelo. Por ejemplo, ¿te vendría bien a las 10:00, a las 11:00 o a las 12:00? Dime cuál te va mejor.\"}",
+     "arguments": "{\"reply\":\"¡Hola, Lucía! Claro que sí, tenemos hueco el martes por la mañana para un corte de pelo. ¿Te vendría bien a las 10:00, a las 11:00 o a las 12:00?\"}",
      "extra": {
       "google": {
-       "thought_signature": "EqQBCqEBAVjVB3vX6b/OS/aFkiMV0s6wpsKt56iKCI1/Ey0BWmqBzf8LtliRafXe8F49smtfZ7WCELgJ5OGFJXOxHb2Qaa4fnC1GtoYQa8unFiJo77AzKp/4wbyFLiY2zTDsFQ89WRUPB1stij2yBTXV22Pz3UVM1J+FhQptrTneWDH16xvt1qDQLyak3IUdlTX0KyjaBTheZU28SUanFSkwutNIC1Q="
+       "thought_signature": "EqMBCqABAVjVB3tVcyTpCE5KNI5tlJ9CtSGwUxw1Wli3JQL2W3lv3b8/zvecBLQtlcOtpWbrjC5EkQIdtUmjhH0NPCTNERse8aWA5SwsS7ymVTzy9oxItHMiuOQcGLlbhPV10PxG1dhNyhJwMRWWuc28bE3nDAW+4FnKbBYfq+FgRIDsr1rcDq337UhbCPElwqO4KUjGMU7xPnqei75288DkBFtGtA=="
       }
      }
     }
    ],
    "usage": [
     1867,
-    81
+    71
    ],
    "model": "gemini-3.5-flash-lite"
   }

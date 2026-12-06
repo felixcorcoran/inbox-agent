@@ -6,19 +6,19 @@
    "text": null,
    "tool_calls": [
     {
-     "id": "call_12831079899277392221",
+     "id": "call_17887408901211458501",
      "name": "submit_draft",
-     "arguments": "{\"reply\":\"¡Hola Lucía! El precio de las mechas es a consultar. ¿Te gustaría que te ayudemos con algo más o reservar una cita?\"}",
+     "arguments": "{\"reply\":\"¡Hola Lucía! El precio de las mechas es a consultar. ¿Te gustaría agendar una cita o necesitas más información?\"}",
      "extra": {
       "google": {
-       "thought_signature": "EqMBCqABAVjVB3sMgsm6oWIbhZYc0XGn8QDvXuGUXrcLUf+FJWiovzwEJZC6hwDmfob7rTaInkpNyIDHc23zKXh94WYCmK8h3wEXmiSVzl6uopxcYcZEVtEr0eqkTZcD/BVBQ2/mXrsEkPk/1IinUuU+2e58cJrQ4V+SaOzTFUXKbI0lwBgqEFal6z99HtHjBLC4OIvauLY+MYJxqyQL6NjeVvb6mQ=="
+       "thought_signature": "EqQBCqEBAVjVB3saww4iYcMmpZsuJKy6zDeLM99z2VfBjXMsrg4YQ3z1XOhOZSVvew0+b3JiZrbllcUPeLUNMzKJ9VeDiuw2qkKU1TL7RXm+FlJHyNf1HHLks8BFsv1yhF++upcLTJHlX9TwTmYwwwmZq8brjEQ7AW3lLrsrDlK7vf41THLXT/gysvX6+L6jgsjFSCowE6GfEOTxkLV9yUjtrwJcCZA="
       }
      }
     }
    ],
    "usage": [
     1599,
-    45
+    42
    ],
    "model": "gemini-3.5-flash-lite"
   }

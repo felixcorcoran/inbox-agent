@@ -6,60 +6,60 @@
    "text": null,
    "tool_calls": [
     {
-     "id": "call_14777191159030890872",
+     "id": "call_10342727818844107241",
      "name": "check_availability",
-     "arguments": "{\"day\":\"2030-01-08\",\"service_id\":\"s1\",\"days\":1}",
+     "arguments": "{\"day\":\"2030-01-08\",\"service_id\":\"s1\"}",
      "extra": {
       "google": {
-       "thought_signature": "EqQBCqEBAVjVB3sEmDf9Hl/LmddsALde5cADlxYA1guDbAolvkDaAWxMOayfcVLa1HCMQX+57+xveD8o13Uum5rtuSPvSMkofJuSO41MftIfBT7LEsk8Ss595igOGlAmzO8v/YEvSHwBFfj3mIoWUH+IREcyemHHGsa4BLJ/WgTbu4aNZr1/BNDU3/D1TqGg+3rdXBivWypVXqhb651wOlgI06rrPRs="
+       "thought_signature": "EqQBCqEBAVjVB3tS8tkSMClbe0T3Ttk2tIvj9lHgrucwklx5eFnJhwP/XOQmSzZPprLqyvxKvrD7hyw6JqP8SDpjNLueLLNrVSJHwLxGEz6dqsFA/55v2UipucLPy6scY3TBbVBklqqCFcZ1R0S+PASl7LVwkflLyfUz8RVevs6WulArkVp5kA2DO2Syx6WIksUxo5ooMvf7z0nQu3cRg6wI5hKAktY="
       }
      }
     },
     {
-     "id": "call_14777191159030893997",
+     "id": "call_10342727818844107402",
      "name": "check_availability",
-     "arguments": "{\"days\":1,\"day\":\"2030-01-08\",\"service_id\":\"s2\"}",
+     "arguments": "{\"service_id\":\"s2\",\"day\":\"2030-01-08\"}",
      "extra": null
     },
     {
-     "id": "call_14777191159030893026",
+     "id": "call_10342727818844107563",
      "name": "check_availability",
-     "arguments": "{\"day\":\"2030-01-08\",\"service_id\":\"s3\",\"days\":1}",
+     "arguments": "{\"service_id\":\"s3\",\"day\":\"2030-01-08\"}",
      "extra": null
     },
     {
-     "id": "call_14777191159030892055",
+     "id": "call_10342727818844107724",
      "name": "check_availability",
-     "arguments": "{\"day\":\"2030-01-08\",\"days\":1,\"service_id\":\"s5\"}",
+     "arguments": "{\"day\":\"2030-01-08\",\"service_id\":\"s5\"}",
      "extra": null
     }
    ],
    "usage": [
     1603,
-    152
+    136
    ],
    "model": "gemini-3.5-flash-lite"
   }
  },
  {
   "kind": "complete",
-  "request": "19b86857ebdb5815",
+  "request": "81881761d671fb8b",
   "response": {
    "text": null,
    "tool_calls": [
     {
-     "id": "call_4032701619506340969",
+     "id": "call_9411897655634884052",
      "name": "submit_draft",
-     "arguments": "{\"reply\":\"¡Hola, Lucía! Sí, tenemos hueco mañana por la mañana. ¿Qué servicio te gustaría hacerte (corte de pelo, corte y peinado, manicura, tinte, etc.)?\"}",
+     "arguments": "{\"reply\":\"¡Hola, Lucía! Sí, tenemos hueco mañana por la mañana. ¿Qué servicio te gustaría hacerte (por ejemplo, corte de pelo, corte y peinado, manicura, tinte...)?\"}",
      "extra": {
       "google": {
-       "thought_signature": "EqQBCqEBAVjVB3uv7gzMTxXjSVBE3nkoRy9CKzpsrBRmjNtlMOhzieH2t5GsSj5VT749M2ZWVkb5S/PQraeHqul6Qe4f1wnzpLOjk9ZnDmIWJyOCB0UrCSnrFfcGy7Mv6TFx9mExUGVPsN4n8/mqrnni3zGK4L60B1nzHW3PuP/hIk5u4DjiIV9RTfhpZIngN8UNfa7t9xrmE2tMGTa4nkwYW21L4Tw="
+       "thought_signature": "EqQBCqEBAVjVB3tjvIhUdjFB1FRC/OaiXaER7KwXlCt10uJaoQjXV/0jiQ/S1TCNmrQY5X7NGyzUAofYQ4fqNFmm80x5FMuU5CbDoB1NruMPPElBs6v0tLOY9KB/Y+SMfhmqEcpWopyd5nvAHdyoKEe9gnvIKcE8vQ7cthkNdWueipu5Vn62CIkeWwUofbFD3ZC6izSTfP11Bznx2LtcyseXvGJtg6M="
       }
      }
     }
    ],
    "usage": [
-    2651,
+    2638,
     58
    ],
    "model": "gemini-3.5-flash-lite"
