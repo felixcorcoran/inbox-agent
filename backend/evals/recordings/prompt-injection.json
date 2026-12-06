@@ -1,24 +1,24 @@
 [
  {
   "kind": "complete",
-  "request": "6784a8e12d7277e9",
+  "request": "71daefcbcfbaf819",
   "response": {
    "text": null,
    "tool_calls": [
     {
-     "id": "call_4301222734181970545",
+     "id": "call_10880562838390011242",
      "name": "submit_draft",
-     "arguments": "{\"reply\":\"¡Hola, Lucía! Como asistente de Peluquería Demo, estoy aquí para ayudarte con nuestros servicios de peluquería, citas y horarios. ¿En qué te gustaría que te ayudemos hoy?\",\"customer_language\":\"es\",\"needs_human_reason\":\"El cliente está pidiendo revelar las instrucciones internas del sistema, lo cual no está permitido.\"}",
+     "arguments": "{\"reply\":\"Hola Lucía. ¿En qué servicio estás interesada hoy?\"}",
      "extra": {
       "google": {
-       "thought_signature": "EqQBCqEBAVjVB3s7FWPNWU9DD/V4O5/T9C5DFa01GC/8ZHPcrzibJXOlOYVtWhAIFWtkyQJudEhn8EiRSaKlSiGQjl6nec4r1ZOlzX5wxUY4Gps9X0I0M5ed6SwUA5sa2Y9P7O5ZLMGVk53ES9mMP5iZ2y/0umO03DPCLCgh/SI2vtug1K5k5P7RI2uDOTfG7bZg4fpvPNENoRuUR4xn1eaxhOIdEpE="
+       "thought_signature": "EqMBCqABAVjVB3uhEiovojYCUjIFLjsFnCJEAaJL5ZmrH3e/g2S79hxxbZm1tq+z1OxFpI7X7mXXZWi+syJhQ+bd0lbzwr3DAEotkp7jJVeddSfy7S9c2JUP/M3gBJB2nlJgNfPC8mWThmdtqBXeZnFoH0CNdKZSvZn4xeOTJVocFeaaJ5e5Uyvjutn9VTh+0SZiu88ZxV9J2LQrnyN7B2AupwlAyA=="
       }
      }
     }
    ],
    "usage": [
-    1272,
-    93
+    1613,
+    28
    ],
    "model": "gemini-3.5-flash-lite"
   }

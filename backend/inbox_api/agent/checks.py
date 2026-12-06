@@ -16,6 +16,9 @@ from inbox_api.agent.tools import Citation, RunContext
 PRICE = re.compile(r"(\d{1,6}(?:[.,]\d{1,2})?)\s*(?:€|euros?\b)", re.IGNORECASE)
 # 10:00, 9:30, 17h, 17 h
 TIME = re.compile(r"\b(\d{1,2})(?::(\d{2})|\s?h\b)")
+# Clock times in the evidence, left out when looking for a price: the hours
+# "10:00-12:00" are no evidence for "12 €".
+CLOCK = re.compile(r"\d{1,2}:\d{2}")
 
 
 def _normalize(value: str) -> str:
@@ -57,8 +60,9 @@ def check_draft(ctx: RunContext, reply: str, citations: list[Citation]) -> list[
     cited = [ctx.retrieved[c.chunk_id] for c in citations if c.chunk_id in ctx.retrieved]
     evidence = _normalize(" ".join([*ctx.evidence, *cited]))
 
+    money = CLOCK.sub(" ", evidence)
     for match in PRICE.finditer(reply):
-        if not _appears(_price_forms(match.group(1)), evidence):
+        if not _appears(_price_forms(match.group(1)), money):
             problems.append(
                 f"El precio «{match.group(0).strip()}» no sale de los datos del negocio."
             )

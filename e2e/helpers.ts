@@ -2,6 +2,10 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Browser, type Page } from "@playwright/test";
 
 export async function expectNoAccessibilityViolations(page: Page) {
+  // Let entry animations finish: a message fading in has low contrast for a moment.
+  await page.evaluate(() =>
+    Promise.all(document.getAnimations().map((a) => a.finished)),
+  );
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze();
@@ -73,6 +77,16 @@ export async function customerWrites(
   await page.getByLabel("Tu nombre").fill("Lucía");
   await page.getByLabel("Mensaje").fill(message);
   await page.getByRole("button", { name: "Enviar" }).click();
-  await expect(page.getByText("Te responderán aquí")).toBeVisible();
+  await expect(page.getByText(message)).toBeVisible();
   return page;
+}
+
+/** Every reply waits for a person in the team (Ajustes → Asistente). */
+export async function reviewReplies(page: Page) {
+  await nav(page, "Ajustes").click();
+  const review = page.getByLabel("Revisar cada respuesta antes de enviarla");
+  // The box follows the saved setting, so it changes once the save is done.
+  await review.click();
+  await expect(review).toBeChecked();
+  await nav(page, "Bandeja").click();
 }

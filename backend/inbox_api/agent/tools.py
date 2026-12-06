@@ -83,7 +83,9 @@ class SubmitDraft(BaseModel):
     )
     citations: list[Citation] = Field(default_factory=list, max_length=5)
     proposal_ids: list[str] = Field(
-        default_factory=list, max_length=1, description="Bookings to propose, from propose_booking"
+        default_factory=list,
+        max_length=1,
+        description="The booking the customer chose, from propose_booking",
     )
     needs_human_reason: str | None = Field(
         default=None, max_length=300, description="Why a person must look at this, if so"
@@ -147,14 +149,34 @@ def _service(ctx: RunContext, db: Any, short: str) -> scheduling.Service:
     return service
 
 
-def services_for_prompt(ctx: RunContext) -> tuple[str, str]:
-    """The services as a block for the system prompt, and as JSON for the run's steps.
+HOURS_HEADER = "Opening hours, in the business's time zone:"
+WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
-    They count as evidence, like any tool result, for the checks on prices.
+
+def opening_hours(ctx: RunContext) -> str:
+    """The week in one line: "Monday 10:00-14:00, 17:00-20:00; …; Sunday closed".
+
+    In the prompt so the model knows a closed day without searching for it.
+    """
+    with app_transaction(tenant_id=str(ctx.tenant_id)) as db:
+        week = scheduling.week(db, ctx.tenant_id)
+    days = []
+    for number, name in enumerate(WEEKDAYS, start=1):
+        spans = [f"{i.opens:%H:%M}-{i.closes:%H:%M}" for i in week if i.weekday == number]
+        days.append(f"{name} {', '.join(spans) if spans else 'closed'}")
+    return "; ".join(days)
+
+
+def services_for_prompt(ctx: RunContext) -> tuple[str, str]:
+    """The services and the opening hours as a block for the system prompt, and the
+    services as JSON for the run's steps.
+
+    Both count as evidence, like any tool result, for the checks on prices and times.
     """
     output = json.dumps(list_services(ctx), ensure_ascii=False)
-    ctx.evidence.append(output)
-    return f"{SERVICES_HEADER}\n{output}\n", output
+    hours = opening_hours(ctx)
+    ctx.evidence.extend([output, hours])
+    return f"{SERVICES_HEADER}\n{output}\n{HOURS_HEADER} {hours}\n", output
 
 
 def preloaded_services(messages: list[Any]) -> list[dict[str, Any]]:
@@ -221,7 +243,7 @@ def propose_booking(ctx: RunContext, args: ProposeBooking) -> dict[str, Any]:
         "with": booking["resource"],
         "start": booking["start"],
         "end": booking["end"],
-        "note": "Not booked yet: a person approves it with your reply.",
+        "note": "Not booked yet: attach it to your reply with proposal_ids.",
     }
 
 
@@ -249,7 +271,8 @@ TOOLS: dict[str, tuple[type[BaseModel], Impl, str]] = {
     "propose_booking": (
         ProposeBooking,
         propose_booking,
-        "Check a start time and prepare a booking for a person to approve. It does not book.",
+        "Check the one time the customer chose and prepare it as a booking to attach to "
+        "your reply. Only after they chose it; to offer times, use check_availability.",
     ),
 }
 

@@ -71,6 +71,9 @@ class WidgetMessage(BaseModel):
 class WidgetThread(BaseModel):
     business_name: str
     status: str
+    answers_right_away: bool = Field(
+        description="The assistant replies on its own, so an answer is seconds away"
+    )
     messages: list[WidgetMessage]
 
 
@@ -140,7 +143,8 @@ def read_thread(
     tenant_id, thread_id = resolve_thread(db, token)
     head = db.execute(
         text(
-            "select t.name as business_name, th.status from threads th"
+            "select t.name as business_name, th.status,"
+            " t.assistant_enabled and not t.review_replies as sends_itself from threads th"
             " join tenants t on t.id = th.tenant_id where th.tenant_id = :t and th.id = :id"
         ),
         {"t": tenant_id, "id": thread_id},
@@ -157,6 +161,7 @@ def read_thread(
     return WidgetThread(
         business_name=head.business_name,
         status=head.status,
+        answers_right_away=head.sends_itself and drafts.provider() is not None,
         messages=[WidgetMessage.model_validate(r._asdict()) for r in rows],
     )
 

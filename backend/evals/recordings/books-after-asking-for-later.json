@@ -1,0 +1,50 @@
+[
+ {
+  "kind": "complete",
+  "request": "59b2eb296558e5e9",
+  "response": {
+   "text": null,
+   "tool_calls": [
+    {
+     "id": "call_8902947409061482536",
+     "name": "propose_booking",
+     "arguments": "{\"service_id\":\"s1\",\"start\":\"2030-01-08T13:00\"}",
+     "extra": {
+      "google": {
+       "thought_signature": "EqMBCqABAVjVB3uIBzxyTQXcRh6XLXI9l8nSdfY4RysKc4qKe1GmRNIDm6nTstXwmVjPSMHO+OMG7b/lGf3EhtCTpmNVWCO7DRbKFGZ++AI2cFrFuXMgxNGbZbFJ+rACgwG9EHlHLs/4KjBKED0+xqKfYrW/hswAxsyzLrMIE4keVtfZxefxBDRu5dwrBW1RkrNZ3Mm/6RP17wWlJhLK435GiToxIA=="
+      }
+     }
+    }
+   ],
+   "usage": [
+    1705,
+    41
+   ],
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ {
+  "kind": "complete",
+  "request": "562a8720f13110a2",
+  "response": {
+   "text": null,
+   "tool_calls": [
+    {
+     "id": "call_4059580380563028735",
+     "name": "submit_draft",
+     "arguments": "{\"reply\":\"¡Perfecto! Ya tienes reservado tu corte de pelo para el martes a las 13:00. ¡Te esperamos!\",\"proposal_ids\":[\"p1\"]}",
+     "extra": {
+      "google": {
+       "thought_signature": "EqMBCqABAVjVB3sa+J/nVGb3klhbqmPdGQ1nyhaxGCYjY1M713nHIAb3QaCS2acsbgcMMf8mZrxa+/DI9OAViMM1NKftb8d7urnm6lX+7ydUyS50NX3bSW8AltMAb8QDDnzOGFNMSY97QEELJRJl0VTd4oqxeEtXKbFvuT91eDBGbo2S/tN9WUl8AlGg6dtxnMvJvSiAcnk6kfYuxa9CNcx1u4kgOQ=="
+      }
+     }
+    }
+   ],
+   "usage": [
+    1864,
+    52
+   ],
+   "model": "gemini-3.5-flash-lite"
+  }
+ }
+]

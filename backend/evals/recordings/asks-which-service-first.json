@@ -1,0 +1,68 @@
+[
+ {
+  "kind": "complete",
+  "request": "c975abe31699801b",
+  "response": {
+   "text": null,
+   "tool_calls": [
+    {
+     "id": "call_14777191159030890872",
+     "name": "check_availability",
+     "arguments": "{\"day\":\"2030-01-08\",\"service_id\":\"s1\",\"days\":1}",
+     "extra": {
+      "google": {
+       "thought_signature": "EqQBCqEBAVjVB3sEmDf9Hl/LmddsALde5cADlxYA1guDbAolvkDaAWxMOayfcVLa1HCMQX+57+xveD8o13Uum5rtuSPvSMkofJuSO41MftIfBT7LEsk8Ss595igOGlAmzO8v/YEvSHwBFfj3mIoWUH+IREcyemHHGsa4BLJ/WgTbu4aNZr1/BNDU3/D1TqGg+3rdXBivWypVXqhb651wOlgI06rrPRs="
+      }
+     }
+    },
+    {
+     "id": "call_14777191159030893997",
+     "name": "check_availability",
+     "arguments": "{\"days\":1,\"day\":\"2030-01-08\",\"service_id\":\"s2\"}",
+     "extra": null
+    },
+    {
+     "id": "call_14777191159030893026",
+     "name": "check_availability",
+     "arguments": "{\"day\":\"2030-01-08\",\"service_id\":\"s3\",\"days\":1}",
+     "extra": null
+    },
+    {
+     "id": "call_14777191159030892055",
+     "name": "check_availability",
+     "arguments": "{\"day\":\"2030-01-08\",\"days\":1,\"service_id\":\"s5\"}",
+     "extra": null
+    }
+   ],
+   "usage": [
+    1603,
+    152
+   ],
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ {
+  "kind": "complete",
+  "request": "19b86857ebdb5815",
+  "response": {
+   "text": null,
+   "tool_calls": [
+    {
+     "id": "call_4032701619506340969",
+     "name": "submit_draft",
+     "arguments": "{\"reply\":\"¡Hola, Lucía! Sí, tenemos hueco mañana por la mañana. ¿Qué servicio te gustaría hacerte (corte de pelo, corte y peinado, manicura, tinte, etc.)?\"}",
+     "extra": {
+      "google": {
+       "thought_signature": "EqQBCqEBAVjVB3uv7gzMTxXjSVBE3nkoRy9CKzpsrBRmjNtlMOhzieH2t5GsSj5VT749M2ZWVkb5S/PQraeHqul6Qe4f1wnzpLOjk9ZnDmIWJyOCB0UrCSnrFfcGy7Mv6TFx9mExUGVPsN4n8/mqrnni3zGK4L60B1nzHW3PuP/hIk5u4DjiIV9RTfhpZIngN8UNfa7t9xrmE2tMGTa4nkwYW21L4Tw="
+      }
+     }
+    }
+   ],
+   "usage": [
+    2651,
+    58
+   ],
+   "model": "gemini-3.5-flash-lite"
+  }
+ }
+]

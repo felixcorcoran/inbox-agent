@@ -2,24 +2,24 @@
 
 [Read in English](README.en.md)
 
-Una recepción con IA para pequeños negocios. Los clientes escriben desde un chat en la web del negocio. Un agente prepara la respuesta con los datos del propio negocio (servicios, precios, horario, huecos libres, notas) y propone la cita si la piden. **Nada llega al cliente, ni se reserva nada, hasta que una persona lo aprueba.**
+Una recepción con IA para pequeños negocios. Los clientes escriben desde un chat en la web del negocio. Un agente responde al momento con los datos del propio negocio (servicios, precios, horario, huecos libres, notas) y reserva la cita cuando el cliente elige una hora libre. **Lo que no sale de esos datos no se envía: espera a una persona.** Si el negocio lo prefiere, puede revisar cada respuesta antes de enviarla.
 
 **[Pruébalo sin registrarte →](https://inbox-agent-rust.vercel.app/demo)** Crea una peluquería de prueba solo para ti, con el chat del cliente al lado de la bandeja. Se borra al día siguiente.
 
 ![Bandeja de la demo con el chat del cliente al lado: Lucía pregunta por el precio de un corte, un hueco el martes por la tarde y dónde aparcar, y en la bandeja aparece «Respuesta lista».](docs/capturas/demo-bandeja-y-chat.png)
 
-La respuesta que prepara el asistente, con la cita que reservará, la nota de la que saca el dato y los pasos que siguió («¿Por qué?»). Capturada con Gemini de verdad:
+Si el negocio revisa las respuestas antes de enviarlas, la bandeja enseña la que prepara el asistente, con la cita que reservará, la nota de la que saca el dato y los pasos que siguió («¿Por qué?»). Capturada con Gemini de verdad:
 
 ![Borrador del asistente: precio del corte, propuesta para el martes a las 17:00 con Javi, la nota del aparcamiento de la que lo saca y los cinco pasos que dio.](docs/capturas/borrador.png)
 
-Al aprobarla, el cliente recibe la respuesta y la cita queda en la agenda:
+Cuando el cliente elige hora, o al aprobarla, la cita queda en la agenda:
 
 ![Agenda con la cita de Lucía, corte de pelo con Javi.](docs/capturas/agenda.png)
 
 ## Qué hay dentro
 
 - [Diseño](docs/diseno.md): alcance, arquitectura, flujos, modelo de datos, API, agente, seguridad, límites, pruebas e hitos.
-- [18 decisiones de arquitectura](docs/decisiones/README.md), cada una con su contexto, sus consecuencias y lo que se descartó.
+- [19 decisiones de arquitectura](docs/decisiones/README.md), cada una con su contexto, sus consecuencias y lo que se descartó.
 - Pruebas que comprueban las garantías de verdad: aislamiento entre negocios en todas las tablas y rutas (también con un usuario de base de datos como el de Neon), citas que no pueden solaparse, aprobaciones que se pueden reintentar, pruebas de punta a punta en escritorio y móvil con comprobaciones de accesibilidad, y [evaluaciones del asistente](#evaluaciones-del-asistente) grabadas de Gemini.
 
 El código, sus comentarios y los commits van en inglés; la documentación, en español ([decisión 0013](docs/decisiones/0013-codigo-en-ingles-documentacion-en-espanol.md)). La interfaz está en español y en inglés, según el navegador, con un botón para cambiar ([decisión 0018](docs/decisiones/0018-interfaz-en-dos-idiomas-sin-idioma-en-la-url.md)).
@@ -28,7 +28,7 @@ El código, sus comentarios y los commits van en inglés; la documentación, en 
 
 1. **Casi no cuesta nada tenerlo en marcha.** Todo funciona con planes gratuitos y sin tarjeta. La única excepción es la clave de Gemini de la demo pública: es de pago, para no depender del límite por minuto del plan gratuito, y la app la limita a 300 respuestas del asistente al día en total, así que el gasto máximo está acotado. Si se acaba un cupo, la función se para con un aviso claro. Ver [decisión 0002](docs/decisiones/0002-coste-cero-sin-tarjeta.md).
 2. **Cualquiera lo prueba en 30 segundos** sin registrarse: `/demo` abre un negocio de prueba con el chat del cliente y la bandeja del dueño, uno al lado del otro.
-3. **La IA propone, una persona decide.** Las herramientas que puede usar el modelo no cambian nada; lo que cambia algo es la aprobación. Ver [decisión 0006](docs/decisiones/0006-la-ia-propone-una-persona-aprueba.md).
+3. **El asistente responde solo; los límites están en el código.** Las herramientas del modelo no cambian nada. Lo que envía y reserva es el mismo paso que usaría una persona, que vuelve a comprobar el hueco, y la base de datos impide las citas solapadas. Una respuesta con datos que no salen del negocio, o una segunda cita en la misma conversación, espera a una persona. Ver decisiones [0006](docs/decisiones/0006-la-ia-propone-una-persona-aprueba.md) y [0019](docs/decisiones/0019-el-asistente-responde-solo-con-limites-en-codigo.md).
 
 ## Stack
 

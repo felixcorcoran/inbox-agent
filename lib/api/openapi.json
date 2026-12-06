@@ -1294,6 +1294,11 @@
             "title": "Name",
             "type": "string"
           },
+          "review_replies": {
+            "description": "Replies wait for a person; otherwise the assistant sends them itself",
+            "title": "Review Replies",
+            "type": "boolean"
+          },
           "role": {
             "enum": [
               "owner",
@@ -1317,6 +1322,7 @@
           "slug",
           "timezone",
           "assistant_enabled",
+          "review_replies",
           "is_demo",
           "expires_at",
           "role"
@@ -1349,6 +1355,17 @@
               }
             ],
             "title": "Name"
+          },
+          "review_replies": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Replies"
           },
           "timezone": {
             "anyOf": [
@@ -1486,6 +1503,11 @@
             "title": "Id",
             "type": "string"
           },
+          "last_by_assistant": {
+            "description": "The last message was sent by the assistant",
+            "title": "Last By Assistant",
+            "type": "boolean"
+          },
           "last_direction": {
             "enum": [
               "inbound",
@@ -1520,7 +1542,8 @@
           "status",
           "last_message_at",
           "preview",
-          "last_direction"
+          "last_direction",
+          "last_by_assistant"
         ],
         "title": "ThreadSummary",
         "type": "object"
@@ -1528,7 +1551,7 @@
       "Usage": {
         "properties": {
           "drafts_approved": {
-            "description": "Last 30 days, sent as written",
+            "description": "Last 30 days, a person sent them as written",
             "title": "Drafts Approved",
             "type": "integer"
           },
@@ -1544,6 +1567,11 @@
           },
           "drafts_rejected": {
             "title": "Drafts Rejected",
+            "type": "integer"
+          },
+          "drafts_sent_by_assistant": {
+            "description": "Last 30 days, sent by the assistant itself, with no person in between",
+            "title": "Drafts Sent By Assistant",
             "type": "integer"
           },
           "median_minutes_to_decision": {
@@ -1570,6 +1598,7 @@
         "required": [
           "runs_today",
           "runs_limit",
+          "drafts_sent_by_assistant",
           "drafts_approved",
           "drafts_edited",
           "drafts_rejected",
@@ -1715,6 +1744,11 @@
       },
       "WidgetThread": {
         "properties": {
+          "answers_right_away": {
+            "description": "The assistant replies on its own, so an answer is seconds away",
+            "title": "Answers Right Away",
+            "type": "boolean"
+          },
           "business_name": {
             "title": "Business Name",
             "type": "string"
@@ -1734,6 +1768,7 @@
         "required": [
           "business_name",
           "status",
+          "answers_right_away",
           "messages"
         ],
         "title": "WidgetThread",

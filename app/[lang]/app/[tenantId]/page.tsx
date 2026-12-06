@@ -29,6 +29,7 @@ const copy = defineCopy({
     empty: "No hay conversaciones aquí.",
     replyReady: "Respuesta lista",
     you: "Tú: ",
+    assistant: "Asistente: ",
     more: "Ver más",
   },
   en: {
@@ -44,6 +45,7 @@ const copy = defineCopy({
     empty: "No conversations here.",
     replyReady: "Reply ready",
     you: "You: ",
+    assistant: "Assistant: ",
     more: "Show more",
   },
 });
@@ -131,7 +133,8 @@ export default function InboxPage() {
                     </time>
                   </span>
                   <span className="line-clamp-2 text-sm text-muted">
-                    {thread.last_direction === "outbound" && t.you}
+                    {thread.last_direction === "outbound" &&
+                      (thread.last_by_assistant ? t.assistant : t.you)}
                     {thread.preview}
                   </span>
                 </Link>

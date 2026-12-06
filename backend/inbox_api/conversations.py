@@ -138,11 +138,12 @@ def reply(
     *,
     message_id: uuid.UUID,
     body: str,
-    author_user_id: str,
-    author_name: str,
+    author_user_id: str | None,
+    author_name: str | None,
     draft_id: uuid.UUID | None = None,
 ) -> bool:
-    """A reply written by someone in the team. False if this message id was already saved.
+    """A reply from the team, or the assistant's own (no author, a draft). False if this
+    message id was already saved.
 
     The id comes from the client, so a retried request saves the reply once.
     """

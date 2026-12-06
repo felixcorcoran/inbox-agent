@@ -1350,6 +1350,11 @@ export interface components {
             /** Name */
             name: string;
             /**
+             * Review Replies
+             * @description Replies wait for a person; otherwise the assistant sends them itself
+             */
+            review_replies: boolean;
+            /**
              * Role
              * @enum {string}
              */
@@ -1365,6 +1370,8 @@ export interface components {
             assistant_enabled?: boolean | null;
             /** Name */
             name?: string | null;
+            /** Review Replies */
+            review_replies?: boolean | null;
             /**
              * Timezone
              * @description IANA name, e.g. Europe/Madrid or Atlantic/Canary
@@ -1427,6 +1434,11 @@ export interface components {
              */
             id: string;
             /**
+             * Last By Assistant
+             * @description The last message was sent by the assistant
+             */
+            last_by_assistant: boolean;
+            /**
              * Last Direction
              * @enum {string}
              */
@@ -1448,7 +1460,7 @@ export interface components {
         Usage: {
             /**
              * Drafts Approved
-             * @description Last 30 days, sent as written
+             * @description Last 30 days, a person sent them as written
              */
             drafts_approved: number;
             /**
@@ -1463,6 +1475,11 @@ export interface components {
             drafts_needing_review: number;
             /** Drafts Rejected */
             drafts_rejected: number;
+            /**
+             * Drafts Sent By Assistant
+             * @description Last 30 days, sent by the assistant itself, with no person in between
+             */
+            drafts_sent_by_assistant: number;
             /** Median Minutes To Decision */
             median_minutes_to_decision: number | null;
             /** Runs Limit */
@@ -1526,6 +1543,11 @@ export interface components {
         };
         /** WidgetThread */
         WidgetThread: {
+            /**
+             * Answers Right Away
+             * @description The assistant replies on its own, so an answer is seconds away
+             */
+            answers_right_away: boolean;
             /** Business Name */
             business_name: string;
             /** Messages */

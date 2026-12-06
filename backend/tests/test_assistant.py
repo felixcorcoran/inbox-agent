@@ -79,8 +79,15 @@ def ana(as_user: AsUser) -> Api:
 
 @pytest.fixture
 def salon(ana: Api) -> dict[str, str]:
-    """Open Mondays 10-12, one chair, a 30-minute cut at 18 €, and the chat on."""
+    """Open Mondays 10-12, one chair, a 30-minute cut at 18 €, and the chat on.
+
+    Replies wait for a person, so each step can be looked at; the assistant
+    sending on its own is tested further down.
+    """
     tenant = ana.create_tenant("Peluquería Ana")
+    ana.client.patch(
+        f"/api/v1/tenants/{tenant}", json={"review_replies": True}, headers=ana.headers
+    )
     ana.client.put(
         f"/api/v1/tenants/{tenant}/opening-hours",
         json={"intervals": [{"weekday": 1, "opens": "10:00", "closes": "12:00"}]},
@@ -515,15 +522,22 @@ def test_the_built_in_receptionist_drafts_from_real_tool_results(
     from inbox_api.agent.fake import ScriptedProvider, receptionist
 
     drafts.use_provider(ScriptedProvider(receptionist))
+    lucia = Customer(client)
     try:
-        Customer(client).open(salon["key"])
-        draft = first_thread(ana, salon["tenant"])["draft"]
+        lucia.open(salon["key"])
+        thread = first_thread(ana, salon["tenant"])
+        offer = thread["draft"]
+        approve(ana, salon["tenant"], thread)
+        lucia.write("Sí, perfecto")
+        accepted = first_thread(ana, salon["tenant"])["draft"]
     finally:
         drafts.use_provider(None)
 
-    assert draft["body"].startswith("¡Hola! Corte cuesta 18 €.")
-    assert draft["needs_human_reason"] is None  # every fact came from a tool
-    assert len(draft["proposed_actions"]) == 1
+    assert offer["body"].startswith("¡Hola! Corte cuesta 18 €. Tenemos libre")
+    assert offer["needs_human_reason"] is None  # every fact came from a tool
+    assert offer["proposed_actions"] == []  # it asks before booking
+    assert accepted["body"].endswith("el equipo te lo confirma enseguida.")
+    assert len(accepted["proposed_actions"]) == 1
 
 
 def test_usage_counts_runs_and_how_drafts_were_decided(
@@ -544,3 +558,127 @@ def test_usage_counts_runs_and_how_drafts_were_decided(
     assert usage["runs_limit"] == 100
     assert (usage["drafts_approved"], usage["drafts_edited"], usage["drafts_rejected"]) == (0, 1, 1)
     assert usage["median_minutes_to_decision"] is not None
+
+
+# ------------------------------------------------- the assistant sends itself
+
+
+@pytest.fixture
+def sends_itself(ana: Api, salon: dict[str, str]) -> dict[str, str]:
+    """The same salon, with replies going out as soon as the assistant writes them."""
+    response = ana.client.patch(
+        f"/api/v1/tenants/{salon['tenant']}", json={"review_replies": False}, headers=ana.headers
+    )
+    assert response.json()["review_replies"] is False
+    return salon
+
+
+def thread_of(ana: Api, tenant: str) -> dict[str, Any]:
+    thread_id = ana.get(f"/tenants/{tenant}/threads?status=all").json()["threads"][0]["id"]
+    return dict(ana.get(f"/tenants/{tenant}/threads/{thread_id}").json())
+
+
+def count(owner_engine: Engine, sql: str) -> Any:
+    with owner_engine.connect() as db:
+        return db.execute(text(sql)).scalar_one()
+
+
+def test_new_businesses_let_the_assistant_reply_on_its_own(ana: Api) -> None:
+    assert ana.get(f"/tenants/{ana.create_tenant()}").json()["review_replies"] is False
+
+
+def test_the_reply_and_the_booking_go_out_without_a_person(
+    client: TestClient,
+    ana: Api,
+    sends_itself: dict[str, str],
+    model: ScriptedProvider,
+    owner_engine: Engine,
+) -> None:
+    lucia = Customer(client)
+    lucia.open(sends_itself["key"], body="Un corte el lunes a las 10:00, por favor")
+
+    thread = thread_of(ana, sends_itself["tenant"])
+    [message] = lucia.read().json()["messages"][1:]
+
+    assert message["body"] == "Te propongo el lunes a las 10:00 para Corte."
+    assert thread["status"] == "answered"
+    assert thread["draft"] is None
+    assert thread["messages"][-1]["author_name"] is None  # the assistant, not a person
+    assert count(owner_engine, "select decided_by from drafts") == drafts.ASSISTANT
+    assert count(owner_engine, "select created_by from bookings") == drafts.ASSISTANT
+    usage = ana.get(f"/tenants/{sends_itself['tenant']}/usage").json()
+    assert (usage["drafts_sent_by_assistant"], usage["drafts_approved"]) == (1, 0)
+    assert usage["median_minutes_to_decision"] is None  # no person decided anything
+
+
+def test_a_draft_that_fails_a_check_waits_for_a_person(
+    client: TestClient,
+    ana: Api,
+    sends_itself: dict[str, str],
+    model: ScriptedProvider,
+    owner_engine: Engine,
+) -> None:
+    model.turns = receptionist(reply="El corte cuesta 12 € y hay hueco el lunes a las 10:00.")
+    lucia = Customer(client)
+    lucia.open(sends_itself["key"])
+
+    thread = first_thread(ana, sends_itself["tenant"])
+
+    assert thread["status"] == "awaiting_approval"
+    assert "«12 €»" in thread["draft"]["needs_human_reason"]
+    assert len(lucia.read().json()["messages"]) == 1  # nothing reached the customer
+    assert count(owner_engine, "select count(*) from bookings") == 0
+
+
+def test_when_the_assistant_hands_over_the_reply_goes_and_the_team_still_sees_it(
+    client: TestClient, ana: Api, sends_itself: dict[str, str], model: ScriptedProvider
+) -> None:
+    def hands_over(messages: list[Message]) -> AssistantTurn:
+        return turn(
+            call(
+                "submit_draft",
+                reply="Lo consultamos con el equipo y te decimos algo enseguida.",
+                needs_human_reason="Pregunta por un tinte que no está en la lista.",
+            )
+        )
+
+    model.turns = hands_over
+    lucia = Customer(client)
+    lucia.open(sends_itself["key"], body="¿Hacéis tintes veganos?")
+
+    thread = first_thread(ana, sends_itself["tenant"])  # listed as needing a reply
+
+    assert thread["status"] == "open"
+    assert lucia.read().json()["messages"][-1]["body"].startswith("Lo consultamos")
+
+
+def test_a_second_booking_in_the_same_conversation_waits_for_a_person(
+    client: TestClient,
+    ana: Api,
+    sends_itself: dict[str, str],
+    model: ScriptedProvider,
+    owner_engine: Engine,
+) -> None:
+    lucia = Customer(client)
+    lucia.open(sends_itself["key"], body="Un corte el lunes a las 10:00")
+    lucia.write("Y otro a las 10:30 para mi hermana")
+
+    thread = first_thread(ana, sends_itself["tenant"])
+
+    assert count(owner_engine, "select count(*) from bookings") == 1
+    assert thread["status"] == "awaiting_approval"
+    assert "Ya tiene una cita" in thread["draft"]["needs_human_reason"]
+
+
+def test_widget_says_whether_the_assistant_answers_right_away(
+    client: TestClient, ana: Api, salon: dict[str, str], model: ScriptedProvider
+) -> None:
+    lucia = Customer(client)
+    lucia.open(salon["key"])
+    reviewed = lucia.read().json()["answers_right_away"]
+    ana.client.patch(
+        f"/api/v1/tenants/{salon['tenant']}", json={"review_replies": False}, headers=ana.headers
+    )
+
+    assert reviewed is False
+    assert lucia.read().json()["answers_right_away"] is True

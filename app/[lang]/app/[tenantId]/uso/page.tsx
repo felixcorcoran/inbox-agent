@@ -21,7 +21,8 @@ const copy = defineCopy({
     atLimit:
       "Al llegar al límite, los mensajes siguen llegando y el equipo responde a mano hasta mañana.",
     month: "Últimos 30 días",
-    approved: "Enviadas tal cual",
+    byAssistant: "Enviadas por el asistente",
+    approved: "Aprobadas tal cual",
     edited: "Editadas antes de enviar",
     rejected: "Descartadas",
     review: "Marcadas para revisar",
@@ -41,7 +42,8 @@ const copy = defineCopy({
     atLimit:
       "At the limit, messages keep arriving and the team answers by hand until tomorrow.",
     month: "Last 30 days",
-    approved: "Sent as drafted",
+    byAssistant: "Sent by the assistant",
+    approved: "Approved as drafted",
     edited: "Edited before sending",
     rejected: "Discarded",
     review: "Flagged for review",
@@ -72,7 +74,11 @@ export default function UsagePage() {
   if (!usage.data) return <p className="text-muted">{t.loading}</p>;
 
   const u = usage.data;
-  const decided = u.drafts_approved + u.drafts_edited + u.drafts_rejected;
+  const decided =
+    u.drafts_sent_by_assistant +
+    u.drafts_approved +
+    u.drafts_edited +
+    u.drafts_rejected;
   const percent = (n: number) =>
     decided ? `${Math.round((n / decided) * 100)} %` : "—";
 
@@ -107,8 +113,13 @@ export default function UsagePage() {
         <h2 id="month" className="font-semibold">
           {t.month}
         </h2>
-        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
           {[
+            [
+              t.byAssistant,
+              u.drafts_sent_by_assistant,
+              percent(u.drafts_sent_by_assistant),
+            ],
             [t.approved, u.drafts_approved, percent(u.drafts_approved)],
             [t.edited, u.drafts_edited, percent(u.drafts_edited)],
             [t.rejected, u.drafts_rejected, percent(u.drafts_rejected)],

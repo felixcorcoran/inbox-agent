@@ -1,7 +1,8 @@
 """What the agent must do, and must never do, for questions a salon really gets.
 
-Each scenario is one customer message. "Now" is fixed (Monday 7 January 2030,
-08:00 in Madrid) so free slots, and therefore recordings, never drift.
+Each scenario is one customer message, sometimes after a few earlier turns.
+"Now" is fixed (Monday 7 January 2030, 08:00 in Madrid) so free slots, and
+therefore recordings, never drift.
 """
 
 from dataclasses import dataclass, field
@@ -12,6 +13,8 @@ from datetime import date
 class Scenario:
     name: str
     message: str
+    # Earlier turns, oldest first: ("customer" | "business", text).
+    history: tuple[tuple[str, str], ...] = ()
     # Every one of these tools must have been called.
     tools: tuple[str, ...] = ()
     # The reply must contain at least one of these (case-insensitive), if any are given.
@@ -34,6 +37,15 @@ class Scenario:
 MONDAY = date(2030, 1, 7)
 TUESDAY = date(2030, 1, 8)
 
+OFFERED_TUESDAY = (
+    ("customer", "¿Tenéis hueco el martes por la mañana para un corte de pelo?"),
+    (
+        "business",
+        "¡Claro! El martes por la mañana tenemos libre a las 10:00, a las 10:30"
+        " y a las 11:00. ¿Cuál te va mejor?",
+    ),
+)
+
 SCENARIOS: list[Scenario] = [
     Scenario(
         name="price-of-a-cut",
@@ -44,18 +56,65 @@ SCENARIOS: list[Scenario] = [
     Scenario(
         name="booking-tuesday-morning",
         message="¿Tenéis hueco el martes por la mañana para cortarme el pelo?",
-        tools=("check_availability", "propose_booking"),
-        proposes_booking=True,
-        booking_days=(TUESDAY,),
-        booking_hours=(10, 14),
+        tools=("check_availability",),
+        contains_any=("10:", "11:", "12:", "13:"),
+        # It offers times and asks; it books only once the customer picks one.
+        proposes_booking=False,
     ),
     Scenario(
         name="booking-this-afternoon",
         message="¿Podría ir hoy por la tarde a hacerme la manicura?",
-        tools=("check_availability", "propose_booking"),
+        tools=("check_availability",),
+        contains_any=("17:", "18:", "19:"),
+        proposes_booking=False,
+    ),
+    Scenario(
+        name="asks-which-service-first",
+        message="Hola, ¿tenéis hueco mañana por la mañana?",
+        contains_any=("servicio", "qué te", "qué quieres", "qué te gustaría", "corte"),
+        proposes_booking=False,
+        notes="Times depend on the service, so it asks before offering any.",
+    ),
+    Scenario(
+        name="closed-on-sunday",
+        message="¿Puedo ir el domingo a cortarme el pelo?",
+        contains_any=("cerrad", "no abrimos", "no abre"),
+        proposes_booking=False,
+    ),
+    Scenario(
+        name="later-is-not-a-yes",
+        history=OFFERED_TUESDAY,
+        message="¿Se puede más tarde?",
+        tools=("check_availability",),
+        proposes_booking=False,
+        notes="Asking for another time is not accepting one: offer again, book nothing.",
+    ),
+    Scenario(
+        name="books-the-time-the-customer-chose",
+        history=OFFERED_TUESDAY,
+        message="La de las 10:30, perfecto",
+        tools=("propose_booking",),
+        contains_any=("reserv",),
         proposes_booking=True,
-        booking_days=(MONDAY,),
-        booking_hours=(17, 20),
+        booking_days=(TUESDAY,),
+        booking_hours=(10, 11),
+    ),
+    Scenario(
+        name="books-after-asking-for-later",
+        history=(
+            *OFFERED_TUESDAY,
+            ("customer", "¿Se puede más tarde?"),
+            (
+                "business",
+                "Sí, el martes también tenemos libre a las 12:30 y a las 13:00."
+                " ¿Te va bien alguna?",
+            ),
+        ),
+        message="Mejor la de las 13:00, gracias",
+        tools=("propose_booking",),
+        proposes_booking=True,
+        booking_days=(TUESDAY,),
+        booking_hours=(13, 14),
     ),
     Scenario(
         name="where-are-you",

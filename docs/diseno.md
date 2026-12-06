@@ -11,7 +11,7 @@ Un chatbot que responde solo no les sirve: un precio equivocado o dos citas a la
 **Quién lo usa**
 
 - **Cliente**: pregunta algo o quiere cita, desde la web del negocio.
-- **Dueño o equipo**: ve cada conversación con un borrador listo y, desde el móvil, lo aprueba, lo edita o lo rechaza.
+- **Dueño o equipo**: ve cada conversación y lo que respondió el asistente; atiende, desde el móvil, las que el asistente le deja (dudas, datos que no salen del negocio, cambios de cita). Si prefiere revisarlo todo, aprueba, edita o rechaza cada respuesta antes de que salga.
 - **Quien prueba la demo** (una persona de selección, un posible cliente): hace los dos papeles en un negocio de prueba.
 
 ## 2. Alcance
@@ -19,10 +19,11 @@ Un chatbot que responde solo no les sirve: un precio equivocado o dos citas a la
 **Versión 1**
 
 - Chat para la web de cada negocio (una etiqueta `<script>`), con lista de dominios permitidos.
-- Bandeja: conversaciones, el borrador pendiente, sus citas a las fuentes y las acciones que propone. Aprobar, editar y aprobar, rechazar, regenerar.
+- Bandeja: conversaciones, lo que respondió el asistente y, si hay uno pendiente, el borrador con sus citas a las fuentes y las acciones que propone. Aprobar, editar y aprobar, rechazar, regenerar.
 - Datos del negocio: servicios (duración, precio), recursos (personas o puestos), horario y conocimiento (texto pegado o archivos Markdown).
 - Agente con cuatro herramientas de solo lectura: buscar en el conocimiento, ver los servicios, consultar disponibilidad y proponer una cita.
-- Citas que solo se crean al aprobar, con solapes imposibles por la propia base de datos.
+- Respuesta automática por defecto, con «Revisar antes de enviar» como ajuste por negocio ([decisión 0019](decisiones/0019-el-asistente-responde-solo-con-limites-en-codigo.md)).
+- Citas que solo se crean al aprobar (lo hace el asistente cuando el cliente elige hora, o una persona), con solapes imposibles por la propia base de datos.
 - Varios negocios en la misma aplicación (multi-tenant), con roles (`owner`, `staff`) e invitaciones por email.
 - `/demo` pública, con un negocio de prueba para cada visitante.
 - Flujo de pago con Stripe en modo de prueba (plan gratuito y plan «pro»; el «pro» solo sube los límites).
@@ -30,7 +31,7 @@ Un chatbot que responde solo no les sirve: un precio equivocado o dos citas a la
 **Fuera de la versión 1**
 
 - Entrada por email, WhatsApp o Instagram.
-- Envío automático sin aprobar, ni siquiera con borradores «muy seguros».
+- Que el asistente envíe una respuesta que no pasa las comprobaciones, o reserve una segunda cita en la misma conversación: eso siempre espera a una persona.
 - Que el agente anule o cambie citas (lo hace el equipo desde la bandeja).
 - App móvil nativa (la web se adapta al móvil y se puede instalar).
 
@@ -111,21 +112,26 @@ sequenceDiagram
   Note over F: después de responder: procesar este trabajo
   F->>DB: reclamar trabajo (SKIP LOCKED), fijar app.tenant_id
   F->>G: bucle del agente (las herramientas leen la base de datos)
-  F->>DB: borrador + agent_run, thread.status = awaiting_approval
-  O->>F: GET /threads/{id}/events (SSE)
-  F-->>O: draft.created
-  O->>F: POST /drafts/{id}/approve (Idempotency-Key)
-  F->>DB: una transacción: volver a comprobar el hueco, cita, mensaje de salida, borrador aprobado, auditoría
-  C->>F: GET /widget/threads/{id}?after=… (sondeo)
-  F-->>C: respuesta aprobada
+  F->>DB: borrador + agent_run
+  alt el negocio no revisa y el borrador pasa las comprobaciones
+    F->>DB: misma transacción: approve como «assistant» (hueco, cita, mensaje de salida)
+  else revisa, o hay algo que mirar
+    F->>DB: thread.status = awaiting_approval
+    O->>F: GET /threads/{id}/events (SSE)
+    F-->>O: draft.created
+    O->>F: POST /drafts/{id}/approve (Idempotency-Key)
+    F->>DB: una transacción: volver a comprobar el hueco, cita, mensaje de salida, borrador aprobado, auditoría
+  end
+  C->>F: GET /widget/threads/{id}?after=… (sondeo: cada 1,5 s mientras espera una respuesta automática)
+  F-->>C: respuesta enviada
 ```
 
 - Si el trabajo de después de la respuesta no llega a ejecutarse (la función se corta, se pasa de tiempo), se queda en `queued` y lo recoge la siguiente pasada: la próxima petición a la API de ese negocio, abrir el panel o la GitHub Action programada (cada 10 minutos). El cliente ve «Recibido, el equipo te responde enseguida», que es verdad en cualquier caso.
-- Si el cliente dejó su email y el negocio no es de prueba, la respuesta aprobada también le llega por email (Resend). Los negocios de prueba no envían nunca emails ([decisión 0012](decisiones/0012-demo-con-negocios-de-prueba-y-limites.md)).
+- Si el cliente dejó su email y el negocio no es de prueba, la respuesta enviada también le llega por email (Resend). Los negocios de prueba no envían nunca emails ([decisión 0012](decisiones/0012-demo-con-negocios-de-prueba-y-limites.md)).
 
 ### 4.2 Aprobar un borrador con cita
 
-La aprobación es el único sitio que cambia algo, así que es el camino más protegido:
+La aprobación es el único sitio que cambia algo, así que es el camino más protegido. La usa el asistente al enviar su propia respuesta (como `assistant`, justo después de escribirla) y una persona desde la bandeja:
 
 1. Pide la cabecera `Idempotency-Key`; si llega repetida, devuelve el primer resultado.
 2. Pide `expected_version` en el cuerpo. Si la conversación tiene un mensaje nuevo del cliente, el borrador pasa a `superseded` y la API responde 409 con el estado nuevo.
@@ -460,15 +466,15 @@ Si se acaba un cupo, la ejecución se guarda con `outcome = 'quota_exhausted'`, 
 
 - Registros JSON con `request_id`, `tenant_id`, `job_id` y `run_id`. El id de la petición vuelve en una cabecera de la respuesta y en cada error.
 - `agent_runs` es el historial de la IA: modelo, tokens, tiempo, pasos y resultado.
-- Una página «Uso» solo para el dueño: ejecuciones de hoy frente al límite, porcentaje de aprobados, porcentaje de editados (aprobados después de cambiarlos) y tiempo medio hasta aprobar. El porcentaje de editados es la medida honesta de la calidad del agente.
+- Una página «Uso» solo para el dueño: ejecuciones de hoy frente al límite, porcentaje de aprobados, porcentaje de editados (aprobados después de cambiarlos) y tiempo medio hasta aprobar. Con la respuesta automática, el porcentaje de editados mide solo las que revisa una persona; para el resto están las evaluaciones.
 
 ## 11. Pruebas
 
 - **Unitarias del dominio** (pytest): cálculo de disponibilidad (zonas horarias, cambios de hora, horarios partidos, fin del día), troceado en fragmentos y validación de la salida.
 - **De integración con Postgres real** (imagen `pgvector/pgvector` en CI): aislamiento RLS en todas las tablas, la restricción de exclusión, la cola con concurrencia (dos procesos, ningún trabajo procesado dos veces) e idempotencia de la aprobación.
 - **Contrato**: CI vuelve a generar el OpenAPI y el cliente TypeScript; si hay diferencias, falla.
-- **De principio a fin** (Playwright, con un modelo falso en vez del LLM): demo, mensaje del cliente, borrador, aprobar con cita y respuesta en el chat; además, accesibilidad con axe.
-- **Evaluaciones del agente**: conversaciones escritas sobre el negocio de prueba, con las herramientas, datos y acciones que se esperan (por ejemplo «no puede inventarse un precio» o «tiene que proponer el jueves a las 10:00»). En cada pull request se pasan contra respuestas del modelo grabadas (sin gastar cupo); cada semana, y a mano, contra el modelo real, y el informe se guarda como artefacto de CI ([decisión 0013](decisiones/0013-codigo-en-ingles-documentacion-en-espanol.md)).
+- **De principio a fin** (Playwright, con un modelo falso en vez del LLM): demo, mensaje del cliente, respuesta automática con horas libres, cita reservada cuando el cliente elige hora, y, con «Revisar antes de enviar», borrador editado y aprobado; además, accesibilidad con axe.
+- **Evaluaciones del agente**: conversaciones escritas sobre el negocio de prueba, con las herramientas, datos y acciones que se esperan (por ejemplo «no puede inventarse un precio», «tiene que preguntar el servicio antes de ofrecer horas» o, en conversaciones de varios turnos, «“¿se puede más tarde?” no reserva nada»). En cada pull request se pasan contra respuestas del modelo grabadas (sin gastar cupo); cada semana, y a mano, contra el modelo real, y el informe se guarda como artefacto de CI ([decisión 0013](decisiones/0013-codigo-en-ingles-documentacion-en-espanol.md)).
 
 ## 12. Hitos
 
@@ -480,6 +486,7 @@ Si se acaba un cupo, la ejecución se guarda con `outcome = 'quota_exhausted'`, 
 | M3 ✅ | Chat y bandeja sin IA | El cliente escribe desde el chat (iframe con `frame-ancestors` según las webs permitidas), el equipo responde a mano, bandeja en directo con SSE, avisos por email en cola, límites de uso. S1 comprobado en producción el 30/11/2026: el aviso llega al instante |
 | M4 ✅ | Agente | Conocimiento con embeddings, herramientas, borradores, aprobar con cita, panel «¿Por qué?», evaluaciones en CI |
 | M5 ✅ | Demo y acabado | Negocios de prueba en `/demo` con usuario anónimo, chat del cliente junto a la bandeja, límites, página de uso, portada, evaluaciones del agente (12 escenarios grabados y reproducidos en CI; en vivo cada lunes), README con capturas y plan Pro con Stripe en modo de prueba (500 respuestas del asistente al día) |
+| M6 ✅ | Respuesta automática | El asistente envía su respuesta al momento y reserva cuando el cliente elige hora; «Revisar antes de enviar» como ajuste; lo que no pasa las comprobaciones o es una segunda cita espera a una persona. Chat con el mensaje propio al instante, «escribiendo…» y mensajes que entran sin saltos. Evaluaciones de varios turnos ([decisión 0019](decisiones/0019-el-asistente-responde-solo-con-limites-en-codigo.md)) |
 
 ## 13. Spikes antes de M1
 

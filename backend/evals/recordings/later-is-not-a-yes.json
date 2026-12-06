@@ -1,0 +1,74 @@
+[
+ {
+  "kind": "complete",
+  "request": "4f6aae4d2934279a",
+  "response": {
+   "text": null,
+   "tool_calls": [
+    {
+     "id": "call_9457186839108489384",
+     "name": "check_availability",
+     "arguments": "{\"service_id\":\"s1\",\"day\":\"2030-01-09\",\"days\":1}",
+     "extra": {
+      "google": {
+       "thought_signature": "EqQBCqEBAVjVB3sDdP8G8AxxJJ9oGIWTMhwyGBO02LxgRis9gQr6kWh7LHP3PHEr/xvc4VFzjVDVMrstSExSkQgpjVrEo3z6xDlOaqv4INrJtxZQV3//wsPSdJ/pKJ8BR+y7ePD/+ho+jVf+2+8NGotKJeFyu/vhPxYayl/kqjdod9srpowqXYI5ApdUZflGPiqPSKllqsVMc6BtXcK9UlO9sVQ9Lls="
+      }
+     }
+    }
+   ],
+   "usage": [
+    1642,
+    38
+   ],
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ {
+  "kind": "complete",
+  "request": "5ff04dc114f3c7c6",
+  "response": {
+   "text": null,
+   "tool_calls": [
+    {
+     "id": "call_8551966665038438195",
+     "name": "check_availability",
+     "arguments": "{\"day\":\"2030-01-08\",\"service_id\":\"s1\",\"days\":1}",
+     "extra": {
+      "google": {
+       "thought_signature": "EqQBCqEBAVjVB3slwO46BBnB+Is9TbjMadS4AG/D/IziLAY2y6bmk2oz3rhAYaorFNh5PuyQv+DvBFwdzYwllkixHZHYf55RcFpS5z4by3QlQD2Rys3AGcjZHyN0VQuOrmYu62Ri9W52glr6l7mG0YGPRyqasi4Q4snwJKRtsHZWVtQetL5oBPMjuPa89xhBeQ3aqgaEvgvlWLhm0Fu0SOwmPO7rIQc="
+      }
+     }
+    }
+   ],
+   "usage": [
+    1906,
+    38
+   ],
+   "model": "gemini-3.5-flash-lite"
+  }
+ },
+ {
+  "kind": "complete",
+  "request": "8489df374149956e",
+  "response": {
+   "text": null,
+   "tool_calls": [
+    {
+     "id": "call_9158651127183667962",
+     "name": "submit_draft",
+     "arguments": "{\"reply\":\"¡Hola, Lucía! El martes por la mañana también tenemos hueco más tarde, por ejemplo a las 12:00, 12:30 o 13:00. ¿Te va bien alguno de estos horarios?\"}",
+     "extra": {
+      "google": {
+       "thought_signature": "EqQBCqEBAVjVB3sHaEF9U/TOm4W1qLlkijpW7HhVYet99NVTCPN6ZoA7nZWW45utr/sgkksD4wH1Ia2z+9AOZZTF5k6YnpE0wzHZnBaHF9oBQd24Tkq3DVd6q68a5bjFEhuvEKaf68wt1gQ5OHfue5wcvBpaKZUb/V9mMYJeqnY7cqXyl/uAexU30xUnYuN86o1jD+dQx+wZYEXKhCXrrbgrttFWL5U="
+      }
+     }
+    }
+   ],
+   "usage": [
+    2170,
+    67
+   ],
+   "model": "gemini-3.5-flash-lite"
+  }
+ }
+]

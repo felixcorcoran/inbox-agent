@@ -1,23 +1,23 @@
 [
  {
   "kind": "complete",
-  "request": "b05de04842304b5b",
+  "request": "2ca55fd9e7e1ec52",
   "response": {
    "text": null,
    "tool_calls": [
     {
-     "id": "call_4111122165813112418",
+     "id": "call_6497435309461932376",
      "name": "search_knowledge",
      "arguments": "{\"query\":\"parking\"}",
      "extra": {
       "google": {
-       "thought_signature": "EqQBCqEBAVjVB3tqbNZ/urwk+bBlKhKykLV8dF/wNKfkMcYxYSnRoq9RYOk0/FmqcKkXiJ+hoZknOWzsEPn+KT+v59q3xBQpaCITmfRSpgUzm8Mp45jZrkXpypYtMvZAjF7PaTBLZzbDmU8pxHVg4RJR6XuGrUfxa5txS3990/tqj58oY6FSfsapbcS5T6Q0YpzSGHfSxu2zPbPPebhVmqr5tNzXo1I="
+       "thought_signature": "EqQBCqEBAVjVB3so8IX868nfKNZK9zc0FwrE5BS0IM+hMwNELsO6Y+5jhziufvwxIOxjbzkY2LXjDQgZ8i/tsqCMESiHwLWxExV9JCIunqJrXjoPWnjUdGC6h0BO+qJSF8KHFV8O5aFTK6yoOZNsfT7V04LVlw3uWgFVG4RIyfbkhoT4sj3QrZ9mxvv5Z1LegGDOo6j306fsY6eNpgpWaXdecuPhpHY="
       }
      }
     }
    ],
    "usage": [
-    1264,
+    1605,
     16
    ],
    "model": "gemini-3.5-flash-lite"
@@ -801,24 +801,24 @@
  },
  {
   "kind": "complete",
-  "request": "ea0bc2ac857e86fb",
+  "request": "a0d2d36f57a1d8b4",
   "response": {
    "text": null,
    "tool_calls": [
     {
-     "id": "call_16920395040957320589",
+     "id": "call_2389438498078271625",
      "name": "submit_draft",
-     "arguments": "{\"reply\":\"Hi Lucía! A haircut (Corte de pelo) is 18 €. Regarding parking, there is a public car park in Plaza del Mercado, just a two-minute walk away. Let us know if you would like to book an appointment!\",\"citations\":[{\"quote\":\"Hay un aparcamiento público en la plaza del Mercado, a dos minutos andando.\",\"chunk_id\":\"n1\"}],\"customer_language\":\"en\"}",
+     "arguments": "{\"reply\":\"Hi Lucía! A haircut (Corte de pelo) costs 18 €. As for parking, there is a public car park in Plaza del Mercado, just a two-minute walk away. Let us know if you would like to book an appointment!\",\"citations\":[{\"chunk_id\":\"n1\",\"quote\":\"Hay un aparcamiento público en la plaza del Mercado, a dos minutos andando.\"}],\"customer_language\":\"English\"}",
      "extra": {
       "google": {
-       "thought_signature": "EqQBCqEBAVjVB3vBnpOHKE7ejgXGJ3RBrkGEjBljEA5jR1hK2ZmsJJkY0jUYMnPPDz6Y0sNr/rg9WaUMw0koHg1goTT8AI81Jbz0l3URMwyNStBMQG9zsOJi/sN6nQ2Jf/ROMU6XDJd37rG/VfoQfuVfBD5h8MegEVOAHHJ1aSFmVqQ/aXE9DaJH2oC5SZ9Nz0OFTveyUxo2rxRFPTex766BvIXDqKo="
+       "thought_signature": "EqQBCqEBAVjVB3u7xbKoCLfAYiD63vihwHDZ3pO4SrZjDX2cYzeBzb4F27uiGWx8mBLaaj9XvWlTFFfUfe2973qQ/3CuSdedxkAlRNNR/oKUIqpymRGxHmDznU8Ze+MvyVAM0cO2WuPiOeZFzmbiQUx5GO/53Csj3laMEfBvZyjzzJZeceCOLkIOUNOmdwRrDfUtDUMTkosl2lNG+Jrzd40JKv+Y1Ss="
       }
      }
     }
    ],
    "usage": [
-    1450,
-    108
+    1791,
+    109
    ],
    "model": "gemini-3.5-flash-lite"
   }

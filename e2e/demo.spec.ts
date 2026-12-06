@@ -25,30 +25,24 @@ test("a visitor tries the whole product from the home page, without signing up",
     .getByLabel("Mensaje")
     .fill("¿Cuánto cuesta un corte y tenéis hueco?");
   await chat.getByRole("button", { name: "Enviar" }).click();
-  await expect(chat.getByText("Te responderán aquí")).toBeVisible();
-  await page.getByRole("button", { name: "Cerrar", exact: true }).click();
 
-  // The assistant's draft shows up; approving sends it and books.
-  await expect(page.getByText("Respuesta lista")).toBeVisible({
+  // The assistant answers in the chat on its own, then books the time picked.
+  await expect(chat.getByText(/Corte de pelo cuesta 18 €/)).toBeVisible({
     timeout: 20_000,
   });
-  await page.getByRole("link", { name: /Lucía/ }).click();
-  const draft = page.getByRole("region", {
-    name: "Respuesta preparada por el asistente",
+  await chat.getByLabel("Escribe un mensaje").fill("Sí, perfecto");
+  await chat.getByRole("button", { name: "Enviar" }).click();
+  await expect(chat.getByText(/Ya tienes la cita reservada/)).toBeVisible({
+    timeout: 20_000,
   });
-  await expect(draft.getByLabel("Texto de la respuesta")).toHaveValue(
-    /Corte de pelo cuesta 18 €/,
-  );
-  await draft
-    .getByRole("button", { name: "Aprobar, enviar y reservar" })
-    .click();
-  await expect(page.getByText("Respondida", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Cerrar", exact: true }).click();
+
   await nav(page, "Agenda").click();
   await expect(page.getByText(/Corte de pelo · Lucía/)).toBeVisible();
 
   // Usage reflects it.
   await nav(page, "Uso").click();
-  await expect(page.getByText(/1 de 20 respuestas preparadas/)).toBeVisible();
+  await expect(page.getByText(/2 de 20 respuestas preparadas/)).toBeVisible();
   await expectNoAccessibilityViolations(page);
 
   // Demo visitors cannot create real businesses.

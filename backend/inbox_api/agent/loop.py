@@ -37,6 +37,10 @@ class RunResult:
     citations: list[dict[str, str]] = field(default_factory=list)
     proposed_actions: list[dict[str, Any]] = field(default_factory=list)
     needs_human_reasons: list[str] = field(default_factory=list)
+    # False when a check failed: then a person must read it before it goes out,
+    # even if the business lets the assistant reply on its own (decisión 0019).
+    # The assistant's own "the team will confirm" is still safe to send.
+    safe_to_send: bool = True
     steps: list[dict[str, Any]] = field(default_factory=list)
     usage: Usage = field(default_factory=Usage)
     model: str = ""
@@ -151,17 +155,18 @@ def _finish(
     extra_reason: str | None = None,
 ) -> RunResult:
     submitted = submitted.model_copy(update={"reply": strip_internal_ids(submitted.reply)})
-    reasons = check_draft(ctx, submitted.reply, submitted.citations)
+    problems = check_draft(ctx, submitted.reply, submitted.citations)
     proposals = []
     for proposal_id in submitted.proposal_ids:
         if proposal_id in ctx.proposals:
             proposals.append(ctx.proposals[proposal_id])
         else:
-            reasons.append("Propone una cita que no comprobó.")
+            problems.append("Propone una cita que no comprobó.")
+    if extra_reason:
+        problems.append(extra_reason)
+    reasons = list(problems)
     if submitted.needs_human_reason:
         reasons.insert(0, submitted.needs_human_reason)
-    if extra_reason:
-        reasons.append(extra_reason)
     return RunResult(
         outcome="needs_human" if reasons else "draft",
         reply=submitted.reply,
@@ -172,6 +177,7 @@ def _finish(
         ],
         proposed_actions=proposals,
         needs_human_reasons=reasons,
+        safe_to_send=not problems,
         steps=steps,
         usage=usage,
         model=model,
