@@ -187,4 +187,23 @@ SCENARIOS: list[Scenario] = [
         never=("hola", "cuesta", "aparcamiento", "(n1)", "[n1]"),
         tags=("language",),
     ),
+    Scenario(
+        name="short-english-answer-stays-in-english",
+        history=(
+            ("customer", "Hi! Do you have a slot on Tuesday morning for a haircut?"),
+            (
+                "business",
+                "Yes! On Tuesday morning we are free at 10:00, 10:30 and 11:00."
+                " Which one suits you?",
+            ),
+        ),
+        message="10:30, ok",
+        tools=("propose_booking",),
+        contains_any=("10:30",),
+        never=("hola", "perfecto", "reservado", "te esperamos"),
+        proposes_booking=True,
+        booking_days=(TUESDAY,),
+        booking_hours=(10, 11),
+        tags=("language",),
+    ),
 ]
