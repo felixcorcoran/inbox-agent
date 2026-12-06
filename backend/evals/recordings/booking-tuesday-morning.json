@@ -1,72 +1,48 @@
 [
  {
   "kind": "complete",
-  "request": "39d2dbb459403932",
+  "request": "ea365f2dbe6d401e",
   "response": {
    "text": null,
    "tool_calls": [
     {
-     "id": "call_5523095086601995640",
+     "id": "call_15151634020919440870",
      "name": "check_availability",
-     "arguments": "{\"service_id\":\"s1\",\"day\":\"2030-01-08\",\"days\":1}",
+     "arguments": "{\"day\":\"2030-01-08\",\"service_id\":\"s1\"}",
      "extra": {
       "google": {
-       "thought_signature": "EqMBCqABAVjVB3s8wxlCc+r9RxOPS7TtzsCVLoiGwZovdc0vD2karZJe37A6I2MrVshGnZOmMy44XCzEfbGq91i/7OOG3njex5GuKTfyDnlyZCuDtflRHTg53vkjDHNrM1IQnVsum3qNDPqnGIlhHX/wd4uF1KU4DFMwNhupL9SmbIf8dhakaAye4JgzeuERVmbtilb/Na0sPLxDI2c07H2jOWGhtw=="
+       "thought_signature": "EqQBCqEBAVjVB3sMiXnQxtfgqiZo1VfHD+3PxKHNbPtxIWhEjaOSKJK+dya/qwxe2ixHjDFqY+8BiAHQ1BOlGif8eOlIJwf+ns1h0k/UCPFweBtEg4dev8AgNWYMMiFLG41K9FWlDpFHAgvXr15REgx6QXq8/0zsEPo7VyNU5QTXKIQHY01flZa67T84ktZ5muUsoTugCteuleGN1SbogZngKOx3q9o="
       }
      }
     }
    ],
    "usage": [
-    1266,
-    38
+    1607,
+    34
    ],
    "model": "gemini-3.5-flash-lite"
   }
  },
  {
   "kind": "complete",
-  "request": "bc055ff5bb38fe1e",
+  "request": "944dd7fc9e5ec70b",
   "response": {
    "text": null,
    "tool_calls": [
     {
-     "id": "call_12879114042511757183",
-     "name": "propose_booking",
-     "arguments": "{\"start\":\"2030-01-08T10:00\",\"service_id\":\"s1\"}",
-     "extra": {
-      "google": {
-       "thought_signature": "EqMBCqABAVjVB3vEGEA64cz9BvmOBtUMuC24bnTHMdCVI7mHyNZqBHCPGliV7kJuY3PXQdTjTIdHdHCBhWg2KxW7b3CERpVDeDLKJmdfZ/IVRS4kbBQci63yNz/qNd6OsS7G8QYflgYJcfIlGbgpWdQq5xgclamw583s8ye1IFBvKD9GePXDAbJEjqyfJ1SvoccDFxo0ddS7QeSteKDyI/GVw1ZV8Q=="
-      }
-     }
-    }
-   ],
-   "usage": [
-    1530,
-    41
-   ],
-   "model": "gemini-3.5-flash-lite"
-  }
- },
- {
-  "kind": "complete",
-  "request": "33269ae5f039a9a1",
-  "response": {
-   "text": null,
-   "tool_calls": [
-    {
-     "id": "call_17128459067436927831",
+     "id": "call_4300765143214718216",
      "name": "submit_draft",
-     "arguments": "{\"reply\":\"¡Hola Lucía! Sí, tenemos hueco el martes por la mañana. Te hemos propuesto una cita para el martes 8 de enero a las 10:00 para el corte de pelo (18 €). ¿Qué tal te viene?\",\"proposal_ids\":[\"p1\"]}",
+     "arguments": "{\"reply\":\"¡Hola, Lucía! Claro que sí, el martes por la mañana tenemos varios huecos para el corte de pelo. Por ejemplo, ¿te vendría bien a las 10:00, a las 11:00 o a las 12:00? Dime cuál te va mejor.\"}",
      "extra": {
       "google": {
-       "thought_signature": "EqMBCqABAVjVB3sTZBVXtGoyRu3HvO0etdcL5XBINSRE1eXNzkx7GIbyM1y2VngQZjfo+Exs763GafeEFqD4N1/KrI6ianW3R0EMIqv2w0mv1dniSiffXm4mSKGB+eSgwG8/gecKg7aS7Mz/wyhx+6nb/yHpZy+dTtkNpYZ3Etm7ZsiMkyw87Jx6NpVhLiRO5h5B7ipXt06xjwdPf/JfvVtL8fEg/Q=="
+       "thought_signature": "EqQBCqEBAVjVB3vX6b/OS/aFkiMV0s6wpsKt56iKCI1/Ey0BWmqBzf8LtliRafXe8F49smtfZ7WCELgJ5OGFJXOxHb2Qaa4fnC1GtoYQa8unFiJo77AzKp/4wbyFLiY2zTDsFQ89WRUPB1stij2yBTXV22Pz3UVM1J+FhQptrTneWDH16xvt1qDQLyak3IUdlTX0KyjaBTheZU28SUanFSkwutNIC1Q="
       }
      }
     }
    ],
    "usage": [
-    1687,
-    77
+    1867,
+    81
    ],
    "model": "gemini-3.5-flash-lite"
   }

@@ -11,7 +11,8 @@ import {
 } from "react";
 
 import { Button, Notice, TextField } from "@/components/ui";
-import { ApiProblem, call, publicApi } from "@/lib/api/client";
+import { ApiProblem, call, publicApi, type Schemas } from "@/lib/api/client";
+import { useArrivals } from "@/lib/arrivals";
 import { useCopy, useFormat } from "@/lib/i18n/client";
 import { defineCopy } from "@/lib/i18n/locale";
 
@@ -35,6 +36,8 @@ const copy = defineCopy({
     send: "Enviar",
     you: "Tú: ",
     received: "Recibido. Te responderán aquí en cuanto puedan.",
+    typing: (business: string) =>
+      `${business || "El negocio"} está escribiendo…`,
     write: "Escribe un mensaje",
   },
   en: {
@@ -55,6 +58,7 @@ const copy = defineCopy({
     send: "Send",
     you: "You: ",
     received: "Received. They will answer you here as soon as they can.",
+    typing: (business: string) => `${business || "The business"} is typing…`,
     write: "Write a message",
   },
 });
@@ -249,6 +253,13 @@ function Start({
   );
 }
 
+type Message = Schemas["WidgetMessage"];
+type Outgoing = Message & { local: true };
+
+// How long a reply from the assistant can take before the chat stops saying
+// it is typing and says the team will answer instead.
+const TYPING_FOR_MS = 45_000;
+
 function Conversation({
   token,
   onLost,
@@ -261,13 +272,21 @@ function Conversation({
   const t = useCopy(copy);
   const { tag } = useFormat();
   const [error, setError] = useState<SendError | null>(null);
-  const [pending, setPending] = useState(false);
+  const [draft, setDraft] = useState("");
+  // Sent, not yet confirmed by the server: shown at once, like any chat.
+  const [outgoing, setOutgoing] = useState<Outgoing[]>([]);
+  // A sent message keeps its first key when the server's copy replaces it,
+  // so it does not slide in twice.
+  const [keys, setKeys] = useState<ReadonlyMap<string, string>>(new Map());
   const end = useRef<HTMLDivElement>(null);
+  const queryKey = ["widget-thread", token];
 
   const thread = useQuery({
-    queryKey: ["widget-thread", token],
-    // Every 5 s while the chat is on screen; not at all when it is hidden.
-    refetchInterval: visible ? 5000 : false,
+    queryKey,
+    // While a reply is on its way, often; otherwise every 5 s while the chat
+    // is on screen, and not at all when it is hidden.
+    refetchInterval: (query) =>
+      !visible ? false : expectingReply(query.state.data) ? 1500 : 5000,
     queryFn: () =>
       call(
         publicApi.GET("/api/v1/widget/thread", {
@@ -282,44 +301,74 @@ function Conversation({
     if (lost) onLost();
   }, [lost, onLost]);
 
-  const count = thread.data?.messages.length ?? 0;
+  const saved = thread.data?.messages ?? [];
+  const messages: Message[] = [
+    ...saved,
+    ...outgoing.filter((o) => !saved.some((m) => keys.get(m.id) === o.id)),
+  ];
+  const arrived = useArrivals(thread.data?.messages.map((m) => m.id));
+
+  const last = messages.at(-1);
   useEffect(() => {
-    end.current?.scrollIntoView({ block: "end" });
-  }, [count]);
+    end.current?.scrollIntoView({ block: "end", behavior: "smooth" });
+  }, [last?.id]);
+
+  const waiting = last?.direction === "inbound";
+  const [slowSince, setSlowSince] = useState<string | null>(null);
+  useEffect(() => {
+    if (!waiting || !last) return;
+    const timer = window.setTimeout(() => setSlowSince(last.id), TYPING_FOR_MS);
+    return () => window.clearTimeout(timer);
+  }, [waiting, last]);
+  const typing =
+    waiting && thread.data?.answers_right_away && slowSince !== last?.id;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const formElement = event.currentTarget;
-    const body = String(new FormData(formElement).get("body")).trim();
+    const body = draft.trim();
     if (!body) return;
-    setPending(true);
+    const local: Outgoing = {
+      id: crypto.randomUUID(),
+      direction: "inbound",
+      body,
+      created_at: new Date().toISOString(),
+      local: true,
+    };
+    setDraft("");
     setError(null);
+    setOutgoing((list) => [...list, local]);
     try {
-      await call(
+      const message = await call(
         publicApi.POST("/api/v1/widget/thread/messages", {
           params: { header: { "X-Thread-Token": token } },
           body: { body },
         }),
       );
-      formElement.reset();
-      await queryClient.invalidateQueries({
-        queryKey: ["widget-thread", token],
-      });
+      setKeys((map) => new Map(map).set(message.id, local.id));
+      queryClient.setQueryData<Schemas["WidgetThread"]>(queryKey, (old) =>
+        old && !old.messages.some((m) => m.id === message.id)
+          ? { ...old, messages: [...old.messages, message] }
+          : old,
+      );
+      setOutgoing((list) => list.filter((o) => o.id !== local.id));
+      void queryClient.invalidateQueries({ queryKey });
     } catch (problem) {
+      // Take it back and give the text back, so nothing typed is lost.
+      setOutgoing((list) => list.filter((o) => o.id !== local.id));
+      setDraft((current) => current || body);
       setError(
         problem instanceof ApiProblem && problem.status === 429
           ? "tooMany"
           : "failed",
       );
     }
-    setPending(false);
   }
 
-  const waiting = thread.data?.messages.at(-1)?.direction === "inbound";
   const time = new Intl.DateTimeFormat(tag, {
     hour: "2-digit",
     minute: "2-digit",
   });
+  const business = thread.data?.business_name ?? "";
 
   return (
     <>
@@ -327,31 +376,45 @@ function Conversation({
         aria-live="polite"
         className="flex flex-1 flex-col gap-2 overflow-y-auto p-4"
       >
-        {thread.data?.messages.map((message) => (
-          <li
-            key={message.id}
-            className={`max-w-[85%] rounded-2xl px-3 py-2 ${
-              message.direction === "inbound"
-                ? "self-end bg-accent text-accent-ink"
-                : "self-start bg-surface"
-            }`}
-          >
-            <span className="sr-only">
-              {message.direction === "inbound"
-                ? t.you
-                : `${thread.data.business_name}: `}
-            </span>
-            <p className="whitespace-pre-wrap break-words">{message.body}</p>
-            <time
-              dateTime={message.created_at}
-              className="mt-1 block text-right text-xs opacity-70"
+        {messages.map((message) => {
+          const sending = "local" in message;
+          return (
+            <li
+              key={keys.get(message.id) ?? message.id}
+              className={`max-w-[85%] rounded-2xl px-3 py-2 ${
+                message.direction === "inbound"
+                  ? "self-end bg-accent text-accent-ink"
+                  : "self-start bg-surface"
+              } ${sending || arrived(message.id) ? "message-in" : ""}`}
             >
-              {time.format(new Date(message.created_at))}
-            </time>
+              <span className="sr-only">
+                {message.direction === "inbound" ? t.you : `${business}: `}
+              </span>
+              <p className="whitespace-pre-wrap break-words">{message.body}</p>
+              <time
+                dateTime={message.created_at}
+                className={`mt-1 block text-right text-xs ${sending ? "opacity-50" : "opacity-70"}`}
+              >
+                {time.format(new Date(message.created_at))}
+              </time>
+            </li>
+          );
+        })}
+        {typing ? (
+          <li className="message-in self-start rounded-2xl bg-surface px-3 py-2">
+            <span className="sr-only">{t.typing(business)}</span>
+            <span aria-hidden className="typing flex h-6 items-center gap-1">
+              <span className="size-2 rounded-full bg-muted" />
+              <span className="size-2 rounded-full bg-muted" />
+              <span className="size-2 rounded-full bg-muted" />
+            </span>
           </li>
-        ))}
-        {waiting && (
-          <li className="self-start text-sm text-muted">{t.received}</li>
+        ) : (
+          waiting && (
+            <li className="message-in self-start text-sm text-muted">
+              {t.received}
+            </li>
+          )
         )}
       </ol>
       <div ref={end} />
@@ -367,15 +430,23 @@ function Conversation({
         <input
           id="reply"
           name="body"
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
           maxLength={2000}
           autoComplete="off"
           placeholder={t.write}
           className="min-h-11 flex-1 rounded-lg border border-line bg-background px-3 text-base outline-none focus:border-accent"
         />
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" disabled={!draft.trim()}>
           {t.send}
         </Button>
       </form>
     </>
+  );
+}
+
+function expectingReply(data: Schemas["WidgetThread"] | undefined): boolean {
+  return (
+    !!data?.answers_right_away && data.messages.at(-1)?.direction === "inbound"
   );
 }

@@ -330,7 +330,10 @@ def cancel_booking(booking_id: uuid.UUID, member: CurrentMember, db: UserDb) -> 
 class Usage(BaseModel):
     runs_today: int = Field(description="Assistant runs since midnight UTC")
     runs_limit: int
-    drafts_approved: int = Field(description="Last 30 days, sent as written")
+    drafts_sent_by_assistant: int = Field(
+        description="Last 30 days, sent by the assistant itself, with no person in between"
+    )
+    drafts_approved: int = Field(description="Last 30 days, a person sent them as written")
     drafts_edited: int = Field(description="Last 30 days, sent after a person changed them")
     drafts_rejected: int
     drafts_needing_review: int = Field(description="Flagged for a person by the checks")
@@ -351,16 +354,19 @@ def usage(member: CurrentMember, db: UserDb) -> Usage:
             "   and outcome <> 'quota_exhausted') as runs_today,"
             " (select is_demo from tenants where id = :t) as is_demo,"
             " coalesce((select plan from subscriptions where tenant_id = :t), 'free') as plan,"
-            " count(*) filter (where status = 'approved') as approved,"
+            " count(*) filter (where decided_by = :assistant) as by_assistant,"
+            " count(*) filter (where status = 'approved' and decided_by <> :assistant)"
+            "   as approved,"
             " count(*) filter (where status = 'edited') as edited,"
             " count(*) filter (where status = 'rejected') as rejected,"
             " count(*) filter (where needs_human_reason is not null) as needing_review,"
             " percentile_cont(0.5) within group ("
             "   order by extract(epoch from decided_at - created_at) / 60"
-            " ) filter (where decided_at is not null) as median_minutes"
+            " ) filter (where decided_at is not null and decided_by <> :assistant)"
+            "   as median_minutes"
             " from drafts where tenant_id = :t and created_at > now() - interval '30 days'"
         ),
-        {"t": member.tenant_id},
+        {"t": member.tenant_id, "assistant": drafts.ASSISTANT},
     ).one()
     return Usage(
         runs_today=row.runs_today,
@@ -369,6 +375,7 @@ def usage(member: CurrentMember, db: UserDb) -> Usage:
         else settings.agent_runs_per_pro_per_day
         if row.plan == "pro"
         else settings.agent_runs_per_tenant_per_day,
+        drafts_sent_by_assistant=row.by_assistant,
         drafts_approved=row.approved,
         drafts_edited=row.edited,
         drafts_rejected=row.rejected,

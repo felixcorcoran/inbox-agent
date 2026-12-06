@@ -38,6 +38,9 @@ test("a customer writes from the chat, the owner sees it live and replies", asyn
   ).toBeVisible();
 
   await nav(ana, "Ajustes").click();
+  // This test is about the team answering by hand: no assistant.
+  await ana.getByLabel("Responder con el asistente").click();
+  await expect(ana.getByLabel("Responder con el asistente")).not.toBeChecked();
   await ana.getByRole("button", { name: "Activar el chat" }).click();
   const snippet = await ana
     .locator("code", { hasText: "widget.js" })
@@ -97,9 +100,7 @@ test("a customer writes from the chat, the owner sees it live and replies", asyn
   await expectNoAccessibilityViolations(ana);
   await ana.getByRole("link", { name: /Lucía/ }).click();
   await expect(ana).toHaveTitle("Lucía · Peluquería Ana · inbox-agent");
-  await ana
-    .getByLabel("O escribe tú la respuesta")
-    .fill("Sí, a las 17:00. ¿Te va bien?");
+  await ana.getByLabel("Tu respuesta").fill("Sí, a las 17:00. ¿Te va bien?");
   await ana.getByRole("button", { name: "Enviar respuesta" }).click();
   await expect(ana.getByText("Respondida", { exact: true })).toBeVisible();
   await expectNoAccessibilityViolations(ana);

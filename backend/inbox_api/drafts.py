@@ -1,10 +1,14 @@
-"""Drafts: the agent proposes, a person approves (decisión 0006).
+"""Drafts: the agent writes the reply; it goes out on its own or after a person.
 
 - draft_reply jobs run the agent and save a draft for one thread version.
   The model is called outside any transaction; the draft is saved only if
   the thread has not moved on meanwhile.
 - Approving is the only step with side effects: in one transaction it checks
   the slot again, creates the booking, sends the reply and queues the email.
+- Unless the business reviews replies first, the assistant approves its own
+  draft right away, through that same step (decisión 0019). It does not when a
+  check failed, or when the conversation already has an appointment coming up:
+  those wait for a person.
 """
 
 import uuid
@@ -29,6 +33,9 @@ from inbox_api.jobs.queue import Job, RetryLater, enqueue, handler
 from inbox_api.settings import get_settings
 
 HISTORY = 20
+
+# Who approved, booked and wrote what the assistant sent on its own.
+ASSISTANT = "assistant"
 
 _override: ModelProvider | None = None
 
@@ -146,6 +153,7 @@ def handle_draft_reply(job: Job) -> None:
         head = db.execute(
             text(
                 "select th.version, t.name as business, t.assistant_enabled, t.is_demo,"
+                " t.review_replies,"
                 " coalesce((select plan from subscriptions s where s.tenant_id = t.id), 'free')"
                 "   as plan,"
                 " c.display_name as customer"
@@ -203,7 +211,11 @@ def handle_draft_reply(job: Job) -> None:
 
     # 2. Run the agent, outside any transaction.
     ctx = RunContext(tenant_id=tenant_id, tz=tz, now=now, provider=model)
-    system = system_prompt(head.business, tz, now) + f"The customer's name is {head.customer}.\n"
+    sends_itself = not head.review_replies
+    system = (
+        system_prompt(head.business, tz, now, sends_itself=sends_itself)
+        + f"The customer's name is {head.customer}.\n"
+    )
     started = datetime.now(UTC)
     try:
         result = loop.run(ctx, system, conversation)
@@ -230,11 +242,20 @@ def handle_draft_reply(job: Job) -> None:
         if current != version:
             return
         supersede_pending(db, tenant_id, thread_id)
-        db.execute(
+        reasons = list(result.needs_human_reasons)
+        send = sends_itself and result.safe_to_send
+        books = any(a.get("type") == "create_booking" for a in result.proposed_actions)
+        if send and books and _has_upcoming_booking(db, tenant_id, thread_id):
+            # Changing or adding to an appointment is the team's call: the assistant
+            # cannot cancel, and a second booking may be a mistake or an attack.
+            reasons.append("Ya tiene una cita pendiente en esta conversación.")
+            send = False
+        draft_id = db.execute(
             text(
                 "insert into drafts (tenant_id, thread_id, thread_version, run_id, body,"
                 " citations, proposed_actions, needs_human_reason)"
                 " values (:t, :th, :v, :run, :body, :citations, :actions, :reason)"
+                " returning id"
             ).bindparams(bindparam("citations", type_=JSONB), bindparam("actions", type_=JSONB)),
             {
                 "t": tenant_id,
@@ -244,9 +265,9 @@ def handle_draft_reply(job: Job) -> None:
                 "body": result.reply,
                 "citations": result.citations,
                 "actions": result.proposed_actions,
-                "reason": " ".join(result.needs_human_reasons) or None,
+                "reason": " ".join(reasons) or None,
             },
-        )
+        ).scalar_one()
         db.execute(
             text(
                 "update threads set status = 'awaiting_approval'"
@@ -254,6 +275,53 @@ def handle_draft_reply(job: Job) -> None:
             ),
             {"t": tenant_id, "th": thread_id},
         )
+        if send:
+            _send_now(db, tenant_id, thread_id, draft_id, version, handed_over=bool(reasons))
+
+
+def _send_now(
+    db: Connection,
+    tenant_id: uuid.UUID,
+    thread_id: uuid.UUID,
+    draft_id: uuid.UUID,
+    version: int,
+    *,
+    handed_over: bool,
+) -> None:
+    """The assistant approves its own draft. If it cannot, the draft waits for a person."""
+    try:
+        with db.begin_nested():
+            approve(
+                db,
+                tenant_id,
+                draft_id,
+                expected_version=version,
+                edited_body=None,
+                user_id=ASSISTANT,
+                user_name=None,
+            )
+    except ApiError:
+        return  # the slot was taken meanwhile: a person picks another
+    if handed_over:
+        # The reply said the team will confirm: the conversation stays theirs to answer.
+        db.execute(
+            text("update threads set status = 'open' where tenant_id = :t and id = :th"),
+            {"t": tenant_id, "th": thread_id},
+        )
+
+
+def _has_upcoming_booking(db: Connection, tenant_id: uuid.UUID, thread_id: uuid.UUID) -> bool:
+    return bool(
+        db.execute(
+            text(
+                "select exists (select 1 from bookings b"
+                " join drafts d on d.tenant_id = b.tenant_id and d.id = b.draft_id"
+                " where b.tenant_id = :t and d.thread_id = :th and b.status = 'confirmed'"
+                " and upper(b.during) > now())"
+            ),
+            {"t": tenant_id, "th": thread_id},
+        ).scalar_one()
+    )
 
 
 # ------------------------------------------------------------ decisions
@@ -267,9 +335,11 @@ def approve(
     expected_version: int,
     edited_body: str | None,
     user_id: str,
-    user_name: str,
+    user_name: str | None,
 ) -> uuid.UUID:
     """Sends the draft (as written or edited) and books what it proposed. Returns the thread.
+
+    With no user_name it is the assistant sending its own draft.
 
     Approving an already approved draft again is a no-op, so a retried request is safe.
     """
@@ -314,7 +384,7 @@ def approve(
         draft.thread_id,
         message_id=uuid.uuid4(),
         body=body,
-        author_user_id=user_id,
+        author_user_id=user_id if user_name is not None else None,
         author_name=user_name,
         draft_id=draft_id,
     )

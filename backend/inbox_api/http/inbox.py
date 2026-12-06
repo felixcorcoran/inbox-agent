@@ -37,6 +37,7 @@ class ThreadSummary(BaseModel):
     last_message_at: datetime
     preview: str
     last_direction: Literal["inbound", "outbound"]
+    last_by_assistant: bool = Field(description="The last message was sent by the assistant")
 
 
 class ThreadPage(BaseModel):
@@ -135,11 +136,12 @@ def list_threads(
     rows = db.execute(
         text(
             "select th.id, c.display_name as contact_name, th.status, th.last_message_at,"
-            " left(m.body, 140) as preview, m.direction as last_direction"
+            " left(m.body, 140) as preview, m.direction as last_direction,"
+            " m.direction = 'outbound' and m.author_user_id is null as last_by_assistant"
             " from threads th"
             " join contacts c on c.tenant_id = th.tenant_id and c.id = th.contact_id"
             " cross join lateral ("
-            "   select body, direction from messages"
+            "   select body, direction, author_user_id from messages"
             "   where tenant_id = th.tenant_id and thread_id = th.id"
             "   order by created_at desc, id desc limit 1"
             " ) m"

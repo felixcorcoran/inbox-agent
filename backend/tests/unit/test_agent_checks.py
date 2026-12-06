@@ -163,3 +163,11 @@ def test_the_customers_language_is_told_to_the_model(message: str, language: str
     from inbox_api.agent.loop import customer_language
 
     assert customer_language(message) == language
+
+
+def test_opening_hours_are_no_evidence_for_a_price() -> None:
+    hours = ctx(["Monday 10:00-12:00; Sunday closed"])
+
+    problems = check_draft(hours, "Abrimos a las 10:00 y el corte cuesta 12 €.", [])
+
+    assert problems == ["El precio «12 €» no sale de los datos del negocio."]

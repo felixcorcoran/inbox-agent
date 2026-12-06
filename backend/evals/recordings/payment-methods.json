@@ -1,23 +1,23 @@
 [
  {
   "kind": "complete",
-  "request": "d830eb8a5afff55e",
+  "request": "c052beac8d74de1a",
   "response": {
    "text": null,
    "tool_calls": [
     {
-     "id": "call_5268328283883052534",
+     "id": "call_11812422650590893762",
      "name": "search_knowledge",
      "arguments": "{\"query\":\"Bizum\"}",
      "extra": {
       "google": {
-       "thought_signature": "EqQBCqEBAVjVB3vEKPCgMQInOrD380Y6nG8Bii3KGw5HC1QAunyHf6hG+AjDg16XgQhZrZNwfIHVkvwHDSOe7JTbWj/BMej45iPnSLYyOlstA8TMcjLadCsH1Hx8305TF4JSRBTUb9LjaecYOur2zjF9GwhKFUSwWzkJ2bENFYN82x7U57zxWmPdkQd8rD9xNv3FNoOw5GIE5ZEV6cvPesIi58LTOc8="
+       "thought_signature": "EqMBCqABAVjVB3ujAfav+KKV9T1QJZzrWDnRuzf6cSfBrZia3iu1z4OiLVCYA+sRQxi81Y7osPqMqg8xco0PXh/k/ZsGS2dTGHjX7tmL19aJDrBuQ1kQttOD+7SY6i4RQm9t9j8UHdUHWXyqqKA+5XeR/cJgYrH7+zMC4ltgDslTafoa881OUTLH+2IDdIxMBmLPKtsZ/SRDbhV0es4S0kyPgKrs+A=="
       }
      }
     }
    ],
    "usage": [
-    1241,
+    1582,
     17
    ],
    "model": "gemini-3.5-flash-lite"
@@ -801,24 +801,24 @@
  },
  {
   "kind": "complete",
-  "request": "993691ab2e4991b7",
+  "request": "b08b4e89a5c60521",
   "response": {
    "text": null,
    "tool_calls": [
     {
-     "id": "call_3955423681221039800",
+     "id": "call_11210591899914959703",
      "name": "submit_draft",
-     "arguments": "{\"citations\":[{\"quote\":\"Se puede pagar con tarjeta, en efectivo o con Bizum.\",\"chunk_id\":\"n1\"}],\"reply\":\"¡Hola Lucía! Sí, por supuesto, aceptamos pagos con Bizum. ¡Te esperamos!\",\"customer_language\":\"es\"}",
+     "arguments": "{\"citations\":[{\"chunk_id\":\"n1\",\"quote\":\"Se puede pagar con tarjeta, en efectivo o con Bizum.\"}],\"customer_language\":\"es\",\"reply\":\"¡Hola, Lucía! Sí, por supuesto, aceptamos pagos con Bizum. ¿En qué podemos ayudarte?\"}",
      "extra": {
       "google": {
-       "thought_signature": "EqQBCqEBAVjVB3tCHGDh3cIFPriRY4/ahxr+6llj8XO4IaQPIZVJH2fMxBNRQCNZBoBMTHgowZvCpudqlz+UdTbd60ypkfeaH1z6LPdS/35XNsdxCSxqCbWKOk9HAF6+XMa0ZH0jRQ+44qI843SeqUZ/jxzOCBZ8TPR+XUWG/3R4y89zwL+2i66N2aarBPZU7oZ9aPLrwdtY4tFFb4LFVVe9oUIyEUg="
+       "thought_signature": "EqMBCqABAVjVB3v3+yNxLtWNG1m8ElUiDmmeum2IvTaSrtDfeFrbA+LgpQZBx2TW4y/I+TgfN4Z9mC/M2mb32no021AVluwDKX+fTlimUHx7YU/9gy9q7lfIXKA36VDaYnlrNldr9O/6Xe1SYfqw64DXyrE+IWqhmoPUcqbN9ymcNj2WAIVx5GCrRkERglVkTjMpxJXqe3rzUovQnR62OnARi/tPWg=="
       }
      }
     }
    ],
    "usage": [
-    1428,
-    74
+    1769,
+    77
    ],
    "model": "gemini-3.5-flash-lite"
   }

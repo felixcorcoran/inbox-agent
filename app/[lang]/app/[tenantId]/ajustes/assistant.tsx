@@ -22,8 +22,11 @@ const copy = defineCopy({
     },
     characters: (n: number) => ` · ${n} caracteres`,
     title: "Asistente",
-    lead: "Prepara una respuesta a cada mensaje con tus servicios, precios, horario y notas, y propone la cita si la piden. Nada se envía ni se reserva hasta que alguien del equipo lo aprueba.",
-    auto: "Preparar respuestas automáticamente",
+    lead: "Responde a cada mensaje al momento con tus servicios, precios, horario y notas, y reserva la cita cuando el cliente elige una hora libre. Lo que no sabe, o lo que no sale de tus datos, te lo deja a ti en la bandeja.",
+    auto: "Responder con el asistente",
+    review: "Revisar cada respuesta antes de enviarla",
+    reviewHint:
+      "El cliente espera a que alguien del equipo la apruebe. Más control, respuestas más lentas.",
     notes: "Notas para el asistente",
     notesLead:
       "Lo que no está en servicios ni horario: dónde estáis, dónde aparcar, cómo cancelar, cómo pagar… El asistente solo dirá lo que ponga aquí, y te enseñará de qué nota lo saca.",
@@ -42,8 +45,11 @@ const copy = defineCopy({
     },
     characters: (n: number) => ` · ${n} characters`,
     title: "Assistant",
-    lead: "It drafts a reply to each message from your services, prices, opening hours and notes, and proposes an appointment if asked. Nothing is sent or booked until someone on the team approves it.",
-    auto: "Draft replies automatically",
+    lead: "It answers each message right away from your services, prices, opening hours and notes, and books the appointment once the customer picks a free time. What it does not know, or what does not come from your data, it leaves to you in the inbox.",
+    auto: "Answer with the assistant",
+    review: "Review every reply before it is sent",
+    reviewHint:
+      "The customer waits until someone on the team approves it. More control, slower replies.",
     notes: "Notes for the assistant",
     notesLead:
       "Whatever is not in services or hours: where you are, where to park, how to cancel, how to pay… The assistant will only say what is written here, and will show you which note it comes from.",
@@ -60,10 +66,12 @@ export function Assistant({
   tenantId,
   isOwner,
   enabled,
+  review,
 }: {
   tenantId: string;
   isOwner: boolean;
   enabled: boolean;
+  review: boolean;
 }) {
   const update = useUpdateTenant(tenantId);
   const documents = useDocuments(tenantId);
@@ -100,6 +108,19 @@ export function Assistant({
           className="size-5"
         />
         {t.auto}
+      </label>
+      <label className="flex min-h-11 items-start gap-3">
+        <input
+          type="checkbox"
+          checked={review}
+          disabled={!isOwner || !enabled || update.isPending}
+          onChange={(e) => update.mutate({ review_replies: e.target.checked })}
+          className="mt-0.5 size-5"
+        />
+        <span className="flex flex-col">
+          {t.review}
+          <span className="text-sm text-muted">{t.reviewHint}</span>
+        </span>
       </label>
       {update.isError && <Notice tone="error">{explain(update.error)}</Notice>}
 

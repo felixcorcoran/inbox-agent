@@ -10,7 +10,7 @@ import { defineCopy } from "@/lib/i18n/locale";
 const copy = defineCopy({
   es: {
     intro:
-      "Escribe como si fueras un cliente y mira cómo el asistente prepara la respuesta.",
+      "Escribe como si fueras un cliente: el asistente te responde al momento y, si eliges hora, reserva la cita. Lo verás todo en la bandeja.",
     deleted: (when: string) => ` Se borra el ${when}.`,
     writeAsCustomer: "Escribir como cliente",
     realAccount: "Crear una cuenta de verdad",
@@ -20,7 +20,7 @@ const copy = defineCopy({
   },
   en: {
     intro:
-      "Write as if you were a customer and watch the assistant draft the reply. The sample business's data is in Spanish.",
+      "Write as if you were a customer: the assistant answers right away and, if you pick a time, books it. You will see it all in the inbox. The sample business's data is in Spanish.",
     deleted: (when: string) => ` It is deleted on ${when}.`,
     writeAsCustomer: "Write as a customer",
     realAccount: "Create a real account",

@@ -34,6 +34,9 @@ class TenantSummary(BaseModel):
     slug: str
     timezone: str
     assistant_enabled: bool
+    review_replies: bool = Field(
+        description="Replies wait for a person; otherwise the assistant sends them itself"
+    )
     is_demo: bool
     expires_at: datetime | None
     role: Role
@@ -64,6 +67,7 @@ class TenantUpdate(BaseModel):
         default=None, description="IANA name, e.g. Europe/Madrid or Atlantic/Canary"
     )
     assistant_enabled: bool | None = None
+    review_replies: bool | None = None
 
 
 class MemberOut(BaseModel):
@@ -137,7 +141,7 @@ def raised_by_database(exc: DBAPIError) -> str | None:
 def tenant_summary(db: Connection, tenant_id: uuid.UUID, user_id: str) -> TenantSummary:
     row = db.execute(
         text(
-            "select t.id, t.name, t.slug, t.timezone, t.assistant_enabled,"
+            "select t.id, t.name, t.slug, t.timezone, t.assistant_enabled, t.review_replies,"
             " t.is_demo, t.expires_at, m.role from tenants t"
             " join memberships m on m.tenant_id = t.id and m.user_id = :u"
             " where t.id = :t"
@@ -154,7 +158,7 @@ def tenant_summary(db: Connection, tenant_id: uuid.UUID, user_id: str) -> Tenant
 def me(user: CurrentUser, db: UserDb) -> Me:
     rows = db.execute(
         text(
-            "select t.id, t.name, t.slug, t.timezone, t.assistant_enabled,"
+            "select t.id, t.name, t.slug, t.timezone, t.assistant_enabled, t.review_replies,"
             " t.is_demo, t.expires_at, m.role from memberships m"
             " join tenants t on t.id = m.tenant_id"
             " where m.user_id = app_user_id() order by t.name, t.id"
@@ -215,12 +219,14 @@ def update_tenant(body: TenantUpdate, member: CurrentMember, db: UserDb) -> Tena
         text(
             "update tenants set name = coalesce(:name, name),"
             " timezone = coalesce(:tz, timezone),"
-            " assistant_enabled = coalesce(:assistant, assistant_enabled) where id = :t"
+            " assistant_enabled = coalesce(:assistant, assistant_enabled),"
+            " review_replies = coalesce(:review, review_replies) where id = :t"
         ),
         {
             "name": body.name,
             "tz": body.timezone,
             "assistant": body.assistant_enabled,
+            "review": body.review_replies,
             "t": member.tenant_id,
         },
     )

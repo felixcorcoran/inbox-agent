@@ -1,72 +1,48 @@
 [
  {
   "kind": "complete",
-  "request": "cc2f7cc191546009",
+  "request": "1bd61118644a74c5",
   "response": {
    "text": null,
    "tool_calls": [
     {
-     "id": "call_8979695959012340998",
+     "id": "call_1720966230876796978",
      "name": "check_availability",
-     "arguments": "{\"day\":\"2030-01-07\",\"days\":1,\"service_id\":\"s3\"}",
+     "arguments": "{\"day\":\"2030-01-07\",\"service_id\":\"s3\"}",
      "extra": {
       "google": {
-       "thought_signature": "EqQBCqEBAVjVB3veYTyxs2iV5ox/xjc4OuMofkBRjtNgFvpnXxZoVuMBsGInw7crvFgbSBGv42+8IUNDGrvlRCRx4ccLN4YpV7pDHUUgsIjznAMlQQ4Vjxbtx1mh06WlHKI92bOuSrc7NMk2cawUdARzgeB9xiM3ioloc2FjJKYQu1nfSUy2fPT2mQ2TG8xYmsQ3Yny59jLe7hwyht+1Cyx5k3w7wOg="
+       "thought_signature": "EqMBCqABAVjVB3vpobFWQRzzjAXdwHsmKhdU1es49K8jT1LPAVODhzq90VTzxcHslRS66FadZAItfSwQ+TgQg81i1ypIswXBeDCCj5mS4PdUJRCZGwijaGScbzV7gVX15UvEGpEfv3senfbtjxEpbyNwOkMNXf3WJn1AMP2wrkpkrzf806gyo21+2PqJ5mbKuHvLybVlHc/wGrbOTNcMs4rAnWbJLQ=="
       }
      }
     }
    ],
    "usage": [
-    1265,
-    38
+    1606,
+    34
    ],
    "model": "gemini-3.5-flash-lite"
   }
  },
  {
   "kind": "complete",
-  "request": "fa1d7b91e3ee121f",
+  "request": "4e848ac778ef5967",
   "response": {
    "text": null,
    "tool_calls": [
     {
-     "id": "call_10878575872891398360",
-     "name": "propose_booking",
-     "arguments": "{\"service_id\":\"s3\",\"start\":\"2030-01-07T17:00\"}",
-     "extra": {
-      "google": {
-       "thought_signature": "EqQBCqEBAVjVB3v0WcQwkWZOcQquXvXcmJ4w04LnbIGR4XeefNvKf3B8hPrNLoGyEJZc1xdkk13nLZc3pVcpPRvvICWPCIGFz+pnFQ7Z3j6gMR5pQt3Wy8Ulf+mcgwEupJTwerxWyn1b5fKu7BB0nwkvUVuNuz0LAITB/jKceuzaCaavJfNGvQ3ea0R5RhPk0iVOpNyWQ3ZMLTF8m2llFV8MtJFGvjE="
-      }
-     }
-    }
-   ],
-   "usage": [
-    1527,
-    41
-   ],
-   "model": "gemini-3.5-flash-lite"
-  }
- },
- {
-  "kind": "complete",
-  "request": "ca00c3f6b05c6e74",
-  "response": {
-   "text": null,
-   "tool_calls": [
-    {
-     "id": "call_9272020080129699389",
+     "id": "call_11182353594253627137",
      "name": "submit_draft",
-     "arguments": "{\"proposal_ids\":[\"p1\"],\"reply\":\"¡Hola Lucía! Claro que sí, tenemos un hueco disponible hoy por la tarde a las 17:00 para la manicura. Te he propuesto esa hora; por favor, confírmanos si te va bien. ¡Un saludo!\",\"customer_language\":\"es\"}",
+     "arguments": "{\"customer_language\":\"es\",\"reply\":\"¡Hola Lucía! Claro que sí, hoy por la tarde tenemos huecos disponibles para la manicura. ¿Qué te parecería a las 17:00 o a las 17:15? Dime cuál te va mejor.\"}",
      "extra": {
       "google": {
-       "thought_signature": "EqQBCqEBAVjVB3v4cTgdfJwTT9uFEk5hX1AxDy6xHkdijciMqK9PzQlVF8foJe6wLWX1+tW1pqe4INYmXHx7bIjv94jLXpRRMt7nPc3hTwLlAAChWRlPw9mKlWhaO+l335y9tlKndHxiG4iDlan6LEfw3SpDsHN9WnqtNAvGsN8Gfhpb+r8LQk3ZEg6LKtJvz85sJ+2qV41vRIRwtrl+4a/A2tfZvbo="
+       "thought_signature": "EqMBCqABAVjVB3sYPrcMx/29rI1YUBJ2meeEt13NPpLgmydb0Y+eBxE5zkOTKnzHNOVPtUdThHGKZ6NQ/QjrRXmMDcKbah0VgAreZd74mbU8u5EN/9bqz+MRBY/jX33cuWAFxbVhhuhfL6ydeF3b+gu94NWuhY08xqvwloK614Ak9QfxwqWgDwTf6vM+omInvVoUeXF4mp1XFG0zS02+ttanJQ/nMg=="
       }
      }
     }
    ],
    "usage": [
-    1683,
-    86
+    1865,
+    74
    ],
    "model": "gemini-3.5-flash-lite"
   }

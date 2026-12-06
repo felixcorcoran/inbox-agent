@@ -90,6 +90,7 @@ export default function SettingsPage() {
           tenantId={tenantId}
           isOwner={isOwner}
           enabled={tenant.data.assistant_enabled}
+          review={tenant.data.review_replies}
         />
       )}
       <ChatWidget tenantId={tenantId} isOwner={isOwner} />

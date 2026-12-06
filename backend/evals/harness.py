@@ -19,7 +19,7 @@ from evals.scenarios import SCENARIOS, Scenario
 from inbox_api import demo
 from inbox_api.agent import loop
 from inbox_api.agent.prompt import system_prompt
-from inbox_api.agent.provider import ModelProvider
+from inbox_api.agent.provider import Message, ModelProvider
 from inbox_api.agent.tools import RunContext
 from inbox_api.domain.chunking import chunks
 
@@ -164,7 +164,12 @@ def grade(scenario: Scenario, result: loop.RunResult) -> Outcome:
 def run_one(scenario: Scenario, model: ModelProvider) -> Outcome:
     ctx = RunContext(tenant_id=TENANT, tz=MADRID, now=NOW, provider=model)
     system = system_prompt(demo.NAME, MADRID, NOW) + "The customer's name is Lucía.\n"
-    result = loop.run(ctx, system, [{"role": "user", "content": scenario.message}])
+    conversation: list[Message] = [
+        {"role": "user" if who == "customer" else "assistant", "content": said}
+        for who, said in scenario.history
+    ]
+    conversation.append({"role": "user", "content": scenario.message})
+    result = loop.run(ctx, system, conversation)
     return grade(scenario, result)
 
 

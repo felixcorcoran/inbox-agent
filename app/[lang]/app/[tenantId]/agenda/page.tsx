@@ -23,7 +23,7 @@ const copy = defineCopy({
     title: "Agenda",
     next: (days: number) => `Citas de los próximos ${days} días.`,
     empty:
-      "No hay citas. Aparecen aquí cuando apruebas una respuesta que las propone.",
+      "No hay citas. Aparecen aquí cuando un cliente reserva desde el chat.",
     with: "con",
     conversation: "Conversación",
     confirmCancel: (name: string) =>
@@ -34,7 +34,7 @@ const copy = defineCopy({
     title: "Appointments",
     next: (days: number) => `Appointments in the next ${days} days.`,
     empty:
-      "No appointments. They show up here when you approve a reply that proposes one.",
+      "No appointments. They show up here when a customer books from the chat.",
     with: "with",
     conversation: "Conversation",
     confirmCancel: (name: string) =>

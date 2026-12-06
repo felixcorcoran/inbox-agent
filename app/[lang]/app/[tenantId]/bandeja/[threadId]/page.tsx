@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { useTenantTitle } from "@/components/document-title";
+import { useArrivals } from "@/lib/arrivals";
 import { Button, Notice } from "@/components/ui";
 import { ApiProblem } from "@/lib/api/client";
 import { useInboxEvents } from "@/lib/api/live";
@@ -24,7 +25,7 @@ const copy = defineCopy({
   es: {
     status: {
       open: "Por responder",
-      awaiting_approval: "Respuesta lista para aprobar",
+      awaiting_approval: "Respuesta esperando tu revisión",
       answered: "Respondida",
       closed: "Cerrada",
     },
@@ -32,7 +33,8 @@ const copy = defineCopy({
     back: "Volver a la bandeja",
     loading: "Cargando…",
     inbox: "← Bandeja",
-    working: "El asistente está preparando una respuesta…",
+    working: "El asistente está escribiendo…",
+    assistant: "Asistente",
     orWrite: "O escribe tú la respuesta",
     yourReply: "Tu respuesta",
     sending: "Enviando…",
@@ -43,7 +45,7 @@ const copy = defineCopy({
   en: {
     status: {
       open: "To answer",
-      awaiting_approval: "Reply ready to approve",
+      awaiting_approval: "Reply waiting for your review",
       answered: "Answered",
       closed: "Closed",
     },
@@ -51,7 +53,8 @@ const copy = defineCopy({
     back: "Back to the inbox",
     loading: "Loading…",
     inbox: "← Inbox",
-    working: "The assistant is drafting a reply…",
+    working: "The assistant is writing…",
+    assistant: "Assistant",
     orWrite: "Or write the reply yourself",
     yourReply: "Your reply",
     sending: "Sending…",
@@ -82,9 +85,10 @@ export default function ThreadPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const end = useRef<HTMLDivElement>(null);
   const count = thread.data?.messages.length ?? 0;
+  const arrived = useArrivals(thread.data?.messages.map((m) => m.id));
 
   useEffect(() => {
-    end.current?.scrollIntoView({ block: "end" });
+    end.current?.scrollIntoView({ block: "end", behavior: "smooth" });
   }, [count]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -149,12 +153,12 @@ export default function ThreadPage() {
               message.direction === "inbound"
                 ? "self-start bg-surface"
                 : "self-end bg-accent text-accent-ink"
-            }`}
+            } ${arrived(message.id) ? "message-in" : ""}`}
           >
             <span className="mb-1 block text-xs opacity-70">
               {message.direction === "inbound"
                 ? t.contact_name
-                : message.author_name}
+                : (message.author_name ?? tr.assistant)}
               {" · "}
               <time dateTime={message.created_at}>
                 {time.format(new Date(message.created_at))}
@@ -167,7 +171,7 @@ export default function ThreadPage() {
       <div ref={end} />
 
       {t.assistant_working && !t.draft && (
-        <p role="status" className="text-muted">
+        <p role="status" className="message-in text-muted">
           {tr.working}
         </p>
       )}

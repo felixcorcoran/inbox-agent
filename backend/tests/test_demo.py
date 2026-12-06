@@ -65,17 +65,36 @@ def test_coming_back_finds_the_same_sandbox(visitor: Callable[[str], Api]) -> No
     assert len(guest.get("/me").json()["tenants"]) == 1
 
 
-def test_the_demo_chat_drafts_replies(
-    client: TestClient, visitor: Callable[[str], Api], model: ScriptedProvider
+def test_the_demo_chat_answers_on_its_own_and_books_when_the_customer_agrees(
+    client: TestClient,
+    visitor: Callable[[str], Api],
+    model: ScriptedProvider,
+    owner_engine: Engine,
 ) -> None:
     guest = visitor("guest-1")
     sandbox = open_sandbox(guest)
+    lucia = Customer(client)
 
-    Customer(client).open(sandbox["widget_key"], email="lucia@example.com")
-    threads = guest.get(f"/tenants/{sandbox['tenant_id']}/threads").json()["threads"]
-    thread = guest.get(f"/tenants/{sandbox['tenant_id']}/threads/{threads[0]['id']}").json()
+    lucia.open(sandbox["widget_key"], email="lucia@example.com")
+    offer = lucia.read().json()["messages"][-1]
 
-    assert thread["draft"]["body"].startswith("¡Hola! Corte de pelo cuesta 18 €.")
+    assert offer["direction"] == "outbound"
+    assert offer["body"].startswith("¡Hola! Corte de pelo cuesta 18 €. Tenemos libre")
+    assert bookings(owner_engine) == 0  # offering times books nothing
+
+    lucia.write("Sí, perfecto")
+    booked = lucia.read().json()["messages"][-1]
+
+    assert booked["body"].endswith("Ya tienes la cita reservada.")
+    assert bookings(owner_engine) == 1
+    with owner_engine.connect() as db:
+        sent_email = db.execute(text("select count(*) from jobs where kind = 'send_email'"))
+        assert sent_email.scalar_one() == 0  # demo businesses never email
+
+
+def bookings(owner_engine: Engine) -> int:
+    with owner_engine.connect() as db:
+        return int(db.execute(text("select count(*) from bookings")).scalar_one())
 
 
 def test_demo_visitors_cannot_create_real_businesses_or_join_teams(

@@ -1,6 +1,6 @@
 # 0006. La IA propone, una persona aprueba
 
-Estado: Aceptada. Fecha: 29/11/2026.
+Estado: Sustituida en parte por la [0019](0019-el-asistente-responde-solo-con-limites-en-codigo.md) (el asistente responde solo, salvo que el negocio prefiera revisar). Fecha: 29/11/2026.
 
 ## Contexto
 
