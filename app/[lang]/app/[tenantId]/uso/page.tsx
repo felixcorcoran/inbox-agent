@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
 
+import { useTenantTitle } from "@/components/document-title";
 import { Notice } from "@/components/ui";
 import { api, call } from "@/lib/api/client";
 import { useExplain } from "@/lib/api/messages";
@@ -54,6 +55,7 @@ const copy = defineCopy({
 export default function UsagePage() {
   const { tenantId } = useParams<{ tenantId: string }>();
   const t = useCopy(copy);
+  useTenantTitle(t.title);
   const explain = useExplain();
   const usage = useQuery({
     queryKey: ["tenant", tenantId, "usage"],

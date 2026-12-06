@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useMemo, useState } from "react";
 
+import { useTenantTitle } from "@/components/document-title";
 import { Notice } from "@/components/ui";
 import { useExplain } from "@/lib/api/messages";
 import {
@@ -61,6 +62,7 @@ export default function AvailabilityPage() {
   const services = useServices(tenantId);
   const resources = useResources(tenantId);
   const t = useCopy(copy);
+  useTenantTitle(t.title);
   const { tag } = useFormat();
   const explain = useExplain();
   const timeZone = tenant.data?.timezone ?? "Europe/Madrid";

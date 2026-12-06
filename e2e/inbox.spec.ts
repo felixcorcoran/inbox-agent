@@ -60,9 +60,17 @@ test("a customer writes from the chat, the owner sees it live and replies", asyn
     "frame-ancestors 'self' https://peluqueria-ana.es",
   );
 
+  // Any other page may only be framed by the app itself.
+  const appResponse = await ana.request.get(new URL(ana.url()).pathname);
+  expect(appResponse.headers()["content-security-policy"]).toBe(
+    "frame-ancestors 'self'",
+  );
+  expect(appResponse.headers()["x-content-type-options"]).toBe("nosniff");
+
   // Ana keeps the inbox open.
   await nav(ana, "Bandeja").click();
   await expect(ana.getByText("Nada pendiente")).toBeVisible();
+  await expect(ana).toHaveTitle("Bandeja · Peluquería Ana · inbox-agent");
 
   // Lucía writes from the chat.
   const lucia = await (await browser.newContext()).newPage();
@@ -84,8 +92,11 @@ test("a customer writes from the chat, the owner sees it live and replies", asyn
   ).toBeVisible({
     timeout: 15_000,
   });
+  // The tab says how many are waiting, for when Ana is in another tab.
+  await expect(ana).toHaveTitle("(1) Bandeja · Peluquería Ana · inbox-agent");
   await expectNoAccessibilityViolations(ana);
   await ana.getByRole("link", { name: /Lucía/ }).click();
+  await expect(ana).toHaveTitle("Lucía · Peluquería Ana · inbox-agent");
   await ana
     .getByLabel("O escribe tú la respuesta")
     .fill("Sí, a las 17:00. ¿Te va bien?");

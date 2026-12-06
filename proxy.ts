@@ -33,6 +33,10 @@ export async function proxy(request: NextRequest) {
     ),
   );
   if (pathname.startsWith("/w/")) await limitFraming(request, response);
+  // Every other page, the app above all, may only be framed by this app:
+  // another site cannot hide an "Approve and send" under its own buttons.
+  else
+    response.headers.set("Content-Security-Policy", "frame-ancestors 'self'");
   return response;
 }
 

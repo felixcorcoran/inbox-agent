@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
+import { useDocumentTitle } from "@/components/document-title";
 import { AppHeader } from "@/components/app-header";
 import { Button, Notice, TextField } from "@/components/ui";
 import { useCreateTenant, useMe } from "@/lib/api/queries";
@@ -54,6 +55,7 @@ export default function BusinessesPage() {
   const createTenant = useCreateTenant();
   const router = useRouter();
   const t = useCopy(copy);
+  useDocumentTitle(t.yourBusinesses);
   const explain = useExplain();
   const [creating, setCreating] = useState(false);
 

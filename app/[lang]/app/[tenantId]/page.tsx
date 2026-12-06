@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 
+import { useTenantTitle } from "@/components/document-title";
 import { Button, Notice } from "@/components/ui";
 import { useInboxEvents } from "@/lib/api/live";
 import { useExplain } from "@/lib/api/messages";
@@ -53,6 +54,8 @@ export default function InboxPage() {
   const { tenantId } = useParams<{ tenantId: string }>();
   const [filter, setFilter] = useState<InboxFilter>("needs_reply");
   const threads = useThreads(tenantId, filter);
+  // Shared with the "to answer" tab, so it costs no request there.
+  const pending = useThreads(tenantId, "needs_reply");
   const tenant = useTenant(tenantId);
   const t = useCopy(copy);
   const { relativeTime } = useFormat();
@@ -60,6 +63,12 @@ export default function InboxPage() {
   useInboxEvents(tenantId);
 
   const items = threads.data?.pages.flatMap((page) => page.threads) ?? [];
+  const waiting = pending.data?.pages.flatMap((page) => page.threads).length;
+  useTenantTitle(
+    waiting
+      ? `(${waiting}${pending.hasNextPage ? "+" : ""}) ${t.title}`
+      : t.title,
+  );
 
   return (
     <>
