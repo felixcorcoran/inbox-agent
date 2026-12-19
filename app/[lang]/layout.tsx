@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 
 import { BRAND } from "@/lib/brand";
 import { LocaleProvider } from "@/lib/i18n/client";
@@ -75,6 +76,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         <LocaleProvider locale={locale}>
           <Providers>{children}</Providers>
         </LocaleProvider>
+        <Analytics />
       </body>
     </html>
   );
