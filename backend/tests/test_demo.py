@@ -164,6 +164,56 @@ def test_expired_sandboxes_and_their_visitors_are_deleted(
         )
 
 
+def test_an_expired_sandbox_with_bookings_is_deleted_too(
+    client: TestClient,
+    visitor: Callable[[str], Api],
+    model: ScriptedProvider,
+    owner_engine: Engine,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # A used sandbox has drafts, messages sent from them and a booking: deleting
+    # its tenant once failed on the bookings' foreign keys (migration 0009).
+    guest = visitor("guest-1")
+    sandbox = open_sandbox(guest)
+    lucia = Customer(client)
+    lucia.open(sandbox["widget_key"], email="lucia@example.com")
+    lucia.write("Sí, perfecto")
+    assert bookings(owner_engine) == 1
+    with owner_engine.begin() as db:
+        db.execute(
+            text("update tenants set expires_at = now() - interval '1 minute' where id = :t"),
+            {"t": sandbox["tenant_id"]},
+        )
+    monkeypatch.setattr(get_settings(), "internal_token", "s3cret-token")
+
+    drained = client.post(
+        "/api/v1/internal/jobs:drain", headers={"Authorization": "Bearer s3cret-token"}
+    )
+
+    assert drained.status_code == 200, drained.text
+    assert drained.json()["expired_demos"] == 1
+    assert bookings(owner_engine) == 0
+
+
+def test_a_service_with_bookings_still_cannot_be_deleted(
+    client: TestClient,
+    visitor: Callable[[str], Api],
+    model: ScriptedProvider,
+    owner_engine: Engine,
+) -> None:
+    guest = visitor("guest-1")
+    sandbox = open_sandbox(guest)
+    lucia = Customer(client)
+    lucia.open(sandbox["widget_key"], email="lucia@example.com")
+    lucia.write("Sí, perfecto")
+
+    # Checked at commit now, but still checked.
+    with pytest.raises(Exception, match="bookings_tenant_id_service_id_fkey"):
+        with owner_engine.begin() as db:
+            db.execute(text("delete from services where id in (select service_id from bookings)"))
+    assert bookings(owner_engine) == 1
+
+
 def test_one_address_opens_at_most_five_sandboxes_an_hour(visitor: Callable[[str], Api]) -> None:
     statuses = [
         visitor(f"g{n}")
